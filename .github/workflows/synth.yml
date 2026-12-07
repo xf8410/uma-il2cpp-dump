@@ -1,0 +1,60 @@
+name: synth-metadata
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "synth/**"
+      - "data/**"
+jobs:
+  synth:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: python version
+        run: python3 -V
+
+      - name: self-test (1 class)
+        working-directory: synth
+        run: |
+          set -e
+          python3 synth_metadata.py --self-test
+          od -A d -t x1 -N 16 global-metadata.dat
+          python3 - <<'PY'
+          import struct
+          b=open("global-metadata.dat","rb").read()
+          m,v=struct.unpack_from("<Ii",b,0)
+          assert m==0xFAB11BAF and v==31, (hex(m),v)
+          end=0
+          for i in range(8,0x100,8):
+              o,s=struct.unpack_from("<ii",b,i)
+              if s: end=max(end,o+s)
+          assert end<=len(b), (end,len(b))
+          print("header ok, max end=%d, file=%d"%(end,len(b)))
+          PY
+
+      - name: build from dump (if data present)
+        run: |
+          set -e
+          if ls data/*.jsonl.gz >/dev/null 2>&1; then
+            cat data/*.jsonl.gz | gunzip -c > class_full.jsonl
+            wc -l class_full.jsonl
+            cd synth
+            python3 synth_metadata.py ../class_full.jsonl
+            python3 make_dumpcs.py ../class_full.jsonl --ns-filter Gallop > dump.cs || python3 make_dumpcs.py ../class_full.jsonl > dump.cs
+            ls -l global-metadata.dat dump.cs synth_report.txt
+            cp global-metadata.dat dump.cs synth_report.txt ..
+          else
+            echo "no data/*.jsonl.gz yet — 只跑了 self-test"
+          fi
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: synth-out
+          path: |
+            global-metadata.dat
+            dump.cs
+            synth_report.txt
+          if-no-files-found: warn
