@@ -35,6 +35,11 @@ SECTIONS = [
 HEADER_LEN = 8 + 8 * len(SECTIONS)
 
 
+def i32(v):
+    v = int(v) & -1
+    return v - 0x100000000 if v >= 0x80000000 else v
+
+
 class StrPool:
     def __init__(self):
         self.buf = bytearray(b"\x00")
@@ -89,7 +94,7 @@ def build(rows):
         # fields
         fstart = field_cursor
         for f in fl:
-            fields.append(struct.pack("<iii", pool.add(f.get("name")), 0xFFFFFFFF, 0))
+            fields.append(struct.pack("<iii", pool.add(f.get("name")), -1, 0))
             field_cursor += 1
         # methods (+ params)
         mstart = method_cursor
@@ -97,15 +102,15 @@ def build(rows):
             ps = m.get("params") or []
             pstart = len(params_)
             for p in ps:
-                params_.append(struct.pack("<iii", pool.add(p.get("name")), 0xFFFFFFFF, 0))
+                params_.append(struct.pack("<iii", pool.add(p.get("name")), -1, 0))
             methods.append(struct.pack(
                 "<iiiiiiHHHH",
                 pool.add(m.get("name")),
-                0xFFFFFFFF,          # declaringType
-                0xFFFFFFFF,          # returnType
+                -1,          # declaringType
+                -1,          # returnType
                 pstart,
-                0xFFFFFFFF,          # genericContainerIndex
-                int(m.get("token") or 0xFFFFFFFF),
+                -1,          # genericContainerIndex
+                i32(m.get("token") or -1),
                 int(m.get("flags") or 0) & 0xFFFF,
                 int(m.get("iflags") or 0) & 0xFFFF,
                 0xFFFF,              # slot
@@ -116,12 +121,12 @@ def build(rows):
         types.append(struct.pack(
             "<iiiiiiiiiiiiiiiiHHHHHHHH II",
             pool.add(name), pool.add(ns),
-            0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF,
-            int(c.get("flags") or 0) & 0xFFFFFFFF,
+            -1, -1, -1, -1, -1,
+            i32(c.get("flags") or 0),
             fstart, mstart, 0, 0, 0, 0, 0, 0,
             len(ml) & 0xFFFF, 0, len(fl) & 0xFFFF, 0, 0, 0,
             len(c.get("ifaces") or []), 0,
-            0, int(c.get("token") or (0x02000000 | len(types))),
+            0, i32(c.get("token") or (0x02000000 | len(types))),
         ))
         report["classes"] += 1
         report["methods"] += len(ml)
@@ -137,8 +142,8 @@ def build(rows):
     # image: 单个合成 image，覆盖全部类型
     img_name = pool.add("umamusume.dll")
     strings = bytes(pool.buf)  # image 名后要重取
-    image = struct.pack("<iiiiiiiiii", img_name, 0xFFFFFFFF, 0, report["classes"],
-                        0, 0, 0xFFFFFFFF, 0x00000001, 0, 0)
+    image = struct.pack("<iiiiiiiiii", img_name, -1, 0, report["classes"],
+                        0, 0, -1, 0x00000001, 0, 0)
     image_blob = image
     asm_blob = struct.pack("<iIIiii", pool.add("umamusume"), 0, 0, 0, 0, 0)
     strings = bytes(pool.buf)
