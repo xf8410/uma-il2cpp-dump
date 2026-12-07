@@ -39,7 +39,7 @@ jobs:
           set -e
           git clone --depth 1 --branch v6.7.46 https://github.com/Perfare/Il2CppDumper.git src
           cd src
-          dotnet build Il2CppDumper/Il2CppDumper.csproj -c Release -o ../dumper
+          dotnet build Il2CppDumper/Il2CppDumper.csproj -c Release -f net7.0 -o ../dumper
 
       - name: run dumper
         continue-on-error: true
