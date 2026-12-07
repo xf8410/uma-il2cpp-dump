@@ -1,0 +1,65 @@
+name: il2cpp-dump
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "meta_*.bin"
+      - ".github/workflows/dump.yml"
+jobs:
+  dump:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: join metadata
+        run: |
+          set -e
+          cat meta_0*.bin > global-metadata.dat
+          ls -l global-metadata.dat
+          sha256sum global-metadata.dat
+          od -A d -t x1 -N 16 global-metadata.dat
+
+      - name: fetch libil2cpp.so from public chunk repo
+        run: |
+          set -e
+          git clone --depth 1 https://github.com/xf8410/anthro-racehorse-game.git so_repo
+          cat so_repo/parts/config/config.arm64_v8a.apk.part-* > config.apk
+          sha256sum config.apk
+          unzip -o config.apk "lib/arm64-v8a/libil2cpp.so"
+          ls -l lib/arm64-v8a/libil2cpp.so
+
+      - name: setup dotnet
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: build Il2CppDumper from source
+        run: |
+          set -e
+          git clone --depth 1 --branch v6.7.46 https://github.com/Perfare/Il2CppDumper.git src
+          cd src
+          dotnet build Il2CppDumper/Il2CppDumper.csproj -c Release -o ../dumper
+
+      - name: run dumper
+        continue-on-error: true
+        run: |
+          set -e
+          dotnet dumper/Il2CppDumper.dll lib/arm64-v8a/libil2cpp.so global-metadata.dat out > dump.log 2>&1 || true
+          echo "---- dump.log ----"
+          tail -40 dump.log
+          echo "---- out ----"
+          ls -la out || true
+
+      - name: metadata sanity
+        run: |
+          python3 -c "import struct;b=open('global-metadata.dat','rb').read();m,v=struct.unpack_from('<Ii',b,0);print('magic=%08x version=%d size=%d'%(m,v,len(b)))"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dump-out
+          path: |
+            out/**
+            dump.log
+          if-no-files-found: warn
