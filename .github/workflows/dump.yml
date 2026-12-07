@@ -43,6 +43,8 @@ jobs:
 
       - name: run dumper
         continue-on-error: true
+        env:
+          DOTNET_ROLL_FORWARD: LatestMajor
         run: |
           set -e
           dotnet dumper/Il2CppDumper.dll lib/arm64-v8a/libil2cpp.so global-metadata.dat out > dump.log 2>&1 || true
