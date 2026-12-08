@@ -16,7 +16,7 @@ from a64 import decode
 TYPE_RE = re.compile(r'^(?:public|internal|private|protected|sealed|abstract|static|partial|\s)*\b(class|struct|enum|interface)\s+([A-Za-z_<>0-9`.]+)')
 FIELD_RE = re.compile(r'^\s*([A-Za-z_][\w.<>\[\],` ]*?)\s+([A-Za-z_][\w<>`]*)\s*(?:=[^;]*)?;\s*//\s*0x([0-9a-fA-F]+)')
 RVA_RE = re.compile(r'^\s*//\s*RVA:\s*0x([0-9a-fA-F]+)')
-METHOD_RE = re.compile(r'^(\s*)((?:public|internal|private|protected|static|virtual|override|sealed|abstract|extern|unsafe|new|\s)+)([\w.<>\[\],` ]+?)\s+([A-Za-z_][\w<>`]*)\s*\((.*?)\)\s*\{')
+METHOD_RE = re.compile(r'^(\s*)((?:public|internal|private|protected|static|virtual|override|sealed|abstract|extern|unsafe|new|\s)+)([\w.<>\[\],` ]+?)\s+([A-Za-z_.][\w<>`$]*)\s*\((.*?)\)\s*\{')
 ARG_REGS = ["this", "arg1", "arg2", "arg3", "arg4", "arg5", "arg6", "arg7"]
 
 
