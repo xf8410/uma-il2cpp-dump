@@ -34,7 +34,7 @@ jobs:
           set -e
           GH=$(ls -d ghidra_* | head -1)
           mkdir -p proj scripts
-          cp gh/com/FindDataWriters.java scripts/
+          cp ghidra/FindDataWriters.java scripts/
           "$GH/support/analyzeHeadless" proj demo \
             -import lib/arm64-v8a/libil2cpp.so \
             -scriptPath scripts \
