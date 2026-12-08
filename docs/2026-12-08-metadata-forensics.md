@@ -960,3 +960,83 @@ idx 0x4a829c               → "e"
 ```
 
 这条路径不需要解密，只需要**已解密字符串**作为锚点——而这类字符串我们有 8.1MB 那么多。
+
+---
+
+## 18. 用全名 `global-metadata.dat` 检索的结果与关键新证据
+
+### 18.1 检索到的专门工具（按相关度）
+
+| 仓库 | ★ | 说明 | 对本项目适用性 |
+|---|---:|---|---|
+| `Michel-M-code/Metadata-Decryptor` | 82 | 从 `libunity.so` **提取并解密内嵌的 `global-metadata.dat`**，用重定位表找指针 + 启发式解密（针对 Standoff 2） | 方法可借用（提取+启发式思路） |
+| `IroniaTheMaster/Descrypt-global-metadata.dat` | 132 | 教程：如何解密某 Unity 游戏的 `global-metadata.dat` | 通用思路 |
+| `OrihaWeave/GI-StaticParser` | 20 | **纯静态**从磁盘解密 `global-metadata.dat`（无活动进程） | 需要密文与算法 |
+| `stripesvr/il2cpp-metadata-decryptor` | 4 | 输入 APK → 输出解密后的 `global-metadata.dat` + C# dump | 需 APK 内含该文件 |
+| `YuroGod/metadata_decrypt` | 8 | 解 NEProtect2 保护的 `global-metadata.dat`（易盾 v2） | 算法不同（易盾） |
+| `aimardcr/MLBB-Metadata` / `Failzuma/Stella-Sora-Metadata` | 17 / 8 | 针对特定游戏（MLBB、Stella Sora）的解密实现 | 可对比思路 |
+| `k0tayan/FridaDumpGlobalMetadata` | 25 | Frida 从内存 dump `global-metadata.dat`（iOS/Android） | 与我们已有插件等价 |
+| `CameroonD/Il2CppMetadataExtractor` | 27 | Frida 脚本：内存扫 `af1bb1fa` 后按 header 长度 dump | 我们已验证此处该法失效 |
+| `IIIImmmyyy/frida-il2cppDumper` | 263 | 内存直 dump，**支持易盾** | 思路：绕过 registration |
+| `haomeniman/il2cpp-metadata-dump` | 0 | **不依赖 registration**，按表不变量解析 metadata | 与我们 §17 的结构法一致 |
+
+结论：**没有任何工具能直接处理“连 header 都没有”的情况**；所有工具都以“存在 `global-metadata.dat` 文件或含魔数的镜像”为前提。
+
+### 18.2 决定性证据：保护来自 Cygames 自己的 il2cpp 分支
+
+`libil2cpp.so` 内所有 `__FILE__` 调试字符串都指向同一棵源码树：
+
+```
+/Users/gallop/unity_workspace/release_project1/GallopClient/Temp/metadataProtectionWork/IL2CPP/libil2cpp/...
+```
+
+共 **6 处**（0x219869d / 0x219c275 / 0x219ff55 / 0x21a0180 / 0x21a02b4 / 0x21a1f32 …），
+对应 `icalls/mscorlib/System/AppDomain.cpp`、`vm/Reflection.cpp`、`mono/MonoPosixHelper.cpp` 等。
+
+⇒ **metadata 保护是 Cygames 在 il2cpp 源码级改造的**，不是第三方加固壳（不是易盾/梆梆/腾讯）。
+这也解释了为什么 `libil2cpp.so` 里搜不到任何标准密码学常量——算法是自研的字节变换。
+
+### 18.3 一个重要的“顺带发现”：文件里就有明文 metadata 名字
+
+`libil2cpp.so` 的 load0 区（file 0x219848b 起）里有一段明文：
+
+```
+0x21984bb  Cute.Core.Assembly.dll
+0x21984d2  Cute.Cri.Assembly.dll
+0x21984e8  Facebook.Unity.Android.dll
+0x2198503  UnityEngine.CoreModule.dll
+0x2198644  .dll
+0x219868b  Gallop
+0x21986cc  mscorlib
+0x21b1211  umamusume.dll
+0x21c74c5  UniTask.dll
+0x21cafdf  Firebase.Crashlytics.dll
+0x21cb161  System.Action<
+```
+
+这些正是 `global-metadata.dat` 里 **images / assemblies 段的字符串内容**——
+说明**部分 metadata 字符串是以明文编进 `.so` 的**（而不是全部在加密的 `.data` 里）。
+
+### 18.4 运行时段表搜索：只找到 Il2CppClass 结构，没有段表
+
+在 `.data` 里扫“连续 6 个以上、指向本镜像的 8 字节指针”块：
+
+```
+命中 198 块；最大块 @0x134f78 共 1,545 个指针
+  目标偏移：0x352bc8, 0x34ed48, 0x352bc8, 0x368c38, 0x352bc8, 0x36a498 …
+```
+
+特征：每隔一个指针就重复出现 `0x352bc8`（同址共享方法），
+这是 **Il2CppClass 的方法指针表**，不是 metadata 段表。⇒ 运行时没有“段指针数组”。
+
+### 18.5 下一步（针对“自研解密”的具体攻击面）
+
+```
+① 用 §17 的结构法（字符串池 → events 表 → 后续段）确定各段真实偏移；
+② 在 libil2cpp.so 里定位“读取 .data 段 + 写回”的函数：
+   已知线索：该分支名为 metadataProtectionWork，改造点在 vm/MetadataCache 或 vm/MetadataLoader；
+   由于无 __FILE__ 字符串残留，需要用 Ghidra 从 il2cpp_init 的调用链（0x46e5a3c 附近）往下跟；
+③ 若定位到解密函数，用已知明文对（83 页）验证算法；
+④ 若最终拿不到算法：走 §17 的“结构合成”路线——用已解密字符串作锚点，重建段表并合成 header。
+```
+
