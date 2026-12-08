@@ -1,0 +1,16 @@
+{
+ "size": 58690570,
+ "sha256": "60b3057b494515903b63d491154b0663659feb52e0d623aacb33b29f7a46c602",
+ "parts": [
+  {
+   "name": "dump_cs_001.bin",
+   "bytes": 32000000,
+   "sha256": "60be2bfc844851e6d2a5a432e4f2bc283e80d070144296e3adf2e8dbdf80c539"
+  },
+  {
+   "name": "dump_cs_002.bin",
+   "bytes": 26690570,
+   "sha256": "6000d2d0a8964af26e035001e52a4d47e16c215cf39f05b6688d528c2220de2d"
+  }
+ ]
+}
