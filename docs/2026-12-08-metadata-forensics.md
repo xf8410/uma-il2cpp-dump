@@ -780,3 +780,94 @@ get_Extra → load64(this + 0x28)    ← f9401400
   00a4397a0  a9016ffc  stp x28, x27, [sp, #16]
   00a4397b4  f0022197  adrp x23, 0xe86c000
 ```
+
+---
+
+## 16. 解密方法研究（第二轮，结论更硬）
+
+### 16.1 libil2cpp.so 里没有任何密码学原语
+
+在 243,506,672 B 的 `libil2cpp.so` 里搜标准常量：
+
+| 常量 | 结果 |
+|---|---|
+| AES S-box `637c777bf26b6fc5…` | **无** |
+| AES 逆 S-box `52096ad53036a538…` | **无** |
+| AES rcon `01020408102040801b36` | **无** |
+| ChaCha sigma `"expand 32-byte k"` | **无** |
+| XXTEA delta `0xb979379e` (LE) / TEA `0x9e3779b9` | **无** |
+| SM4 S-box `d690e9fecce13db7…` | **无** |
+| 字符串 `AES` / `Crypto` | 各 1 次（无关上下文） |
+
+⇒ **逐页解密不在 libil2cpp.so 里执行。**
+
+### 16.2 其它库里有密码学实现
+
+| 库 | 大小 | AES S-box | ChaCha sigma | `global-metadata.dat` |
+|---|---:|---|---|---|
+| `libmain.so` | 25.0MB | 无 | file 0xf94000 | 无 |
+| `libunity.so` | 18.1MB | file 0x184ac4 | file 0x163630 | 无 |
+| `libnative.so` | 2.5MB | file 0x45851 | file 0x3cfd0 | 无 |
+| `libcyspringandroid.so` | 14,656B | 无 | 无 | 无 |
+| `libmain_orig.so` | 6,728B | 无 | 无 | 无 |
+
+**注意**：`libmain.so` 里含 Rust 源码路径字符串 `src/il2cpp/hook/umamusume/*.rs`、
+`src/il2cpp/hook/mscorlib/File.rs` 等 —— 说明它是被 UmaPatcher **注入过 Hachimi 代码**的产物，
+其中的 AES/ChaCha 可能来自 Hachimi 自带的 mbedtls，而**不是游戏的解密实现**。
+`libmain_orig.so` 只有 6,728 B，是注入器的 shim，不是原始 Unity 播放器。
+
+### 16.3 密钥流缓存搜索：0 命中
+
+如果加载器把 keystream 或解密结果缓存在堆里，页 2211 的 KS 前缀必然能被再次找到。实测：
+
+```
+KS 前 16B  = 28687c1212511c755077423b3a014f79
+KS 前 32B  = 28687c1212511c755077423b3a014f793206594135335014303d643230487831
+
+data_seg (53MB)   KS16 命中 0   KS32 命中 0
+anon184  (184MB)  KS16 命中 0   KS32 命中 0
+anon132  (132MB)  KS16 命中 0   KS32 命中 0
+anon128  (128MB)  KS16 命中 0   KS32 命中 0
+```
+
+⇒ **没有缓存，纯实时计算。**
+
+### 16.4 磁盘侧确实是密文（不是重定位造成的差异）
+
+取字符串池同一偏移（文件 `0xb384000 + 0xaa5000`，长度 7.17MB）：
+
+```
+内存 可打印率           98.1%
+文件 同偏移 可打印率    44.3%      ← 密文（不是随机流：仍保留部分结构）
+文件 vs 内存 相同率      0.42%
+文件该区含 "WorkSingleModeCharaData"   没有
+文件该区含 "Gallop"                   没有
+```
+
+### 16.5 弱密钥穷举：18,009 组合全部失败
+
+候选密钥来源：四个库里所有 `[A-Za-z0-9_\-./]{8,48}` 可见字符串（6,003 个），
+截断/补齐为 16 字节；IV 三种模式：
+
+```
+A) IV = 页文件偏移（大端写入 8 字节）
+B) IV = 全 0
+C) IV = 页号（0x8a3）
+检测：AES-128-CTR 生成 64 字节 keystream，与页 2211 的已知 KS 比对
+```
+
+结果：
+
+```
+组合数 18,009      最佳一致字节数 4/64     命中 0
+```
+
+（随机情况下期望一致 0.25/64，4/64 属于偶然。）
+
+### 16.6 本轮结论
+
+1. 解密实现**不在 libil2cpp.so**（无任何标准算法常量）；
+2. 最可能的载体是 `libunity.so` / `libnative.so`，但 `libmain.so` 已被注入污染，需对比原始包；
+3. 没有 keystream 缓存、没有弱密钥、密钥流逐页独立 ⇒ **需要逆向真正的解密函数**，
+   路径是：在**未注入**的原始 `libunity.so` / `libnative.so` 里定位读取 `.data` 密文并写明的函数；
+4. 已可提供的替代：内存明文（字符串池 8.1MB）+ 运行时 API 全量结构 + 代码提升（296,019 方法）。
