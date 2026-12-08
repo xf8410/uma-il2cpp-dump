@@ -1,0 +1,43 @@
+name: lift-l1
+on:
+  workflow_dispatch:
+jobs:
+  lift:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - name: join dump.cs
+        run: |
+          set -e
+          cat data_cs/dump_cs_*.bin > dump.cs
+          sha256sum dump.cs; ls -l dump.cs
+      - name: fetch so
+        run: |
+          set -e
+          git clone --depth 1 https://github.com/xf8410/anthro-racehorse-game.git so_repo
+          cat so_repo/parts/config/config.arm64_v8a.apk.part-* > config.apk
+          unzip -o config.apk "lib/arm64-v8a/libil2cpp.so"
+          ls -l lib/arm64-v8a/libil2cpp.so
+      - name: python
+        run: python3 -V
+      - name: lift
+        run: |
+          set -e
+          cd lift
+          time python3 lift_cs.py ../dump.cs ../lib/arm64-v8a/libil2cpp.so ../out --max-insn 512
+          ls -l ../out | head
+          cat ../out/lift_report.txt
+      - name: pack
+        run: |
+          set -e
+          tar -czf lift_out.tar.gz out
+          ls -l lift_out.tar.gz
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lift-out
+          path: |
+            lift_out.tar.gz
+            out/lift_report.txt
+          if-no-files-found: warn
