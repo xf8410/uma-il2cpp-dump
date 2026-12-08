@@ -45,7 +45,9 @@ done
 
 # 找 build-tools
 if [ -z "$ANDROID_JAR" ]; then
+  [ -z "$SDK" ] && { echo "未设置 ANDROID_SDK_ROOT / ANDROID_HOME，或用 --android-jar 指定"; exit 2; }
   BT="$(ls -d "$SDK"/build-tools/* 2>/dev/null | sort -V | tail -1)"
+  [ -z "$BT" ] && { echo "在 $SDK 下找不到 build-tools"; exit 2; }
   ANDROID_JAR="$SDK/platforms/$(ls "$SDK/platforms" | sort -V | tail -1)/android.jar"
   D8="$BT/d8"; ZIPALIGN="$BT/zipalign"; APKSIGNER="$BT/apksigner"
   AAPT2="$BT/aapt2"
@@ -66,17 +68,20 @@ mkdir -p "$WORK/split"
 cp -a "$WORK/split/lib/." "$WORK/dec/lib/" 2>/dev/null || true
 if [ -d "$WORK/split/assets" ]; then cp -a "$WORK/split/assets/." "$WORK/dec/assets/" 2>/dev/null || true; fi
 
-echo "[3/9] 编 HostActivity（stub 只用于 javac）"
+echo "[3/9] 编 HostActivity（stub 只用于 javac，不进 dex）"
 mkdir -p "$WORK/classes"
+# stub 必须整目录一起编：有的 stub 直接 extends Activity，
+# 有的 extends com.unity3d.player.UnityPlayerActivity —— 后者还需要 UnityPlayer 的 stub，
+# 只编单个文件会报 "package com.unity3d.player does not exist"。
 javac -source 8 -target 8 -nowarn -encoding UTF-8 \
   -cp "$ANDROID_JAR" \
   -d "$WORK/classes" \
-  "$(dirname "$0")/stub/jp/co/cygames/umamusume_activity/UmamusumeActivity.java" \
+  $(find "$(dirname "$0")/stub" -name '*.java') \
   "$(dirname "$0")/src/uma/host/HostActivity.java"
 
 echo "[4/9] d8 → classes.dex"
 # 只把 HostActivity（含内部类）打进 dex，stub 不进
-mkdir -p "$WORK/dexsrc/uma/host"
+mkdir -p "$WORK/dexsrc/uma/host" "$WORK/out"
 cp -a "$WORK/classes/uma" "$WORK/dexsrc/" 2>/dev/null || true
 "$D8" --min-api 31 --output "$WORK/out" $(find "$WORK/dexsrc" -name '*.class')
 
