@@ -1,0 +1,7 @@
+{
+  "interaction": {
+    "type": "script",
+    "path": "dump_meta_fp.js",
+    "on_change": "reload"
+  }
+}
