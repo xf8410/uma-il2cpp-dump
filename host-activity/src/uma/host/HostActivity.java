@@ -1,171 +1,233 @@
 package uma.host;
 
-import android.app.Activity;
 import android.graphics.Color;
+import android.graphics.drawable.GradientDrawable;
 import android.os.Build;
 import android.os.Bundle;
+import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowInsets;
-import android.widget.Button;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
 /**
- * HostActivity —— 继承官方 Activity，在 Unity 视图之上叠加右侧窄轨。
+ * B 方案：自己的 Activity + 官方 Unity 引擎。
  *
- * 设计要点（都是为了不踩坑）：
- *   1. 不 new UnityPlayer、不 re-parent Unity 的 View 树 → Surface 不会被重建，焦点不丢；
- *   2. 用 addContentView(...) 往 android.R.id.content（本身就是 FrameLayout）同层叠加；
- *   3. rail 自己吃掉触摸事件（OnTouchListener 返回 true），避免点按钮时游戏跟着动；
- *   4. 顶部留状态栏高度，避免被刘海/状态栏压住；
- *   5. 左缘 8dp 拖拽条，实时改 LayoutParams.width 再 setLayoutParams。
+ * 两条纪律（改之前先看）：
+ *   1. 不 new UnityPlayer —— 继承官方 UmamusumeActivity，super.onCreate() 里官方自己建好；
+ *   2. 不 re-parent Unity 的 View 树 —— SurfaceView 一 remove 就销毁 Surface，会掉 1~2 帧
+ *      黑屏，很容易被误判成"接管失败"。用 addContentView 同层叠加。
  *
- * 依赖：宿主 APK 内已有 jp.co.cygames.umamusume_activity.UmamusumeActivity（官方类）。
- * 编译时用 stub/ 下的同名空类骗过 javac，dex 里只打进 uma.host.HostActivity。
+ * 结果：Unity 的 View 树一动没动，我们只是 content 这个 FrameLayout 里的第二个孩子。
  */
 public class HostActivity extends jp.co.cygames.umamusume_activity.UmamusumeActivity {
 
-    private static final int RAIL_MIN_DP = 48;
-    private static final int RAIL_MAX_DP = 420;
-    private static final int RAIL_DEFAULT_DP = 56;
-    private static final int HANDLE_DP = 10;
+    private static final int RAIL_MIN_DP = 56;
+    private static final int RAIL_MAX_DP = 260;
+    private static final int HANDLE_DP = 12;
+    private static final String BRIDGE = "http://127.0.0.1:18765";
 
-    private View rail;
+    private final ExecutorService io = Executors.newSingleThreadExecutor();
+
+    private LinearLayout rail;
     private FrameLayout.LayoutParams railLp;
-    private int density;
+    private TextView status;
+    private int railWidthPx;
+    private float downRawX;
+    private int downWidth;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);   // 官方初始化：UnityPlayer 在这里被创建，一行没动
+        super.onCreate(savedInstanceState);
 
-        density = getResources().getDisplayMetrics().density;
-
-        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
-                dp(RAIL_DEFAULT_DP), ViewGroup.LayoutParams.MATCH_PARENT, Gravity.END);
-        lp.topMargin = statusBarHeight();
-        railLp = lp;
+        railWidthPx = dp(RAIL_MIN_DP);
+        railLp = new FrameLayout.LayoutParams(railWidthPx, ViewGroup.LayoutParams.MATCH_PARENT);
+        railLp.gravity = Gravity.END;
+        railLp.topMargin = statusBarHeight(); // 沉浸模式下为 0，非沉浸时避让状态栏
 
         rail = buildRail();
-        // 关键：同层叠加，不 remove/add Unity 的 View
-        addContentView(rail, lp);
-
-        // splash 可能后加进来盖住 rail，确保 rail 在最上层
-        rail.post(new Runnable() {
-            @Override public void run() { rail.bringToFront(); }
-        });
+        addContentView(rail, railLp);          // ★ 同层叠加，不碰 Unity
+        rail.post(() -> rail.bringToFront());  // 官方 AddSplashView 后加的 View 可能盖住它
     }
 
-    /** 右侧窄轨：拖拽条 + 一列按钮（示例）。 */
-    private View buildRail() {
-        LinearLayout root = new LinearLayout(this);
-        root.setOrientation(LinearLayout.HORIZONTAL);
-        root.setClickable(true);
-        root.setFocusable(false);
-        // 自己消费触摸，防止事件穿透到下面的 Unity SurfaceView
-        root.setOnTouchListener(new View.OnTouchListener() {
-            @Override public boolean onTouch(View v, MotionEvent e) { return true; }
-        });
+    @Override
+    protected void onDestroy() {
+        io.shutdownNow();
+        super.onDestroy();
+    }
 
-        // —— 左缘拖拽条 ——
+    // ---------------------------------------------------------------- 侧栏
+
+    private LinearLayout buildRail() {
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        GradientDrawable bg = new GradientDrawable();
+        bg.setColor(0xE60B1220);
+        bg.setStroke(dp(1), 0x553A5A96);
+        box.setBackground(bg);
+        // 关键：自己吃掉触摸，别让事件穿透到下面的 Unity SurfaceView
+        box.setClickable(true);
+        box.setFocusable(false);
+
+        // 左缘拖拽条：改宽度后必须重新 setLayoutParams，否则不会重排
         View handle = new View(this);
-        handle.setBackgroundColor(0x66FFFFFF);
-        LinearLayout.LayoutParams hlp = new LinearLayout.LayoutParams(dp(HANDLE_DP),
-                ViewGroup.LayoutParams.MATCH_PARENT);
-        root.addView(handle, hlp);
-        handle.setOnTouchListener(new DragListener());
-
-        // —— 面板本体 ——
-        LinearLayout panel = new LinearLayout(this);
-        panel.setOrientation(LinearLayout.VERTICAL);
-        panel.setBackgroundColor(0xCC101014);
-        panel.setPadding(dp(6), dp(8), dp(6), dp(8));
-        LinearLayout.LayoutParams plp = new LinearLayout.LayoutParams(0,
-                ViewGroup.LayoutParams.MATCH_PARENT, 1f);
-        root.addView(panel, plp);
+        GradientDrawable hb = new GradientDrawable();
+        hb.setColor(0x66FFFFFF);
+        handle.setBackground(hb);
+        LinearLayout.LayoutParams hlp = new LinearLayout.LayoutParams(
+                dp(HANDLE_DP), ViewGroup.LayoutParams.MATCH_PARENT);
+        box.addView(handle, hlp);
+        handle.setOnTouchListener((v, e) -> {
+            switch (e.getActionMasked()) {
+                case MotionEvent.ACTION_DOWN:
+                    downRawX = e.getRawX();
+                    downWidth = railWidthPx;
+                    return true;
+                case MotionEvent.ACTION_MOVE: {
+                    int w = downWidth - (int) (e.getRawX() - downRawX);
+                    w = Math.max(dp(RAIL_MIN_DP), Math.min(dp(RAIL_MAX_DP), w));
+                    railWidthPx = w;
+                    railLp.width = w;
+                    rail.setLayoutParams(railLp);   // ← "拖不动"的根因就是漏了这句
+                    return true;
+                }
+                default:
+                    return false;
+            }
+        });
 
         TextView title = new TextView(this);
         title.setText("URA");
         title.setTextColor(Color.WHITE);
-        title.setTextSize(11);
-        panel.addView(title);
+        title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
+        title.setGravity(Gravity.CENTER);
+        title.setPadding(0, dp(8), 0, dp(4));
+        // 点标题 = 收起/展开，省得侧栏一直挡着画面
+        title.setOnClickListener(v -> {
+            railWidthPx = railWidthPx > dp(RAIL_MIN_DP) ? dp(RAIL_MIN_DP) : dp(140);
+            railLp.width = railWidthPx;
+            rail.setLayoutParams(railLp);
+        });
+        box.addView(title, wrap());
 
-        panel.addView(makeButton("开始", new View.OnClickListener() {
-            @Override public void onClick(View v) { /* TODO: 调插件 HTTP 接口 */ }
-        }));
-        panel.addView(makeButton("状态", new View.OnClickListener() {
-            @Override public void onClick(View v) { /* TODO: /status */ }
-        }));
-        panel.addView(makeButton("收起", new View.OnClickListener() {
-            @Override public void onClick(View v) { setRailWidth(dp(RAIL_MIN_DP)); }
-        }));
+        box.addView(button("健康", v -> call("GET", "/health", null)));
+        box.addView(button("注入", v -> call("GET", "/api/inject/status", null)));
+        box.addView(button("AI 开", v -> call("GET", "/api/ai/toggle?enabled=1", null)));
+        box.addView(button("AI 停", v -> call("GET", "/api/ai/toggle?enabled=0", null)));
+        box.addView(button("注入开", v -> call("GET", "/api/inject/toggle?on=1", null)));
 
-        return root;
+        status = new TextView(this);
+        status.setText("点上面任意一个");
+        status.setTextColor(0xFF8FB3FF);
+        status.setTextSize(TypedValue.COMPLEX_UNIT_SP, 9);
+        status.setPadding(dp(6), dp(8), dp(6), dp(6));
+        box.addView(status, wrap());
+
+        return box;
     }
 
-    private Button makeButton(String text, View.OnClickListener l) {
-        Button b = new Button(this);
-        b.setText(text);
-        b.setTextSize(11);
-        b.setAllCaps(false);
-        b.setOnClickListener(l);
+    private TextView button(String label, View.OnClickListener onClick) {
+        TextView b = new TextView(this);
+        b.setText(label);
+        b.setTextColor(Color.WHITE);
+        b.setTextSize(TypedValue.COMPLEX_UNIT_SP, 10);
+        b.setGravity(Gravity.CENTER);
+        b.setPadding(0, dp(9), 0, dp(9));
+        GradientDrawable bg = new GradientDrawable();
+        bg.setColor(0x33FFFFFF);
+        bg.setCornerRadius(dp(4));
+        b.setBackground(bg);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, dp(36));
-        lp.topMargin = dp(6);
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.setMargins(dp(4), dp(3), dp(4), dp(3));
         b.setLayoutParams(lp);
+        b.setOnClickListener(onClick);
         return b;
     }
 
-    /** 左缘拖拽：向右拖变宽，向左拖变窄。 */
-    private class DragListener implements View.OnTouchListener {
-        private float downX;
-        private int startWidth;
+    private LinearLayout.LayoutParams wrap() {
+        return new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+    }
 
-        @Override public boolean onTouch(View v, MotionEvent e) {
-            switch (e.getActionMasked()) {
-                case MotionEvent.ACTION_DOWN:
-                    downX = e.getRawX();
-                    startWidth = railLp.width;
-                    return true;
-                case MotionEvent.ACTION_MOVE: {
-                    int dx = (int) (downX - e.getRawX());   // 往左拖 dx 为正 → 变宽
-                    int w = clamp(startWidth + dx, dp(RAIL_MIN_DP), dp(RAIL_MAX_DP));
-                    setRailWidth(w);
-                    return true;
+    // ---------------------------------------------------------------- 桥
+
+    /** 网络一律走子线程：主线程碰 HttpURLConnection 就是 ANR。 */
+    private void call(String method, String path, String body) {
+        setStatus("→ " + path);
+        io.execute(() -> {
+            String result;
+            HttpURLConnection c = null;
+            try {
+                c = (HttpURLConnection) new URL(BRIDGE + path).openConnection();
+                c.setRequestMethod(method);
+                c.setConnectTimeout(600);
+                c.setReadTimeout(1500);
+                if (body != null) {
+                    c.setDoOutput(true);
+                    c.getOutputStream().write(body.getBytes("UTF-8"));
                 }
-                case MotionEvent.ACTION_UP:
-                case MotionEvent.ACTION_CANCEL:
-                    return true;
+                int code = c.getResponseCode();
+                InputStream in = code >= 400 ? c.getErrorStream() : c.getInputStream();
+                String text = in == null ? "" : readAll(in);
+                result = code + " " + shorten(text, 240);
+            } catch (Exception e) {
+                // 这里必须把原因打全：targetSdk 36 下没有 usesCleartextTraffic 时，
+                // 连 127.0.0.1 也会被 NetworkSecurityPolicy 拦掉，报的是
+                // "Cleartext HTTP traffic to 127.0.0.1 not permitted"——
+                // 如果只写 bridge down，会被误判成"插件没加载"。
+                String msg = e.getMessage() == null ? "" : e.getMessage();
+                result = "FAIL " + e.getClass().getSimpleName()
+                        + (msg.isEmpty() ? "" : ": " + shorten(msg, 120));
+            } finally {
+                if (c != null) c.disconnect();
             }
-            return false;
-        }
+            String finalResult = result;
+            runOnUiThread(() -> setStatus(finalResult));
+        });
     }
 
-    private void setRailWidth(int px) {
-        railLp.width = px;
-        rail.setLayoutParams(railLp);   // ★ 必须重新 set，否则不生效
-        rail.requestLayout();
+    private void setStatus(String s) {
+        if (status != null) status.setText(s);
     }
 
-    private static int clamp(int v, int lo, int hi) { return v < lo ? lo : (v > hi ? hi : v); }
+    private static String readAll(InputStream in) throws Exception {
+        ByteArrayOutputStream bos = new ByteArrayOutputStream();
+        byte[] buf = new byte[2048];
+        int n;
+        while ((n = in.read(buf)) > 0) bos.write(buf, 0, n);
+        in.close();
+        return bos.toString("UTF-8");
+    }
 
-    private int dp(int v) { return (int) (v * density + 0.5f); }
+    private static String shorten(String s, int max) {
+        s = s.replace('\n', ' ').trim();
+        return s.length() <= max ? s : s.substring(0, max) + "…";
+    }
 
-    /** 状态栏高度：优先用 WindowInsets，取不到退回资源里查。 */
+    // ---------------------------------------------------------------- 尺寸
+
     private int statusBarHeight() {
-        if (Build.VERSION.SDK_INT >= 23) {
+        if (Build.VERSION.SDK_INT >= 30) {
             WindowInsets insets = getWindow().getDecorView().getRootWindowInsets();
-            if (insets != null) {
-                if (Build.VERSION.SDK_INT >= 30) {
-                    return insets.getInsets(WindowInsets.Type.statusBars()).top;
-                }
-                return insets.getSystemWindowInsetTop();
-            }
+            if (insets != null) return insets.getInsets(WindowInsets.Type.statusBars()).top;
         }
         int id = getResources().getIdentifier("status_bar_height", "dimen", "android");
-        return id > 0 ? getResources().getDimensionPixelSize(id) : dp(24);
+        return id > 0 ? getResources().getDimensionPixelSize(id) : 0;
+    }
+
+    private int dp(int v) {
+        return Math.round(v * getResources().getDisplayMetrics().density);
     }
 }
