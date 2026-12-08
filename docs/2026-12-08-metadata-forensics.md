@@ -1127,3 +1127,79 @@ idx 0x4a829c               → "e"
 
 这条路线不依赖任何常量指纹，也不需要事先知道算法，是**唯一能直接拿到解密函数地址**的方法。
 
+
+---
+
+## 20. 两条攻击线同时推进（A 动态捕获 / B 候选算法穷举）
+
+### 20.1 A：mprotect + SIGSEGV 捕获（已实现，CI 构建中）
+
+新增模块 `hachimi_ura_plugin/src/watch_fault.rs`：
+
+```rust
+static HITS: Mutex<Vec<(u64,u64)>> = Mutex::new(Vec::new());
+static ARMED: AtomicBool = AtomicBool::new(false);
+static COUNT: AtomicUsize = AtomicUsize::new(0);
+
+extern "C" fn handler(_sig: i32, info: *mut libc::siginfo_t, ctx: *mut libc::c_void) {
+    let addr = (*info).si_addr() as u64;              // 被写入的确切地址
+    let uc   = ctx as *mut libc::ucontext_t;
+    let pc   = (*uc).uc_mcontext.pc as u64;           // 执行写入的指令地址 ← 解密函数
+    HITS.lock().push((addr, pc));                      // 最多 256 条
+    // 把该页恢复为可写，原始写入继续
+    libc::mprotect((addr & !0xfff) as *mut _, 0x1000, PROT_READ|PROT_WRITE);
+}
+```
+
+新增端点（**既有端点一个未动**）：
+
+```
+GET /debug/wf_arm?addr=0x70c9dac000&len=0x100000
+    → mprotect(range, PROT_READ) + sigaction(SIGSEGV, handler, SA_SIGINFO|SA_RESTART)
+    → {"ok":true,"armed":"0x…","len":…,"pages":…}
+
+GET /debug/wf_report
+    → {"ok":true,"count":N,"hits":[{"write_addr":"0x…","pc":"0x…"}, …]}
+```
+
+判读：`pc` 就是**解密函数的地址**；`write_addr` 是被解密的精确偏移。
+拿到 pc 后在其入口下 interceptor，即可记录完整的 (密文块 → 明文块) 与调用参数（含**盐**）。
+
+### 20.2 B：候选算法 × 盐 穷举（已完成，全负）
+
+对页 2211 的 64 字节已知 keystream 做验证，候选共 **3,508** 组：
+
+| 类别 | 构造 |
+|---|---|
+| RC4 | `rc4(salt)` / `rc4(md5(salt))` / `rc4(md5(salt‖page))` |
+| AES-CTR | `aes128ctr(md5(salt)[0:16], iv=0)` / `iv=page` |
+| PCG64 | `pcg(seed=page)` / `seed=page_offset` / `seed=page<<32` |
+
+盐来源：21 个显式常量（`jp.co.cygames.umamusume`、`Gallop`、`Cygames`、`metadataProtectionWork`、
+`global-metadata.dat`、`umamusume.dll`、`mscorlib` …）+ 从 `libil2cpp.so` 前 64MB 提取的
+约 680 个可见字符串（长度 8–24）。
+
+结果：
+
+```
+最佳一致字节数 3/64（随机期望 0.25/64，3 属噪声）
+≥8/64（真实命中门槛）的候选：0
+```
+
+⇒ **不是** RC4/AES-CTR + MD5 派生密钥，也不是 PCG64 直接生成。
+结合 §19（无 S-box、无常量、无周期），可以判定：**算法是自研字节变换，盐不是常见字符串**。
+
+### 20.3 结论与顺序
+
+1. B 已穷尽“常见算法 + 常见盐”，全负 → 停止盲猜；
+2. A 是唯一能直接拿到算法与盐的路径：**先拿到解密函数 pc，再从它的参数里读盐**；
+3. A 的使用流程（安装新 `.so` 后）：
+
+```
+① GET /debug/meta_hint?name=<某类>           取 name_ptr，确定字符串池地址
+② GET /debug/wf_arm?addr=<池起点>&len=0x20000  把池首 128KB 设为只读
+③ 开游戏里随便点几下（触发任意类型访问）
+④ GET /debug/wf_report                       读回 (write_addr, pc)
+⑤ 用 pc 在 IDA/Ghidra 里定位该函数 → 反编译 → 读算法与盐
+```
+
