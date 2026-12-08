@@ -723,3 +723,60 @@ typeDefinitions    740 段 /  4,922 条   最长连续  28 条
 anon132    步长32 token@+12 →  9 条
 anon128    步长96 token@+12 → 58 条（token 高字节 0x02）
 ```
+
+---
+
+## 14. L1 v2 输出验证（真实方法对照）
+
+`lift-l1-v2` 产出：**55,579 类 / 296,019 方法 / 23,400,239 条指令 / 19 个分片**（artifact 96.7MB）。
+
+取一个最简单的 getter 做逐字节对照（这是能验证正确性的关键样本）：
+
+```csharp
+// dump.cs:  String get_Id()   RVA 0x74782c8
+String get_Id()
+{
+    v0 = load64(this + 0x10);  // f9400800
+    return v0;                 // d65f03c0
+}
+```
+
+对应的真实机器码：
+
+```
+f9400800 = LDR X0, [X0, #0x10]     ← 取 this+0x10
+d65f03c0 = RET                      ← 返回
+```
+
+同族方法（同一类里连续 4 个 getter）全部一一对应：
+
+```
+get_Id    → load64(this + 0x10)    ← f9400800
+get_Message → load64(this + 0x18)  ← f9400c00
+get_Title → load64(this + 0x20)    ← f9401000
+get_Extra → load64(this + 0x28)    ← f9401400
+```
+
+⇒ **L1 v2 的 `this + offset` 与真实指令的立即数是同一个值**，没有偏移错位。
+（前期出现的“全部错位 0x4000”已由 `So.to_file()` 的 PT_LOAD 换算修正。）
+
+### v2 相对 v1 的实际差异（同方法）
+
+| 版本 | 输出 |
+|---|---|
+| v1 | `x1 = load64(this + 0x10);  // _id`（寄存器原名，注释里才给字段名） |
+| v2 | `v0 = load64(this + 0x10);`（寄存器统一 v 命名；`this` 追踪跨 `mov x19,x0`；`if (…) { }` 自动配对；`bl` 带参数展开成 `call 类::方法(v0, v1)`） |
+
+## 15. 附录 C（目标类反汇编）
+
+`docs/appendix-c-disasm-targets.md`（293,204 B）：
+
+```
+覆盖 136 / 137 类（1 类在 dump.cs 中无 RVA 方法）
+方法 680 个，每个最多 12 条指令（遇 ret 提前结束）
+格式：地址  机器码  助记符
+样例（Champions..ctor）:
+  00a43979c  a9ba7bfd  stp x29, x30, [sp, #-96]
+  00a4397a0  a9016ffc  stp x28, x27, [sp, #16]
+  00a4397b4  f0022197  adrp x23, 0xe86c000
+```
