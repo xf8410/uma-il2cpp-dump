@@ -65,15 +65,43 @@ def parse_dump(path):
 
 
 class So:
+    """把 ELF 虚拟地址(vaddr)换算成文件偏移再读——LOAD 段的 vaddr != off，不能直接用 RVA 当偏移。"""
+
     def __init__(self, path):
         self.f = open(path, "rb")
         self.size = os.path.getsize(path)
+        self.segs = []
+        hdr = self._read_raw(0, 64)
+        phoff = struct.unpack_from("<Q", hdr, 0x20)[0]
+        phentsize = struct.unpack_from("<H", hdr, 0x36)[0]
+        phnum = struct.unpack_from("<H", hdr, 0x38)[0]
+        for i in range(phnum):
+            ph = self._read_raw(phoff + i * phentsize, phentsize)
+            if struct.unpack_from("<I", ph, 0)[0] != 1:      # PT_LOAD
+                continue
+            off = struct.unpack_from("<Q", ph, 8)[0]
+            vaddr = struct.unpack_from("<Q", ph, 16)[0]
+            filesz = struct.unpack_from("<Q", ph, 32)[0]
+            self.segs.append((vaddr, vaddr + filesz, off))
+        self.segs.sort()
 
-    def read(self, off, n):
+    def _read_raw(self, off, n):
         if off < 0 or off + n > self.size:
             return b""
         self.f.seek(off)
         return self.f.read(n)
+
+    def to_file(self, va):
+        for v0, v1, f0 in self.segs:
+            if v0 <= va < v1:
+                return va - v0 + f0
+        return -1
+
+    def read(self, va, n):
+        fo = self.to_file(va)
+        if fo < 0:
+            return b""
+        return self._read_raw(fo, n)
 
 
 def lift_method(so, rva, rva2name, fields, is_static, max_insn):
