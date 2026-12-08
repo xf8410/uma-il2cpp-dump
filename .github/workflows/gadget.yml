@@ -1,0 +1,36 @@
+name: build-gadget-pack
+on:
+  workflow_dispatch:
+jobs:
+  pack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: fetch frida gadget (arm64)
+        run: |
+          set -e
+          wget -q -O gadget.so.xz "https://github.com/frida/frida/releases/download/17.31.1/frida-gadget-17.31.1-android-arm64.so.xz"
+          ls -l gadget.so.xz
+          unxz -f gadget.so.xz
+          ls -l gadget.so
+          file gadget.so || true
+      - name: pack
+        run: |
+          set -e
+          mkdir -p pack
+          cp gadget.so pack/libgadget.so
+          cp gadget/dump_meta_fp.js pack/
+          cp gadget/gadget.config.json pack/
+          cat > pack/README.txt <<'EOF'
+          用法（无需 root）：
+          1) 用 UmaPatcher 把 pack/libgadget.so 注入到 jp.co.cygames.umamusume（和你们注入 libhachimi_ura.so 一样的方式）
+          2) 把 dump_meta_fp.js / gadget.config.json 放到 /sdcard/Android/data/jp.co.cygames.umamusume/files/ 下
+             （gadget 默认在 APK 同目录找 config；若你的注入器支持指定路径，指向该目录）
+          3) 启动游戏，日志里会打印 [fp] …；命中会写到 files/gadget_out/
+          EOF
+          tar -czf gadget_pack.tar.gz pack
+          ls -l gadget_pack.tar.gz
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gadget-pack
+          path: gadget_pack.tar.gz
