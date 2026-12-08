@@ -1,0 +1,61 @@
+name: lift-l2
+on:
+  workflow_dispatch:
+jobs:
+  l2:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - name: join dump.cs
+        run: |
+          set -e
+          cat data_cs/dump_cs_*.bin > dump.cs
+      - name: fetch so
+        run: |
+          set -e
+          git clone --depth 1 https://github.com/xf8410/anthro-racehorse-game.git so_repo
+          cat so_repo/parts/config/config.arm64_v8a.apk.part-* > config.apk
+          unzip -o config.apk "lib/arm64-v8a/libil2cpp.so"
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+      - name: compile l2
+        run: |
+          set -e
+          cd lift
+          python3 lift_l2.py ../dump.cs ../lib/arm64-v8a/libil2cpp.so ../out3
+          cat ../out3/lift_report3.txt
+          ls ../out3 | head
+      - name: dotnet build (验收)
+        run: |
+          set -e
+          mkdir -p l2proj
+          cat > l2proj/L2.csproj <<'EOF'
+          <Project Sdk="Microsoft.NET.Sdk">
+            <PropertyGroup>
+              <TargetFramework>net8.0</TargetFramework>
+              <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+              <Nullable>disable</Nullable>
+              <NoWarn>CS0168;CS0219;CS0164;CS0414;CS0162;CS8321;CS0108</NoWarn>
+              <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+            </PropertyGroup>
+            <ItemGroup>
+              <Compile Include="../out3/**/*.cs" />
+            </ItemGroup>
+          </Project>
+          EOF
+          dotnet build l2proj/L2.csproj -c Release -v q 2>&1 | tail -40
+      - name: pack
+        run: |
+          set -e
+          tar -czf l2_out.tar.gz out3
+          ls -l l2_out.tar.gz
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: l2-out
+          path: |
+            l2_out.tar.gz
+            out3/lift_report3.txt
+          if-no-files-found: warn
