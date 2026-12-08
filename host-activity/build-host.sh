@@ -98,6 +98,11 @@ s, n = pat.subn(lambda m: m.group(1) + 'android:name="' + new + '"', s, count=1)
 if n == 0:
     sys.exit("未找到目标 activity 的 android:name=%s" % old)
 
+# ⓿ 去掉 split 强制（base.apk 原为 split 包；合并成单包后必须删掉，否则
+#     INSTALL_FAILED_MISSING_SPLIT，系统提示"不兼容"）
+for attr in ("android:isSplitRequired", "android:requiredSplitTypes", "android:splitTypes"):
+    s = re.sub(r"\s" + re.escape(attr) + r"=\"[^\"]*\"", "", s)
+
 # ① 明文 HTTP：加在 <application> 上（不是 <activity>）
 if 'usesCleartextTraffic' not in s:
     i = s.index('<application ')
