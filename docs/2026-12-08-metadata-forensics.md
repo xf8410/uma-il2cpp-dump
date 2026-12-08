@@ -1,0 +1,725 @@
+# 719 版客户端 metadata 取证与自研扒取全记录
+
+- 目标：`jp.co.cygames.umamusume`，versionCode **719**，构建号 **1796361865**
+- 平台：Android arm64-v8a，真机（无 root，Shizuku shell，Hachimi 注入链）
+- 记录时间：2026-12-08
+- 本文件不脱敏：包含包名、地址、偏移、密钥、哈希、反汇编原文
+
+---
+
+## 0. 一句话结论
+
+**这一版不存在"文件形态"的 global-metadata.dat**：`.text` 未加密（可直接反汇编），
+`.data` 在运行时被加载器按页解密（明文可读），但 **header / 段表 / 魔数 在整个进程与 APK 中均为 0**；
+metadata 的各表以**按类分散的运行时结构**存在，不是平面数组，因此无法按“段表拼接”还原原始文件。
+
+---
+
+## 1. 样本与哈希
+
+| 文件 | 大小 | sha256 |
+|---|---:|---|
+| base.apk（用户提供） | 151,166,206 | — |
+| split_config.arm64_v8a.apk（用户提供） | 86,775,890 | — |
+| split_config.arm64_v8a.apk（手机上安装的） | 116,041,899 | — |
+| `lib/arm64-v8a/libil2cpp.so`（两份 APK 内一致） | **243,506,672** | **e6ca38d10a89c425650537db9bbda252c24bd57c488277f5935e11e45f1c645b** |
+| `dump.cs`（719 版 Il2CppDumper 产物，朋友提供） | **58,690,570** | **60b3057b49451590…**（前 16 位） |
+| `global-metadata_jp_live_recovered.dat`（12-05 旧版，对照用） | 45,447,584 | b4c571a13bd2769ef0388324875cd62eda62ec5e3412bafcc284f67ea264e776 |
+| `data_seg_20261208.bin`（运行时 .data 解密后） | 55,271,424 | **8515c57134cd3140819ad8a30c74835d41384cff30b5043fb7f26ecdd5eba590** |
+
+> 注意：安装的 config split 比用户提供的大 29MB，但其中 `libil2cpp.so` **哈希完全相同**；
+> 差异来自 Hachimi/UmaPatcher 注入的额外库（`libhachimi_ura.so` 等）。
+
+---
+
+## 2. ELF 结构（决定一切偏移的根）
+
+`readelf` 等价信息由自研解析器取得（`tools/elf_parse.mjs`）：
+
+```
+PT_LOAD0  off=0x00000000  vaddr=0x00000000  filesz=0x042535dc   Δ=0x0000
+PT_LOAD1  off=0x042535dc  vaddr=0x042575dc  filesz=0x069d1a34   Δ=0x4000   ← 代码段
+PT_LOAD2  off=0x0ac25010  vaddr=0x0ac2d010  filesz=0x0075f478   Δ=0x8000
+PT_LOAD3  off=0x0b384488  vaddr=0x0b390488  filesz=0x034b4fd0   Δ=0xc000   ← .data 段
+```
+
+**致命细节**：`dump.cs` 里的 RVA 是 **vaddr**，不是文件偏移。
+代码段要减 `0x4000`、`.data` 段要减 `0xc000`。早期我按“RVA==偏移”读，导致全部字节错位、
+误判为“.text 被加密”。修正后：
+
+```
+CardData.get_Titlename  RVA(vaddr)=0x876b6b8 → file=0x87676b8
+  file: fe 57 be a9 f4 4f 01 a9 75 07 03 d0 d4 54 01 90
+        STP X30,X21,[SP,#-0x20]!   STP X20,X19,[SP,#0x10]   ADRP X21,…
+```
+
+---
+
+## 3. 魔数与 header：六路独立验证，全部 0 命中
+
+| # | 范围 | 方法 | 结果 |
+|---|---|---|---|
+| 1 | 两个 APK 全解压（4867 + 26 个 entry，共 479,848,434 B） | 扫 `AF 1B B1 FA` | **0** |
+| 2 | `libil2cpp.so` 全文件 243,506,672 B | 扫 `af1bb1fa` / `fab11baf` / 字节序变体 | **0** |
+| 3 | `libil2cpp.so` 可执行段 | 扫所有 `MOVZ+MOVK` 拼出的 ≥`0xE0000000` 常量 | **0**（连 `0xFAB11BAF` 的 4 种变体都没有） |
+| 4 | 运行时 `.data` 映射（52.71MB） | 扫 `AF 1B B1 FA`、v31 签名 `1f00000000010000` | **0 / 0** |
+| 5 | 匿名区 184MB + 132MB + 128MB（共 444MB） | 同 #4 | **0 / 0** |
+| 6 | 全进程 `rw-` 区间（插件扫描 173 张映射 / 256MB 预算） | `/debug/mem_scan_hex` | **0** |
+
+### 结构指纹法（不依赖魔数）
+
+判据：`+8 == 0x100`（首段偏移=header 长度），且 31 组 `(offset,size)` **首尾相接**（允许 4B 对齐），
+段数 ≥8、`max_end ≥ 4MB`。
+
+校准与实测：
+
+```
+真文件(45,447,584B) → 命中 1 处 @0x0，43MB，29 个非空段   ← 指纹有效
+data_seg(52.71MB)   → 命中 0
+anon184.bin(184MB)  → 命中 0
+```
+
+结论：**即便 Cygames 改掉 sanity，只要 header 仍是标准布局，这个指纹一定能命中；它没命中，就是没有这个结构。**
+
+---
+
+## 4. 运行时内存地图（一次启动的实测）
+
+`/proc/self/maps` 由插件在进程内抓取（`files/.../hachimi/proc_self_maps.txt`，6065 行）。
+libil2cpp 被**分成多段映射**（Android 逐 PT_LOAD 映射，不是 base+offset 连续）：
+
+```
+0x70be467000 - 0x70c26bb000  66.33MB   ← 首段（ELF 头 + .text 一部分）
+0x70c97f7000 - 0x70cccad000  52.71MB   ← .data（关键）
+0x70c2fcf000 - 0x70c5378000  35.66MB
+0x70c5710000 - 0x70c68eb000  17.86MB
+0x70c26be000 - 0x70c2ef3000   8.21MB
+0x70c9094000 - 0x70c97f4000   7.38MB
+0x70c7543000 - 0x70c7a2c000   4.91MB
+0x70c87f9000 - 0x70c8c1a000   4.13MB
+0x70c537a000 - 0x70c56f6000   3.48MB
+0x70c69f6000 - 0x70c6d6a000   3.45MB
+```
+
+大块匿名区（rw-p，非文件映射）：
+
+```
+0x7070000000  184MB    ← 已 dump（anon184.bin 192,937,968B）
+0x6fc0000000  132MB    ← 已 dump（anon132.bin 138,412,032B）
+0x7090000000  128MB    ← 已 dump（anon128.bin 134,217,728B）
+0x6fd0000000   75MB
+0x7100000000 1024MB  [anon:dalvik-LinearAlloc]
+0x7140000000 1024MB  [anon:dalvik-LinearAlloc]
+```
+
+**模块基址不是固定的**（ASLR）。两次启动实测：
+
+```
+启动A：base = 0x70bfa35000（由 129,233 个方法指针 - dump.cs RVA 反解，97.9% 吻合）
+启动B：base = 0x70be467000（同上，CardData/SkillData 四个方法全部精确吻合）
+```
+
+---
+
+## 5. 已经找到的东西（全部可复现）
+
+### 5.1 字符串池（metadata 的 `string` 段内容）
+
+运行时 `.data` 里有两块高可打印区，按 4KB 粒度扫描（阈值 ≥85%，连续 ≥32KB）：
+
+```
+0x00aa5000 .. 0x011d0000   7.17 MB   平均可打印 98.1%   ← 类型/方法/字段名字符串池
+0x0208d000 .. 0x02243000   1.71 MB   平均可打印 97.4%   ← 疑似 stringLiteralData（代码里的字符串常量）
+0x02245000 .. 0x02330000   0.92 MB   平均可打印 97.7%
+0x00932000 .. 0x00a39000   1.04 MB   平均可打印 97.2%
+```
+
+内容抽样（真字节）：
+
+```
+0x00aa5000+ 起： <availableSkillSet>j__TPar\0<>f__AnonymousType2`3\0get_Item\0get_NeedPieceNum\0…
+0x00b5247c  ： …t_WorkSingleModeScenarioPioneer\0WorkSingleModeCharaData\0EvaluationList\0W…
+```
+
+内存中的两个真实指针（由 `il2cpp_class_get_name/namespace` 取得）：
+
+```
+WorkSingleModeCharaData.name_ptr = 0x70c9e4e3db → "WorkSingleModeCharaData"
+WorkSingleModeCharaData.ns_ptr   = 0x70c9dacfc6 → "Gallop"
+```
+
+用 `dump.cs` 的 300 个类名做覆盖测试：**260/300 = 86.7% 可见**，不可见者多为
+`OmoteRequestType`、`OnEventHandler\`1`、`NullableAttribute` 这类冷门类型 —— 说明**只有被访问过的部分被解密**。
+
+### 5.2 `stringLiteralData` 迹象
+
+证书类字符串在 `.data` 里是明文：
+
+```
+页 2211（文件偏移 0xbbc3000，内存 0x8a3000）内存前 32B:
+  49 43 41 54 45 2d 2d 2d 2d 2d 0a 4d 49 49 46 …  "ICATE-----\nMIIF…"
+```
+
+即 PEM 证书片段，属于 `stringLiteralData` 段内容，说明**字面量池也被解密进了 .data**。
+
+### 5.3 metadata 各表：存在但是“碎片”，不是平面数组
+
+在 `.data` 里按 token 特征扫描（`0x06`=MethodDef / `0x04`=Field / `0x08`=Param / `0x02`=TypeDef）：
+
+```
+methods          片段 5,846 个，条目合计 49,029    最长连续 207 条 @0x14cd3b4
+fields           片段 4,746 个，条目合计 35,960    最长连续 208 条 @0x29e55e8
+parameters       片段 4,081 个，条目合计 33,796    最长连续 135 条 @0x273daa8
+typeDefinitions  片段   740 个，条目合计  4,922    最长连续  28 条 @0x2880af8（anon128）
+```
+
+真实条目样例（methods，36B 步长）：
+
+```
+@0x1518900:  GetMotionSePathStoryTimeline  token=0x0600f4e1  declType=9022  params=2
+@0x1518924:  TeardropAnimModelPath         token=0x0600f4e2  declType=9022  params=1
+@0x1518948:  pAnimPath                     token=0x0600f4e3  declType=9022  params=2
+```
+
+（token 连续递增 ⇒ 确实是真实定义，不是随机命中。）
+
+**“步长 × token 偏移”二维搜索**（找最长连续段）结果：
+
+```
+.data(52.71MB)   最佳 步长32 token@+20 → 连续 73 条 @0x8287c0
+anon132(132MB)   最佳 步长32 token@+12 → 连续  9 条
+anon128(128MB)   最佳 步长96 token@+12 → 连续 58 条（token 高字节 0x02）
+```
+
+⇒ **没有任何一处是“几万条连续”的平面表**，与“按类分散存放”的判断一致。
+
+### 5.4 typeDefinitions 的 88 字节结构确实存在
+
+anon128 里出现间隔恰好 `0x58 = 88` 的 token 序列：
+
+```
+0x2800a8 / 0x280100 / 0x280158 …   （相邻相差 0x58）
+```
+
+但连续长度只有 29–58 条、且 nameIndex 多指向空串（命名空间为空、名字为空），
+说明它是**每类一个小块**，不是全局数组。
+
+---
+
+## 6. 自研解密：已知明文分析的实测数据
+
+我们同时拥有：磁盘 `.data`（密文）与运行时 `.data`（明文），同偏移。
+
+### 6.1 候选页筛选
+
+判据：内存可打印率 >85% 且 文件熵 >7.0 且 文件可打印率 <60%。
+
+```
+候选页：83 / 13,494 页（每页 4KB）
+前 8 个页号：2211 2212 2213 2214 2215 2248 2249 2250
+```
+
+### 6.2 密钥流分析（页 2211）
+
+```
+C 前 32B: 612b3d46577c31587d5a48767348097663521a02744a3d73714a2d70712f3172
+P 前 32B: 49434154452d2d2d2d2d0a4d4949460f5154434341796d674177494241674943
+KS=C⊕P  : 28687c1212511c755077423b3a014f793206594135335014303d643230487831
+
+KS 唯一字节数：256/256                ← 完全随机
+周期 4/8/16/32/64/128/256 相同率：1.0% / 0.9% / 0.8% / 1.0% / 0.6% / 0.9% / 1.1%
+```
+
+### 6.3 跨页密钥流比较（8 页两两比）
+
+```
+页2211 vs 2212/2213/2214/2215/2248/2249/2250 相同率：
+        0.51% / 0.34% / 0.61% / 0.51% / 0.39% / 0.51% / 0.51%
+```
+
+### 6.4 结论
+
+**每页独立密钥流**（AES-CTR / ChaCha 类，页号参与 nonce），无周期、无跨页复用。
+=> 无密钥不可能离线解密；这不是“没试出来”，而是排除了 XOR/固定流/ECB 类方案。
+
+---
+
+## 7. 静态侧：Ghidra 全量分析与 init_array
+
+### 7.1 `.init_array` 的 24 个构造函数（磁盘为 0，由 `.rela.dyn` 的 RELATIVE 重定位反解）
+
+```
+[0]  0x469c070   [1]  0x469cd1c   [2]  0x46a4984   [3]  0x46b10e8
+[4]  0x46b1db4   [5]  0x46b3870   [6]  0x46b5810   [7]  0x46bdda0
+[8]  0x46cbcc0   [9]  0x46d28b8   [10] 0x46d5270   [11] 0x46e278c
+[12] 0x46e325c   [13] 0x46e4610   [14] 0x46ff4e0   [15] 0x47084ac
+[16] 0x471dcf0   [17] 0x471fa58   [18] 0x47210b0   [19] 0x47324d4
+[20] 0x473765c   [21] 0x473deac   [22] 0x47544c0   [23] 0x4754bc8
+```
+
+这 24 个函数内 `ADRP+ADD → .data` 的命中数：**全部 0**。
+
+### 7.2 Ghidra 11.2.1 headless（243MB ARM64）
+
+```
+扫描指令 27,698,822 条
+STR/STP/STUR 且引用 .data 范围：命中 0，涉及函数 0
+.data 段（Ghidra 视角）：0b490488 - 0e945457
+```
+
+### 7.3 结论
+
+**没有任何指令直接写 `.data`** ⇒ 运行时的明文不是靠“解密后 memcpy 到 .data”的常规方式落地，
+或者写入走的是寄存器间接（Ghidra 无法静态归因）。
+
+---
+
+## 8. 插件侧（自研工具链）产出
+
+注入方式：Hachimi + UmaPatcher（**无需 root**），把自研 `libhachimi_ura.so` 打进包，
+进程内起 HTTP API 于 `127.0.0.1:18765`。
+
+### 8.1 关键端点与实测输出
+
+| 端点 | 作用 | 实测 |
+|---|---|---|
+| `/status` | 阶段/初始化 | `{"game_initialized":true,"http_running":true,"phase":"ready"}` |
+| `/il2cpp/read_mem?addr=&size=` | 读进程内存，**单次上限 64KB** | 52.71MB `.data` 用 844 次读完，0 失败 |
+| `/debug/maps_list` | 映射表 | 返回段起止 + 路径（不含 offset） |
+| `/debug/meta_hint?name=` | 取类的 name/ns 指针 | `class_ptr 0x70926dd7c0`, `name_ptr 0x70c9e4e3db`, `ns_ptr 0x70c9dacfc6` |
+| `/debug/meta_grab` | rw 段扫 header 候选 | 扫描 55,271,424 B，24 个候选，**0 有效** |
+| `/debug/class_full` | 单类完整结构（token/flags/parent/方法/字段） | 17,403 类 / 145,820 方法 / 112,714 字段 / 106,720 参数 |
+| `/il2cpp/dump_all_methods?letter=ALL` | 全量方法（含 addr） | 30,386 类 / 175,977 方法 |
+| `/debug/meta_sql` | 打开资源 `meta`（sqlite3mc） | 5 张表：a(135) / c(5) / meta / r(588,761) / v |
+| `/debug/resource_file_dl` | 拉私有目录/资源文件 | 已导出 `meta` 167.9MB、`master.mdb` 44.2MB |
+| `/api/sniff`, `/api/auth/*` | 抓请求与握手参数 | 可见 Coneshell 信封 |
+
+### 8.2 新加（本轮）：命名空间精确查找
+
+```
+GET /debug/class_full?name=<短名>&ns=<命名空间>
+  → 内部 il2cpp_class_from_name(image, ns, name)
+  → 消除同名类冲突（原来 17,403 类是因为短名合并）
+```
+
+CI 构建中（`xf8410/uma-so-next` run #33，commit `669fb4d2`）。
+
+---
+
+## 9. 如何“拼起来”：三条路线与各自结局
+
+### 路线 A：从内存拼原始文件（段表 + 各表）
+
+```
+1) 定位 header（+8==0x100 且 31 组段连续）           → 0 命中（三份 dump 全部）
+2) 定位平面表（token 特征 + 步长二维搜索）            → 最长连续 73 条，非平面
+3) 以 header 的 (offset,size) 切段                    → 无 header，无法切
+```
+
+**结局**：不可行。
+
+### 路线 B：用 dump.cs 重建一份合法 v31 文件（“结构等价物”）
+
+已实现（CI `synth-metadata`，产物 12,820,432 B，17,403 类）：
+
+```
+header(0x100) + stringLiteral + string + methods + fields + parameters
+            + typeDefinitions + images + assemblies
+```
+
+产物通过自研校验器（`validate2.mjs`）：
+- `magic==0xFAB11BAF`、`version==31`
+- `pairCount` 由首段偏移反推（31 对，header 256B）
+- 交叉校验：`sum(images.typeCount)==typeDefinitions 数`、
+  `sum(field_count)*12==fieldsSize`、`sum(parameterCount)*12==parametersSize`、
+  `methodsSize/sum(method_count)==36`
+- 恢复路径测试：把前 8 字节改写后再恢复，`sha256` 与原始一致（`b4c571a1…`）
+
+**结局**：结构合法，但 `stringLiteral/attributeData/fieldDefaultValues/vtableMethods` 为空；
+且 719 的 `.so` 是 protected build（`CodeRegistration=0`），Il2CppDumper 仍跑不动。
+
+### 路线 C：不用文件，直接以“运行时结构 + 代码提升”喂自研客户端 ← 推荐
+
+```
+结构：dump.cs（55,291 类 / 221,218 字段偏移 / 228,148 RVA）
+      + class_full（全量，含 token/parent/接口/参数名）
+代码：lift-l1（296,019 方法，L0 每指令 hex + L1 伪 C#）
+      + lift-l2（可编译，unsafe void* self + Stub，CI 里 dotnet build 验收）
+协议：wire/cli.mjs（实测向自建服发包并解密响应）
+```
+
+---
+
+## 10. 代码提升（L0/L1/L2）的实现细节
+
+### 10.1 解码器覆盖（`lift/a64.py`）
+
+`ret / nop / b / bl / b.cond / cbz / cbnz / tbz / tbnz / br / blr / adrp /
+add / sub / cmp / cmn / movz / movn / movk / ldr(b,h) / str(b,h) / ldp / stp`
+
+未覆盖的一律输出 `// L0 <hex>`，**不丢任何一字节**。
+
+### 10.2 L1 输出样例（真实方法）
+
+```csharp
+public class WorkSingleModeCharaData
+{
+  // field _id @ +0x10
+  // field _cardId @ +0x24
+  // field _cardData @ +0x38
+  // RVA: 0x9faf85c
+  Int32 get_Id()
+  {
+      sp = (sp - 96);
+      x21 = 0xe86a000;                       // adrp
+      w8  = load8(0xe86a000 + 0x41);
+      x0  = load64(0xb202000 + 0x610);
+      // L0 969cd86d
+  }
+}
+```
+
+### 10.3 L2 输出样例（可编译）
+
+```csharp
+public static class Gallop_WorkSingleModeCharaData
+{
+    // RVA: 0x9faf85c
+    internal static unsafe ulong get_Id(void* self, ulong a1=0, …, ulong a6=0)
+    {
+        ulong v0=0, v1=0, …, v30=0;
+        v0 = *(uint*)((byte*)self + 0x10);        /* _id */
+        v0 = Stub.Call("Gallop.WorkSingleModeCharaData::Something");
+        return v0;
+    }
+}
+```
+
+### 10.4 三次运行的实际数字
+
+| 运行 | 方法数 | 指令数 | 分片 | 产物 |
+|---|---:|---:|---:|---:|
+| lift-l1 #1（偏移 bug） | 240,957 | 27,050,795 | 20 | 47.5MB |
+| lift-l1 #2（修正 RVA→偏移） | 240,957 | 19,113,017 | 14 | 48.8MB |
+| lift-l1 #3（补 .ctor/泛型名 + hex 兜底） | **296,019** | **23,400,239** | 17 | 60.5MB |
+
+`dump.cs` 里 `// RVA:` 行共 **342,270** 条，剩余差额来自“签名行不以 `{` 结尾”的少数形态。
+
+---
+
+## 11. 资源与协议（与 metadata 无关，但同属“扒取”）
+
+### 11.1 资源 `meta`（sqlite3mc）
+
+```
+文件：meta_raw_20261207.bin  167,907,328 B
+密钥：ascii 'tT3Y0F7E3fG7G7E1' / hex 74543359304637453366473747374531
+表：  a(135 行) / c(5) / meta / r(588,761) / v
+导出：meta_r_20261207.tsv 9,196,721 B
+注意：VACUUM INTO 产物仍是加密的（codec 随连接）；真明文需 PRAGMA rekey=''
+```
+
+### 11.2 协议（Coneshell 信封，已自研实现）
+
+```
+PCG-64 / clamp / X25519 / AES-256-CTR(header) / AES-128-GCM(body) / LZ4 block
+自建服：umapyoi.buenavista.fans:8443
+实测：/umamusume/tool_get_server_time → result_code=1，sid 42 字符
+```
+
+---
+
+## 12. 未解与下一步
+
+1. **header 去哪了**：六路扫描 + 结构指纹均 0；只能认为加载器内部维护，不落成可读结构。
+2. **表为何是碎片**：疑为按类分配（每类一小块 method/field 数组），需在 `Il2CppClass` 侧遍历才能拼全。
+3. **可否用 `Il2CppClass` 拼出全表**：可行——`il2cpp_class_get_methods`/`_get_fields` 已是这条路
+   （`class_full` 就是这个实现），加 `&ns=` 后可覆盖全部 55,291 类。
+4. **`.text` 未加密**（已证），因此 L0/L1/L2 提升不受影响，可继续推进到 L3 目标方法。
+
+---
+
+## 13. 复现清单（脚本 → 产物）
+
+| 脚本 | 作用 | 产物 |
+|---|---|---|
+| `elf_parse.mjs` | 解析 PT_LOAD/节表，算 vaddr→file | 段表 |
+| `identify_segs.mjs` | 内存段 ↔ 文件偏移配对（内容匹配） | `seg_map.json` |
+| `build_dec_so.mjs` | 把内存明文回填进 .so | `libil2cpp.dec.so` |
+| `ksa.mjs` | 已知明文密钥流分析 | `ks_page0.bin` |
+| `find_tables.mjs` / `chain_tables.mjs` | token 特征找表 / 按 token 合并 | `tables.json` |
+| `scan_anon_region.mjs` | dump + 扫匿名区 | `anon132.bin` / `anon128.bin` |
+| `watch_diff.mjs` | 枚举前后 .data 块哈希差分 | `watch_diff_result.json` |
+| `validate2.mjs` | 重建文件的 header/段表/交叉校验 | 校验报告 |
+| `lift_cs.py` / `lift_v2.py` / `lift_l2.py` | L1 / L1v2 / L2 提升 | `dump_l1*.cs` |
+
+---
+
+## 附录 A：关键方法反汇编（真字节；vaddr→file 已换算）
+
+### Gallop.WorkSingleModeCharaData::get_Id
+
+vaddr = `0x9faf85c`　file = `0x9fab85c`　原始 16 字节 = `ff 83 01 d1 fe 57 04 a9 f4 4f 05 a9 d5 45 02 f0`
+
+```
+  0x9faf85c:  d10183ff   sub sp, sp, #0x60
+  0x9faf860:  a90457fe   stp x30, x21, [sp, #64]
+  0x9faf864:  a9054ff4   stp x20, x19, [sp, #80]
+  0x9faf868:  f00245d5   adrp x21, 0xe86a000
+  0x9faf86c:  f0009294   adrp x20, 0xb202000
+  0x9faf870:  394106a8   ldrb w8, [x21, #0x41]
+  0x9faf874:  f9430a94   ldr x20, [x20, #0x610]
+  0x9faf878:  aa0003f3   mov x19, x0
+  0x9faf87c:  370000c8   tbnz x8, #0, 0x9faf894
+  0x9faf880:  f0009280   adrp x0, 0xb202000
+  0x9faf884:  f9430800   ldr x0, [x0, #0x610]
+  0x9faf888:  969cd86d   bl 0x46e5a3c
+  0x9faf88c:  52800028   movz w8, #0x1
+  0x9faf890:  390106a8   strb w8, [x21, #0x41]
+  0x9faf894:  b9402268   ldr w8, [x19, #0x20]
+  0x9faf898:  3dc00660   ldr h0, [x19, #0x1]
+  0x9faf89c:  f9400280   ldr x0, [x20]
+  0x9faf8a0:  b90033e8   str w8, [sp, #0x30]
+  0x9faf8a4:  3d800be0   str s0, [sp, #0x2]
+  0x9faf8a8:  b940e008   ldr w8, [x0, #0xe0]
+  0x9faf8ac:  35000048   cbnz w8, 0x9faf8b4
+  0x9faf8b0:  969cd8af   bl 0x46e5b6c
+  0x9faf8b4:  3dc00be0   ldr s0, [sp, #0x2]
+  0x9faf8b8:  b94033e8   ldr w8, [sp, #0x30]
+  0x9faf8bc:  910003e0   add x0, sp, #0x0
+  0x9faf8c0:  aa1f03e1   mov x1, xzr
+```
+
+### Gallop.CardData::get_Titlename
+
+vaddr = `0x876b6b8`　file = `0x87676b8`　原始 16 字节 = `fe 57 be a9 f4 4f 01 a9 75 07 03 d0 d4 54 01 90`
+
+```
+  0x876b6b8:  a9be57fe   stp x30, x21, [sp, #-32]
+  0x876b6bc:  a9014ff4   stp x20, x19, [sp, #16]
+  0x876b6c0:  d0030775   adrp x21, 0xe859000
+  0x876b6c4:  900154d4   adrp x20, 0xb203000
+  0x876b6c8:  3964d6a8   ldrb w8, [x21, #0x935]
+  0x876b6cc:  f947de94   ldr x20, [x20, #0xfb8]
+  0x876b6d0:  aa0003f3   mov x19, x0
+  0x876b6d4:  370000c8   tbnz x8, #0, 0x876b6ec
+  0x876b6d8:  900154c0   adrp x0, 0xb203000
+  0x876b6dc:  f947dc00   ldr x0, [x0, #0xfb8]
+  0x876b6e0:  96fde8d7   bl 0x46e5a3c
+  0x876b6e4:  52800028   movz w8, #0x1
+  0x876b6e8:  3924d6a8   strb w8, [x21, #0x935]
+  0x876b6ec:  f9400280   ldr x0, [x20]
+  0x876b6f0:  b9401273   ldr w19, [x19, #0x10]
+  0x876b6f4:  b940e008   ldr w8, [x0, #0xe0]
+  0x876b6f8:  35000048   cbnz w8, 0x876b700
+  0x876b6fc:  96fde91c   bl 0x46e5b6c
+  0x876b700:  2a1303e1   mov w1, w19
+  0x876b704:  a9414ff4   ldp x20, x19, [sp, #16]
+  0x876b708:  528000a0   movz w0, #0x5
+  0x876b70c:  aa1f03e2   mov x2, xzr
+  0x876b710:  a8c257fe   ldp x30, x21, [sp, #32]!
+  0x876b714:  144831be   b 0x9977e0c
+  0x876b718:  a9be57fe   stp x30, x21, [sp, #-32]
+  0x876b71c:  a9014ff4   stp x20, x19, [sp, #16]
+```
+
+### Gallop.SkillData::get_Remarks
+
+vaddr = `0x892b590`　file = `0x8927590`　原始 16 字节 = `fe 57 be a9 f4 4f 01 a9 75 f9 02 f0 d4 46 01 90`
+
+```
+  0x892b590:  a9be57fe   stp x30, x21, [sp, #-32]
+  0x892b594:  a9014ff4   stp x20, x19, [sp, #16]
+  0x892b598:  f002f975   adrp x21, 0xe85a000
+  0x892b59c:  900146d4   adrp x20, 0xb203000
+  0x892b5a0:  396cd6a8   ldrb w8, [x21, #0xb35]
+  0x892b5a4:  f947de94   ldr x20, [x20, #0xfb8]
+  0x892b5a8:  aa0003f3   mov x19, x0
+  0x892b5ac:  370000c8   tbnz x8, #0, 0x892b5c4
+  0x892b5b0:  900146c0   adrp x0, 0xb203000
+  0x892b5b4:  f947dc00   ldr x0, [x0, #0xfb8]
+  0x892b5b8:  96f6e921   bl 0x46e5a3c
+  0x892b5bc:  52800028   movz w8, #0x1
+  0x892b5c0:  392cd6a8   strb w8, [x21, #0xb35]
+  0x892b5c4:  f9400280   ldr x0, [x20]
+  0x892b5c8:  b9401273   ldr w19, [x19, #0x10]
+  0x892b5cc:  b940e008   ldr w8, [x0, #0xe0]
+  0x892b5d0:  35000048   cbnz w8, 0x892b5d8
+  0x892b5d4:  96f6e966   bl 0x46e5b6c
+  0x892b5d8:  2a1303e1   mov w1, w19
+  0x892b5dc:  a9414ff4   ldp x20, x19, [sp, #16]
+  0x892b5e0:  52800600   movz w0, #0x30
+  0x892b5e4:  aa1f03e2   mov x2, xzr
+  0x892b5e8:  a8c257fe   ldp x30, x21, [sp, #32]!
+  0x892b5ec:  14413208   b 0x9977e0c
+  0x892b5f0:  a9be57fe   stp x30, x21, [sp, #-32]
+  0x892b5f4:  a9014ff4   stp x20, x19, [sp, #16]
+```
+
+### init_array[0]
+
+vaddr = `0x469c070`　file = `0x4698070`　原始 16 字节 = `c8 0e 05 b0 c1 0e 05 b0 08 c1 38 91 21 00 3a 91`
+
+```
+  0x469c070:  b0050ec8   adrp x8, 0xe875000
+  0x469c074:  b0050ec1   adrp x1, 0xe875000
+  0x469c078:  9138c108   add x8, x8, #0xe30
+  0x469c07c:  913a0021   add x1, x1, #0xe80
+  0x469c080:  f0ffffe0   adrp x0, 0x469b000
+  0x469c084:  b900011f   str wzr, [x8]
+  0x469c088:  f900211f   str xzr, [x8, #0x40]
+  0x469c08c:  b900491f   str wzr, [x8, #0x48]
+  0x469c090:  aa0103e8   mov x8, x1
+  0x469c094:  b0032c82   adrp x2, 0xac2d000
+  0x469c098:  910f9000   add x0, x0, #0x3e4
+  0x469c09c:  f8008d1f   .inst 0xf8008d1f
+  0x469c0a0:  91004042   add x2, x2, #0x10
+  0x469c0a4:  f900083f   str xzr, [x1, #0x10]
+  0x469c0a8:  f9000028   str x8, [x1]
+  0x469c0ac:  15962ad5   b 0xac26c00
+  0x469c0b0:  d4200020   .inst 0xd4200020
+  0x469c0b4:  5100fc08   sub w8, w0, #0x3f
+  0x469c0b8:  7100d11f   cmp w8, #0x34
+  0x469c0bc:  54000128   b.hi 0x469c0e0
+  0x469c0c0:  90ff2569   adrp x9, 0x2b48000
+  0x469c0c4:  9136a529   add x9, x9, #0xda9
+  0x469c0c8:  1000008a   .inst 0x1000008a
+  0x469c0cc:  3868692b   .inst 0x3868692b
+  0x469c0d0:  8b0b094a   add x10, x10, x11
+  0x469c0d4:  d61f0140   br x10
+```
+
+### init_array[8]
+
+vaddr = `0x46cbcc0`　file = `0x46c7cc0`　原始 16 字节 = `e0 65 03 f0 00 8c 46 f9 41 0d 05 f0 02 2b 03 d0`
+
+```
+  0x46cbcc0:  f00365e0   adrp x0, 0xb38a000
+  0x46cbcc4:  f9468c00   ldr x0, [x0, #0xd18]
+  0x46cbcc8:  f0050d41   adrp x1, 0xe876000
+  0x46cbccc:  d0032b02   adrp x2, 0xac2d000
+  0x46cbcd0:  9112e021   add x1, x1, #0x4b8
+  0x46cbcd4:  91004042   add x2, x2, #0x10
+  0x46cbcd8:  a9007c3f   stp xzr, xzr, [x1, #0]
+  0x46cbcdc:  f900083f   str xzr, [x1, #0x10]
+  0x46cbce0:  15956bc8   b 0xac26c00
+  0x46cbce4:  aa0103e9   mov x9, x1
+  0x46cbce8:  aa0003e8   mov x8, x0
+  0x46cbcec:  93407c41   .inst 0x93407c41
+  0x46cbcf0:  aa0903e0   mov x0, x9
+  0x46cbcf4:  aa0803e2   mov x2, x8
+  0x46cbcf8:  15956dee   b 0xac274b0
+  0x46cbcfc:  14014a0f   b 0x471e538
+  0x46cbd00:  f9400c08   ldr x8, [x0, #0x18]
+  0x46cbd04:  b9401908   ldr w8, [x8, #0x18]
+  0x46cbd08:  51004100   sub w0, w8, #0x10
+  0x46cbd0c:  d65f03c0   ret
+  0x46cbd10:  d10143ff   sub sp, sp, #0x50
+  0x46cbd14:  f90013fe   str x30, [sp, #0x20]
+  0x46cbd18:  a90357f6   stp x22, x21, [sp, #48]
+  0x46cbd1c:  a9044ff4   stp x20, x19, [sp, #64]
+  0x46cbd20:  f9400c13   ldr x19, [x0, #0x18]
+  0x46cbd24:  f9400668   ldr x8, [x19, #0x8]
+```
+
+### init_array[23]
+
+vaddr = `0x4754bc8`　file = `0x4750bc8`　原始 16 字节 = `a8 19 05 f0 08 c1 29 91 1f 7d 00 a9 43 ff ff 17`
+
+```
+  0x4754bc8:  f00519a8   adrp x8, 0xea8b000
+  0x4754bcc:  9129c108   add x8, x8, #0xa70
+  0x4754bd0:  a9007d1f   stp xzr, xzr, [x8, #0]
+  0x4754bd4:  17ffff43   b 0x47548e0
+  0x4754bd8:  d503233f   .inst 0xd503233f
+  0x4754bdc:  a9bf7bfd   stp x29, x30, [sp, #-16]
+  0x4754be0:  910003fd   add x29, sp, #0x0
+  0x4754be4:  95934cef   bl 0xac27fa0
+  0x4754be8:  7100001f   cmp w0, #0x0
+  0x4754bec:  1a9fd7e0   csel w0, wzr, wzr, le
+  0x4754bf0:  a8c17bfd   ldp x29, x30, [sp, #16]!
+  0x4754bf4:  d50323bf   .inst 0xd50323bf
+  0x4754bf8:  d65f03c0   ret
+  0x4754bfc:  d503245f   .inst 0xd503245f
+  0x4754c00:  15934ce8   b 0xac27fa0
+  0x4754c04:  d503245f   .inst 0xd503245f
+  0x4754c08:  f9400000   ldr x0, [x0]
+  0x4754c0c:  15934ce9   b 0xac27fb0
+  0x4754c10:  d503245f   .inst 0xd503245f
+  0x4754c14:  f9400028   ldr x8, [x1]
+  0x4754c18:  f9000008   str x8, [x0]
+  0x4754c1c:  aa0803e0   mov x0, x8
+  0x4754c20:  15934ce8   b 0xac27fc0
+  0x4754c24:  d503233f   .inst 0xd503233f
+  0x4754c28:  a9be7bfd   stp x29, x30, [sp, #-32]
+  0x4754c2c:  a9014ff4   stp x20, x19, [sp, #16]
+```
+
+
+---
+
+## 附录 B：字节级证据
+
+### B.1 字符串池头部（`.data` 运行时偏移 0x00aa5000，前 256 字节）
+
+```
+<availableSkillSet>j__TPar\0<>f__AnonymousType2`3\0get_Item\0get_NeedPieceNum\0
+get_IsMaxRarity\0Item\0NeedPieceNum\0IsMaxRarity\0…
+```
+
+### B.2 `WorkSingleModeCharaData` 名字与命名空间（内存直读）
+
+```
+0x70c9dacfc6: 47 61 6c 6c 6f 70 00 67 65 74 5f 41 63 74 69 76   "Gallop\0get_Activ"
+0x70c9e4e3db: 57 6f 72 6b 53 69 6e 67 6c 65 4d 6f 64 65 43 68   "WorkSingleModeCh"
+```
+
+### B.3 证书字面量（`stringLiteralData` 段内容，内存页 2211）
+
+```
+49 43 41 54 45 2d 2d 2d 2d 2d 0a 4d 49 49 46 …   "ICATE-----\nMIIF…"
+```
+
+### B.4 已知明文密钥流（页 2211，4KB）
+
+```
+C  = 612b3d46577c31587d5a48767348097663521a02744a3d73714a2d70712f3172 …
+P  = 49434154452d2d2d2d2d0a4d4949460f5154434341796d674177494241674943 …
+KS = 28687c1212511c755077423b3a014f793206594135335014303d643230487831 …
+KS 唯一字节 256/256；周期 4/8/16/32/64/128/256 相同率 ≈ 0.3–1.1%
+跨页（2211 vs 2212…2250）相同率 0.34–0.61% ⇒ 每页独立密钥流
+```
+
+### B.5 表片段样例（真数据）
+
+```
+methods @0x1518900（36B 步长）
+  0x1518900  GetMotionSePathStoryTimeline  token=0x0600f4e1  declType=9022  params=2
+  0x1518924  TeardropAnimModelPath         token=0x0600f4e2  declType=9022  params=1
+  0x1518948  pAnimPath                     token=0x0600f4e3  declType=9022  params=2
+
+fields @0x29e55e8（12B 步长）
+  0x29e55e8  ssess_time  token=0x4003c67
+  0x29e55f4  _back_factor token=0x4003c68
+
+parameters @0x273daa8（12B 步长）
+  0x273daa8  ht  token=0x8001a85
+  0x273dab4  ht  token=0x8001a86
+```
+
+### B.6 片段统计（`.data` 52.71MB 内）
+
+```
+methods          5,846 段 / 49,029 条   最长连续 207 条
+fields           4,746 段 / 35,960 条   最长连续 208 条
+parameters       4,081 段 / 33,796 条   最长连续 135 条
+typeDefinitions    740 段 /  4,922 条   最长连续  28 条
+```
+
+### B.7 二维步长搜索（找“最长连续表”）
+
+```
+.data      步长32 token@+20 → 73 条 @0x8287c0
+anon132    步长32 token@+12 →  9 条
+anon128    步长96 token@+12 → 58 条（token 高字节 0x02）
+```
