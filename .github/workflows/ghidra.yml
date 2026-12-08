@@ -1,0 +1,51 @@
+name: ghidra-data-writers
+on:
+  workflow_dispatch:
+jobs:
+  ghidra:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: fetch libil2cpp.so
+        run: |
+          set -e
+          git clone --depth 1 https://github.com/xf8410/anthro-racehorse-game.git so_repo
+          cat so_repo/parts/config/config.arm64_v8a.apk.part-* > config.apk
+          unzip -o config.apk "lib/arm64-v8a/libil2cpp.so"
+          ls -l lib/arm64-v8a/libil2cpp.so
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: get Ghidra
+        run: |
+          set -e
+          GH_URL="https://github.com/NationalSecurityAgency/ghidra/releases/download/Ghidra_11.2.1_build/ghidra_11.2.1_PUBLIC_20241105.zip"
+          wget -q -O ghidra.zip "$GH_URL"
+          unzip -q ghidra.zip
+          ls -d ghidra_* 
+
+      - name: analyzeHeadless + FindDataWriters
+        run: |
+          set -e
+          GH=$(ls -d ghidra_* | head -1)
+          mkdir -p proj scripts
+          cp gh/com/FindDataWriters.java scripts/
+          "$GH/support/analyzeHeadless" proj demo \
+            -import lib/arm64-v8a/libil2cpp.so \
+            -scriptPath scripts \
+            -postScript FindDataWriters.java \
+            -deleteProject 2>&1 | tail -150
+          echo "---- report ----"
+          cat /tmp/data_writers.txt 2>/dev/null | head -120 || echo "(no report)"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: data-writers
+          path: /tmp/data_writers.txt
+          if-no-files-found: warn
