@@ -117,9 +117,10 @@ def lift_method(so, rva, rva2name, fields, is_static, max_insn):
         w = struct.unpack_from("<I", code, i)[0]
         va = rva + i
         kind, a = decode(w, va)
+        raw_hex = "%08x" % w
         n += 1
         if kind == "ret":
-            out.append("        return;")
+            out.append(f"        return;  // L0 {raw_hex}")
             break
         if kind in ("stp", "stpx", "ldp", "ldpx", "stp-post", "stp-pre", "ldp-post", "ldp-pre",
                     "stp-post", "ldp-post", "stp-pre", "ldp-pre"):
@@ -179,9 +180,8 @@ def lift_method(so, rva, rva2name, fields, is_static, max_insn):
         if kind == "ret":
             out.append("        return;")
             break
-        # 其它：保留 L0
-        hexs = a.get("hex", "")
-        out.append(f"        // L0 {hexs}")
+        # 其它：保留 L0（原始编码一定写出）
+        out.append(f"        // L0 {raw_hex}")
     return out or ["        // (无指令)"], n, "ok"
 
 
