@@ -58,6 +58,12 @@ java.io.IOException: Cleartext HTTP traffic to 127.0.0.1 not permitted
 
 ## 构建
 
+先设 SDK（脚本靠它找 build-tools 和 android.jar，不设会直接退出）：
+
+```bash
+export ANDROID_SDK_ROOT=$HOME/Android/Sdk      # 或用 --android-jar 指定
+```
+
 ```bash
 ./build-host.sh --base base.apk --config split_config.arm64_v8a.apk \
                 --apktool apktool.jar --keystore my.jks --alias key --storepass PASS \
@@ -67,6 +73,13 @@ java.io.IOException: Cleartext HTTP traffic to 127.0.0.1 not permitted
 九步：解包(-s) → 合并 split 的 lib/assets → 编 stub → 编 HostActivity → d8(min-api 31) →
 改 manifest（启动类 + 明文 HTTP + 推送入口，并断言 activity 5 项属性）→ apktool b →
 追加 `classesN.dex`（`max(idx)+1`，**不写死 classes4**）→ 对齐签名 → 静态自检。
+
+## 产物在哪
+
+- 源码：本目录
+- 二进制：仓库 Release `inject-v3.32.0-2`
+  （`uma-host-test.apk`、`libhachimi_ura-3.32.0-inject.so`、源码 zip）
+- 也可以本机自己跑一遍脚本，产物与 release 里的等价
 
 ## 装机前
 
