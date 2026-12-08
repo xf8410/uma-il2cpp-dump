@@ -1040,3 +1040,90 @@ idx 0x4a829c               → "e"
 ④ 若最终拿不到算法：走 §17 的“结构合成”路线——用已解密字符串作锚点，重建段表并合成 header。
 ```
 
+
+---
+
+## 19. 反编译方向：加密方式与盐的定位尝试（第三轮）
+
+### 19.1 无标准替换表（无 S-box）
+
+全库 243,506,672 B 用滑窗扫描“256 字节内 0..255 各出现一次”的窗口：
+
+```
+命中窗口数：0
+```
+
+⇒ 既不是 AES 类查表，也不是常见自定义 S-box（否则至少会看到 256B 置换表）。
+
+### 19.2 字符串常量排查
+
+| 关键字 | 命中 | 判读 |
+|---|---|---|
+| `protect` | `CryptUnprotectData`（Windows API 名，il2cpp 内自带） | 无关 |
+| `salt` | **`Log salt`** @ file 0x2bb7888 | 见下 |
+| `cipher` | `sqlite3mc_config_cipher` | sqlite3mc 用的 |
+| `decrypt` / `encrypt` / `obfusc` | 0 | — |
+
+**`Log salt` 是假线索**：它落在一段词典/压缩数据里
+（上下文为 `...pipe|-\n!002)ndow[1];[];\nLog salt\r\n\t\tbangtrimbath){...`，
+邻近还有 `201420152016…2025` 年份序列），属于内嵌的字典资源，不是保护代码；
+且它**既无 8 字节字面量引用，也无 `ADRP+ADD` 直接引用**。
+
+### 19.3 就地解密循环的静态搜索
+
+判据：`ldrb Wt,[Xn,#imm]` → 14 条内 `strb Wt,[Xn,#imm']`（同基址）→ 之后 10 条内出现回跳。
+
+```
+候选 401 处
+按 4KB 页聚合（前 6）：
+   0x47d3000  24 处     0x47d4000  23 处     0x47d5000  22 处
+   0x47d6000  22 处     0x47d7000  21 处     0x4704000  19 处
+```
+
+打开 `0x47d3100` 附近核对，看到的是**通用 il2cpp 代码**（`ldr x8,[x21]` / `ldr x30,[sp,#0xb0]` /
+`add sp,sp,#0xe0` / `ret`，以及 IL2CPP 的方法分派桩）。⇒ 这些候选是编译器的通用字节循环
+（字符串比较、hash 等），不是 metadata 解密器。
+
+### 19.4 静态路线的天花板
+
+| 尝试 | 结果 |
+|---|---|
+| 搜 `AF1BB1FA`（文件/内存/匿名区/APK） | 0 |
+| 搜 `MOVZ+MOVK` 构造的魔数常量 | 0 |
+| 搜 AES/ChaCha/XXTEA/SM4 常量 | 0（libil2cpp）；有（libunity/libnative，但属 mbedtls） |
+| 搜 256 字节置换表 | 0 |
+| 搜“写 `.data`”的 `STR/STP`（Ghidra 27.7M 条指令） | 0 |
+| 搜就地解密循环 | 401 处，全部是通用代码 |
+| 搜保护相关字符串 | 只有假线索 |
+
+**结论：静态反编译找不到解密器，因为它的“写入目标”是运行时算出来的（GOT/寄存器间接），
+且没有可识别的常量指纹。**
+
+### 19.5 决定性的动态方案（下一步实施）
+
+**mprotect + SIGSEGV 捕获法**：把 `.data` 里字符串池所在页改为 `PROT_READ`，
+游戏首次解密某条目时会写该页 → 触发 SIGSEGV → 在信号处理器里记录 `si_addr`（写入地址）
+与 `uc_mcontext.pc`（写入指令地址），再把页恢复为可写并返回执行。
+
+```
+得到的直接结论：
+  · PC 就是解密函数的地址（一次命中，永久锁定）
+  · si_addr 给出被解密的精确偏移
+  · 结合已知明文对，可直接反推算法
+```
+
+实现要点（插件内，Rust）：
+
+```
+1) dlsym("mprotect") → 把 [pool_lo, pool_hi) 按 4KB 设为 PROT_READ
+2) sigaction(SIGSEGV, handler, SA_SIGINFO)
+3) handler(args, siginfo*, ucontext*)：
+     addr = siginfo->si_addr
+     pc   = ucontext->uc_mcontext.pc
+     → 记录 (addr, pc) 到环形缓冲
+     → mprotect(页, PROT_READ|PROT_WRITE)  并返回（重试写入）
+4) 新端点 /debug/wf_report 取回记录
+```
+
+这条路线不依赖任何常量指纹，也不需要事先知道算法，是**唯一能直接拿到解密函数地址**的方法。
+
