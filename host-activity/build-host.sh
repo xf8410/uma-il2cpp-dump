@@ -107,6 +107,57 @@ def patch_manifest(b):
     assert hits == 1, "清单里目标类名出现 %d 次，预期 1 次" % hits
     return bytes(b)
 
+# 合并后不再成立的拆分包属性
+SPLIT_ATTRS = {"splitTypes", "requiredSplitTypes", "isSplitRequired"}
+
+def strip_split_attrs(raw):
+    """删掉清单上的拆分包属性。
+    官方主包写着 requiredSplitTypes="base__abi"：必须和一个提供架构库的拆分包一起装。
+    架构库并入主包后这条要求不再成立，留着会被系统按"缺少拆分包"拒绝安装。
+    做法和 UmaPatcher-Edge 的合并一致：<manifest> 上的 splitTypes / requiredSplitTypes 删掉，
+    出现 isSplitRequired 也删掉。只动属性表和两个长度字段，其余字节不变。"""
+    b = bytearray(raw)
+    off = 8
+    ctype, _, ssize = struct.unpack_from("<HHI", b, off)
+    assert ctype == 0x0001, "清单第一个块不是字符串池"
+    count, _, flags, start, _ = struct.unpack_from("<IIIII", b, off + 8)
+    assert not flags & 0x100, "清单字符串池是 UTF-8，本脚本只处理 UTF-16"
+    def s(i):
+        p = off + start + struct.unpack_from("<I", b, off + 8 + 20 + 4 * i)[0]
+        n = struct.unpack_from("<H", b, p)[0]
+        assert not n & 0x8000, "出现长字符串长度形式，未处理"
+        return b[p + 2:p + 2 + 2 * n].decode("utf-16-le")
+    p = off + ssize
+    removed = []
+    while p + 8 <= len(b):
+        t, hs, sz = struct.unpack_from("<HHI", b, p)
+        if t == 0x0102:                                     # 开始标签
+            ext = p + hs
+            _, name = struct.unpack_from("<II", b, ext)
+            astart, asize, acount, idix, clix, stlix = struct.unpack_from("<HHHHHH", b, ext + 8)
+            a0 = ext + astart
+            el = s(name)
+            keep, dropped = [], []
+            for i in range(acount):
+                a = a0 + i * asize
+                aname = s(struct.unpack_from("<I", b, a + 4)[0])
+                if aname in SPLIT_ATTRS and (el == "manifest" or aname == "isSplitRequired"):
+                    dropped.append(i); removed.append("%s@%s" % (aname, el))
+                else:
+                    keep.append(bytes(b[a:a + asize]))
+            if dropped:
+                new = b"".join(keep)
+                b[a0:a0 + len(new)] = new                   # 保留的属性前移
+                end = p + sz
+                del b[end - len(dropped) * asize:end]       # 挤掉末尾多出来的位置
+                # id / class / style 的序号从 1 起，排在被删属性之后的各减 1
+                shift = lambda v: max(0, v - sum(1 for d in dropped if d + 1 < v)) if v else 0
+                struct.pack_into("<HHHH", b, ext + 12, acount - len(dropped), shift(idix), shift(clix), shift(stlix))
+                struct.pack_into("<I", b, p + 4, sz - len(dropped) * asize)                      # 本块长度
+                struct.pack_into("<I", b, 4, struct.unpack_from("<I", b, 4)[0] - len(dropped) * asize)   # 文件总长
+        p += struct.unpack_from("<I", b, p + 4)[0]
+    return bytes(b), removed
+
 def copy(zin, info, zout, name=None):
     zi = zipfile.ZipInfo(name or info.filename, date_time=info.date_time)
     zi.compress_type = info.compress_type            # 保持官方的存储方式（压缩 / 不压缩）
@@ -130,10 +181,12 @@ with zipfile.ZipFile(out, "w", allowZip64=True) as zout:
         if SIG.match(n):
             continue                                # 官方签名文件丢掉，由 apksigner 重新生成
         if n == "AndroidManifest.xml":
-            data = patch_manifest(bytearray(zb.read(n)))
+            data, dropped_attrs = strip_split_attrs(patch_manifest(bytearray(zb.read(n))))
             zi = zipfile.ZipInfo(n, date_time=info.date_time); zi.compress_type = info.compress_type
             zout.writestr(zi, data); done.add(n)
             print("  清单：%s → %s（等长替换，其余字节不动）" % (OLD, NEW))
+            print("  清单：删掉拆分包属性 %s" % (dropped_attrs or "无"))
+            assert dropped_attrs, "清单里没有找到要删的拆分包属性，官方清单结构可能变了"
             continue
         if n == "lib/arm64-v8a/libmain.so" and hachimi:
             copy(zb, info, zout, "lib/arm64-v8a/libmain_orig.so"); done.add("lib/arm64-v8a/libmain_orig.so")
@@ -205,11 +258,16 @@ def tree(p):
     return subprocess.run([aapt2, "dump", "xmltree", "--file", "AndroidManifest.xml", p],
                           capture_output=True, text=True).stdout.splitlines()
 a, b = tree(base), tree(apk)
+# 拆分包属性（splitTypes / requiredSplitTypes / isSplitRequired）是我们有意删掉的，比对时从官方清单里扣除
+SPLIT_LINE = re.compile(r"res/android:(splitTypes|requiredSplitTypes|isSplitRequired)\(0x")
+a = [x for x in a if not SPLIT_LINE.search(x)]
+left = [x for x in b if SPLIT_LINE.search(x)]
 same_len = len(a) == len(b)
 diff = [(x, y) for x, y in zip(a, b) if x != y] if same_len else []
 others = [(x, y) for x, y in diff if OLD not in x or NEW not in y]
-print("  ③ 清单逐行比对：行数一致=%s，不同的行=%d，其中与类名无关的=%d" % (same_len, len(diff), len(others)))
-if not same_len or others: fail.append("清单出现了类名替换以外的变化")
+print("  ③ 清单逐行比对：行数一致=%s，不同的行=%d，其中与类名无关的=%d，残留的拆分包属性=%d" % (same_len, len(diff), len(others), len(left)))
+if not same_len or others: fail.append("清单出现了类名替换和删拆分包属性以外的变化")
+if left: fail.append("清单里仍有拆分包属性: %s" % left)
 
 badging = subprocess.run([aapt2, "dump", "badging", apk], capture_output=True, text=True).stdout
 pkg = [l for l in badging.splitlines() if l.startswith("package:")]
