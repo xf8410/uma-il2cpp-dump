@@ -23,6 +23,7 @@ set -euo pipefail
 
 BASE=""; CONFIG=""; APKTOOL=""; KS=""; ALIAS=""; SP=""; OUT="uma-host-test.apk"
 SDK="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-}}"; ANDROID_JAR=""; D8=""; ZIPALIGN=""; APKSIGNER=""
+HACHIMI=""; PLUGINS=()      # ⑤ --hachimi 给了才注入；插件可给多个
 HOST_CLASS="uma.host.HostActivity"
 TARGET_ACTIVITY="jp.co.cygames.umamusume_activity.UmamusumeActivity"
 
@@ -36,6 +37,8 @@ while [ $# -gt 0 ]; do
     --storepass) SP="$2"; shift 2;;
     --out) OUT="$2"; shift 2;;
     --android-jar) ANDROID_JAR="$2"; shift 2;;
+    --hachimi) HACHIMI="$2"; shift 2;;
+    --plugin) PLUGINS+=("$2"); shift 2;;
     *) echo "未知参数 $1"; exit 2;;
   esac
 done
@@ -68,6 +71,32 @@ mkdir -p "$WORK/split"
 cp -a "$WORK/split/lib/." "$WORK/dec/lib/" 2>/dev/null || true
 if [ -d "$WORK/split/assets" ]; then cp -a "$WORK/split/assets/." "$WORK/dec/assets/" 2>/dev/null || true; fi
 
+# ⑤ 注入 Hachimi（做法与 UmaPatcher-Edge 的 installModLib 完全一致）：
+#   官方 libmain.so → libmain_orig.so      （Hachimi 的 JNI_OnLoad 会 dlopen 它）
+#   Hachimi 的 libmain-arm64-v8a.so → libmain.so
+#   插件 → lib/arm64-v8a/libhachimi_*.so    （Hachimi 按这个前缀自动扫描加载）
+# 不给 --hachimi 就跳过，产物和以前一样是"纯外壳 + 官方引擎"。
+OFFICIAL_LIBMAIN_SHA=""; HACHIMI_SHA=""
+if [ -n "$HACHIMI" ]; then
+  LIBDIR="$WORK/dec/lib/arm64-v8a"
+  [ -f "$LIBDIR/libmain.so" ] || { echo "找不到 $LIBDIR/libmain.so"; exit 2; }
+  [ -f "$HACHIMI" ] || { echo "找不到 Hachimi 加载器: $HACHIMI"; exit 2; }
+  OFFICIAL_LIBMAIN_SHA="$(sha256sum "$LIBDIR/libmain.so" | cut -d' ' -f1)"
+  mv "$LIBDIR/libmain.so" "$LIBDIR/libmain_orig.so"
+  cp -f "$HACHIMI" "$LIBDIR/libmain.so"
+  HACHIMI_SHA="$(sha256sum "$LIBDIR/libmain.so" | cut -d' ' -f1)"
+  echo "$HACHIMI_SHA" > "$WORK/.hachimi_sha"
+  echo "  Hachimi 加载器 → libmain.so ($(stat -c %s "$HACHIMI") B)"
+  for p in "${PLUGINS[@]}"; do
+    [ -f "$p" ] || { echo "找不到插件: $p"; exit 2; }
+    name="$(basename "$p")"
+    case "$name" in libhachimi_*.so) ;; *) name="libhachimi_$name";; esac
+    case "$name" in *.so) ;; *) name="$name.so";; esac
+    cp -f "$p" "$LIBDIR/$name"
+    echo "  插件 → $name ($(stat -c %s "$p") B)"
+  done
+fi
+
 echo "[3/9] 编 HostActivity（stub 只用于 javac，不进 dex）"
 mkdir -p "$WORK/classes"
 # stub 必须整目录一起编：有的 stub 直接 extends Activity，
@@ -97,11 +126,6 @@ pat = re.compile(r'(<activity\b[^>]*?)android:name="' + re.escape(old) + r'"', r
 s, n = pat.subn(lambda m: m.group(1) + 'android:name="' + new + '"', s, count=1)
 if n == 0:
     sys.exit("未找到目标 activity 的 android:name=%s" % old)
-
-# ⓿ 去掉 split 强制（base.apk 原为 split 包；合并成单包后必须删掉，否则
-#     INSTALL_FAILED_MISSING_SPLIT，系统提示"不兼容"）
-for attr in ("android:isSplitRequired", "android:requiredSplitTypes", "android:splitTypes"):
-    s = re.sub(r"\s" + re.escape(attr) + r"=\"[^\"]*\"", "", s)
 
 # ① 明文 HTTP：加在 <application> 上（不是 <activity>）
 if 'usesCleartextTraffic' not in s:
@@ -158,9 +182,11 @@ echo "[8/9] 对齐 + 签名"
 "$APKSIGNER" verify --print-certs "$OUT" | head -5
 
 echo "[9/9] 静态自检（装之前先过这一关）"
-python3 - "$OUT" "$BASE" "$AAPT2" <<'PY'
-import sys, zipfile, subprocess
-apk, base, aapt2 = sys.argv[1], sys.argv[2], sys.argv[3]
+python3 - "$OUT" "$BASE" "$AAPT2" "$OFFICIAL_LIBMAIN_SHA" <<'PY'
+import sys, zipfile, subprocess, hashlib
+apk, base, aapt2, official_libmain = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4]
+def sha(z, n):
+    return hashlib.sha256(z.read(n)).hexdigest()
 fail = []
 
 def run(*a):
@@ -199,7 +225,26 @@ if fail:
     for f in fail:
         print("     -", f)
     sys.exit(1)
-print("  ✓ 四项全过")
+if official_libmain:
+    # ⑤ 注入了 Hachimi：libmain.so 必须是加载器、官方的必须在 libmain_orig.so、插件前缀要对
+    with zipfile.ZipFile(apk) as z:
+        names = set(z.namelist())
+        cur = sha(z, "lib/arm64-v8a/libmain.so")
+        orig_ok = "lib/arm64-v8a/libmain_orig.so" in z.namelist() and sha(z, "lib/arm64-v8a/libmain_orig.so") == official_libmain
+    plugs = sorted(n.split("/")[-1] for n in names if n.startswith("lib/arm64-v8a/libhachimi_") and n.endswith(".so"))
+    print("  ⑤ libmain.so ≠ 官方=%s  libmain_orig.so=官方原件 %s  插件=%s" % (cur != official_libmain, "✓" if orig_ok else "✗", plugs))
+    if cur == official_libmain: fail.append("libmain.so 还是官方的，Hachimi 没注入")
+    if not orig_ok: fail.append("libmain_orig.so 缺失或不是官方原件")
+    if not plugs: fail.append("没有 libhachimi_*.so 插件，桥不会启动")
+else:
+    print("  ⑤ 未注入 Hachimi（纯外壳包）")
+
+if fail:
+    print("\n  ✗ 自检失败：")
+    for f in fail:
+        print("     -", f)
+    sys.exit(1)
+print("  ✓ 全过")
 PY
 
 echo
