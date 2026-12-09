@@ -74,7 +74,7 @@ adb install -r "$APK" 2>&1 | tail -2
 
 say "4/6 清日志 + 启动"
 adb logcat -c 2>/dev/null
-adb shell am start -n "$PKG/uma.host.HostActivity" >/dev/null 2>&1
+adb shell am start -n "$PKG/jp.co.cygames.umamusume_activity.UmaHostActivityEx" >/dev/null 2>&1
 echo "  等 25 秒让 Unity 起完…"
 sleep 25
 
@@ -90,7 +90,7 @@ echo "  关键日志: $OUT/logcat-key.txt"
 gfx="$(adb shell dumpsys gfxinfo "$PKG" 2>/dev/null | grep -E "Total frames rendered|Janky frames" | head -2 | tr '\n' ' ')"
 echo "  gfxinfo: ${gfx:-无（进程没起来，或 gfxinfo 取不到）}"
 
-# 前台确认：要看到 uma.host.HostActivity，不是 AppLauncherActivity
+# 前台确认：要看到 jp.co.cygames.umamusume_activity.UmaHostActivityEx，不是 AppLauncherActivity
 res="$(adb shell dumpsys activity activities 2>/dev/null | grep -E "mResumedActivity|topResumedActivity" | head -2 | tr '\n' ' ')"
 echo "  前台: ${res:-未读到}"
 
@@ -115,7 +115,7 @@ else
   row "装上了" "否 ← 安装失败，看第 3 步输出"
 fi
 
-if adb shell dumpsys activity activities 2>/dev/null | grep -q "uma.host.HostActivity"; then
+if adb shell dumpsys activity activities 2>/dev/null | grep -q "jp.co.cygames.umamusume_activity.UmaHostActivityEx"; then
   row "HostActivity 在前台" "是"
 else
   row "HostActivity 在前台" "否 ← 点图标进的是官方 Activity，看下面第 ③ 项"
