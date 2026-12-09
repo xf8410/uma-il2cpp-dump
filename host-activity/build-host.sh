@@ -1,37 +1,38 @@
 #!/usr/bin/env bash
-# 从官方 base.apk + split_config 一键产出 HostActivity 版 APK
+# 最小改动打包：不经过 apktool，官方文件逐个原样拷贝。
 #
 # 用法：
-#   ./build-host.sh --base base.apk --config split_config.arm64_v8a.apk \
-#                   --apktool apktool.jar --keystore my.jks --alias key --storepass PASS \
-#                   --out uma-host-test.apk
+#   ./build-host.sh --base main.apk --config split_config.arm64_v8a.apk \
+#      --keystore my.jks --alias key --storepass PASS \
+#      [--hachimi libmain-arm64-v8a.so --plugin libhachimi_xxx.so] \
+#      --out uma-host.apk
 #
-# 依赖：java(11+)、apktool.jar、Android SDK build-tools（d8/zipalign/apksigner）、android.jar
+# 依赖：java(11+)、Android SDK build-tools（d8/zipalign/apksigner/aapt2）、android.jar
 #
-# 相对第一版改了四处（都是会让整次测试得出错误结论的地方）：
-#   ① 第 5 步给 <application> 加 usesCleartextTraffic="true"
-#      targetSdk 36 下不加，连 http://127.0.0.1:18765 都会被拦，
-#      报 "Cleartext HTTP traffic to 127.0.0.1 not permitted"，
-#      而侧栏只会显示 FAIL，很容易被误读成"插件没加载"。
-#   ② 第 5 步把 OMOTENASHI_PUSH_LAUNCH_ACTIVITY 也指向 HostActivity
-#      不改它，从通知点进来就是官方 Activity、没有侧栏。
-#   ③ 第 7 步 dex 序号取 max(idx)+1，不再写死 classes4.dex
-#      原包若已有 classes4.dex，写死就会覆盖掉官方的 dex → ClassNotFound → 黑屏。
-#   ④ 第 9 步加静态自检：dex 序号 / .so 存储 vs extractNativeLibs / 启动入口 / Unity 数据
-#      装之前先过这四项，别用装机去试错。
+# 相对 apktool 版（已改名 build-host-apktool.sh）只做四件事，其余文件一个字节不动：
+#   ① 清单：启动类名按"等长"原地替换（UTF-16 字符串池里只存了一条，活动名和推送入口共用）
+#   ② libmain.so：官方原件改名 libmain_orig.so，Hachimi 加载器放到 libmain.so（--hachimi）
+#   ③ 追加 classesN.dex（只有侧栏一个类）和 libhachimi_*.so 插件（Hachimi 按前缀自动加载）
+#   ④ 对齐 + 重新签名
+#
+# 为什么不用 apktool：回包会把约 200 个二进制 XML 重新编译、把 resources.arsc 整个重建，
+# 产物里"和官方一样"的文件就不再是原件，出了画面问题没法排除这个变量。
+#
+# 为什么不改清单加明文 HTTP 权限：那要往二进制清单里插新属性。侧栏改用原始套接字
+# 和插件通信，系统的明文限制只管 HTTP 客户端，管不到套接字。
 set -euo pipefail
 
-BASE=""; CONFIG=""; APKTOOL=""; KS=""; ALIAS=""; SP=""; OUT="uma-host-test.apk"
+BASE=""; CONFIG=""; KS=""; ALIAS=""; SP=""; OUT="uma-host.apk"
+HACHIMI=""; PLUGINS=()
 SDK="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-}}"; ANDROID_JAR=""; D8=""; ZIPALIGN=""; APKSIGNER=""
-HACHIMI=""; PLUGINS=()      # ⑤ --hachimi 给了才注入；插件可给多个
-HOST_CLASS="uma.host.HostActivity"
-TARGET_ACTIVITY="jp.co.cygames.umamusume_activity.UmamusumeActivity"
+OLD_CLASS="jp.co.cygames.umamusume_activity.UmamusumeActivity"
+NEW_CLASS="jp.co.cygames.umamusume_activity.UmaHostActivityEx"   # 必须与 OLD_CLASS 等长（50）
+HERE="$(cd "$(dirname "$0")" && pwd)"
 
 while [ $# -gt 0 ]; do
   case "$1" in
     --base) BASE="$2"; shift 2;;
     --config) CONFIG="$2"; shift 2;;
-    --apktool) APKTOOL="$2"; shift 2;;
     --keystore) KS="$2"; shift 2;;
     --alias) ALIAS="$2"; shift 2;;
     --storepass) SP="$2"; shift 2;;
@@ -42,214 +43,199 @@ while [ $# -gt 0 ]; do
     *) echo "未知参数 $1"; exit 2;;
   esac
 done
+[ -n "$BASE" ] && [ -n "$CONFIG" ] && [ -n "$KS" ] || { echo "缺少必需参数（--base/--config/--keystore）"; exit 2; }
+[ ${#OLD_CLASS} -eq ${#NEW_CLASS} ] || { echo "类名长度不等：${#OLD_CLASS} vs ${#NEW_CLASS}"; exit 2; }
 
-[ -n "$BASE" ] && [ -n "$CONFIG" ] && [ -n "$APKTOOL" ] && [ -n "$KS" ] || {
-  echo "缺少必需参数（--base/--config/--apktool/--keystore）"; exit 2; }
-
-# 找 build-tools
 if [ -z "$ANDROID_JAR" ]; then
   [ -z "$SDK" ] && { echo "未设置 ANDROID_SDK_ROOT / ANDROID_HOME，或用 --android-jar 指定"; exit 2; }
   BT="$(ls -d "$SDK"/build-tools/* 2>/dev/null | sort -V | tail -1)"
-  [ -z "$BT" ] && { echo "在 $SDK 下找不到 build-tools"; exit 2; }
   ANDROID_JAR="$SDK/platforms/$(ls "$SDK/platforms" | sort -V | tail -1)/android.jar"
-  D8="$BT/d8"; ZIPALIGN="$BT/zipalign"; APKSIGNER="$BT/apksigner"
-  AAPT2="$BT/aapt2"
+  D8="$BT/d8"; ZIPALIGN="$BT/zipalign"; APKSIGNER="$BT/apksigner"; AAPT2="$BT/aapt2"
 else
   AAPT2="$(dirname "$D8")/aapt2"
 fi
 for f in "$ANDROID_JAR" "$D8" "$ZIPALIGN" "$APKSIGNER"; do
-  [ -x "$f" ] || [ -f "$f" ] || { echo "缺少工具: $f"; exit 2; }
+  [ -e "$f" ] || { echo "缺少工具: $f"; exit 2; }
 done
 
 WORK="$(mktemp -d)"; trap 'rm -rf "$WORK"' EXIT
-echo "[1/9] 解包 base.apk（保持 res/smali 原样）"
-java -jar "$APKTOOL" d -f -s -o "$WORK/dec" "$BASE" >/dev/null
 
-echo "[2/9] 合并 split 的 lib/ 与 assets/"
-mkdir -p "$WORK/split"
-( cd "$WORK/split" && unzip -q -o "$CONFIG" )
-cp -a "$WORK/split/lib/." "$WORK/dec/lib/" 2>/dev/null || true
-if [ -d "$WORK/split/assets" ]; then cp -a "$WORK/split/assets/." "$WORK/dec/assets/" 2>/dev/null || true; fi
-
-# ⑤ 注入 Hachimi（做法与 UmaPatcher-Edge 的 installModLib 完全一致）：
-#   官方 libmain.so → libmain_orig.so      （Hachimi 的 JNI_OnLoad 会 dlopen 它）
-#   Hachimi 的 libmain-arm64-v8a.so → libmain.so
-#   插件 → lib/arm64-v8a/libhachimi_*.so    （Hachimi 按这个前缀自动扫描加载）
-# 不给 --hachimi 就跳过，产物和以前一样是"纯外壳 + 官方引擎"。
-OFFICIAL_LIBMAIN_SHA=""; HACHIMI_SHA=""
-if [ -n "$HACHIMI" ]; then
-  LIBDIR="$WORK/dec/lib/arm64-v8a"
-  [ -f "$LIBDIR/libmain.so" ] || { echo "找不到 $LIBDIR/libmain.so"; exit 2; }
-  [ -f "$HACHIMI" ] || { echo "找不到 Hachimi 加载器: $HACHIMI"; exit 2; }
-  OFFICIAL_LIBMAIN_SHA="$(sha256sum "$LIBDIR/libmain.so" | cut -d' ' -f1)"
-  mv "$LIBDIR/libmain.so" "$LIBDIR/libmain_orig.so"
-  cp -f "$HACHIMI" "$LIBDIR/libmain.so"
-  HACHIMI_SHA="$(sha256sum "$LIBDIR/libmain.so" | cut -d' ' -f1)"
-  echo "$HACHIMI_SHA" > "$WORK/.hachimi_sha"
-  echo "  Hachimi 加载器 → libmain.so ($(stat -c %s "$HACHIMI") B)"
-  for p in "${PLUGINS[@]}"; do
-    [ -f "$p" ] || { echo "找不到插件: $p"; exit 2; }
-    name="$(basename "$p")"
-    case "$name" in libhachimi_*.so) ;; *) name="libhachimi_$name";; esac
-    case "$name" in *.so) ;; *) name="$name.so";; esac
-    cp -f "$p" "$LIBDIR/$name"
-    echo "  插件 → $name ($(stat -c %s "$p") B)"
-  done
-fi
-
-echo "[3/9] 编 HostActivity（stub 只用于 javac，不进 dex）"
+echo "[1/4] 编译侧栏（stub 只用于 javac，不进 dex）"
+SRC_NEW="$HERE/src/${NEW_CLASS//.//}.java"
 mkdir -p "$WORK/classes"
-# stub 必须整目录一起编：有的 stub 直接 extends Activity，
-# 有的 extends com.unity3d.player.UnityPlayerActivity —— 后者还需要 UnityPlayer 的 stub，
-# 只编单个文件会报 "package com.unity3d.player does not exist"。
-javac -source 8 -target 8 -nowarn -encoding UTF-8 \
-  -cp "$ANDROID_JAR" \
-  -d "$WORK/classes" \
-  $(find "$(dirname "$0")/stub" -name '*.java') \
-  "$(dirname "$0")/src/uma/host/HostActivity.java"
-
-echo "[4/9] d8 → classes.dex"
-# 只把 HostActivity（含内部类）打进 dex，stub 不进
-mkdir -p "$WORK/dexsrc/uma/host" "$WORK/out"
-cp -a "$WORK/classes/uma" "$WORK/dexsrc/" 2>/dev/null || true
+javac -source 8 -target 8 -nowarn -encoding UTF-8 -cp "$ANDROID_JAR" -d "$WORK/classes" \
+  $(find "$HERE/stub" -name '*.java') \
+  "$SRC_NEW"
+# stub 的产物不进 dex：只留侧栏类
+mkdir -p "$WORK/dexsrc"
+find "$WORK/classes" -name '*.class' -not -path '*/com/unity3d/*' -not -name 'UmamusumeActivity.class' \
+  -not -path '*/com/unity3d/*' | while read -r f; do
+    rel="${f#$WORK/classes/}"; mkdir -p "$WORK/dexsrc/$(dirname "$rel")"; cp "$f" "$WORK/dexsrc/$rel"
+  done
+rm -f "$WORK/dexsrc/jp/co/cygames/umamusume_activity/UmamusumeActivity.class"
+mkdir -p "$WORK/out"
 "$D8" --min-api 31 --output "$WORK/out" $(find "$WORK/dexsrc" -name '*.class')
+echo "  dex 里的类: $(find "$WORK/dexsrc" -name '*.class' | sed "s#$WORK/dexsrc/##" | tr '\n' ' ')"
 
-echo "[5/9] 改 manifest：启动类 + 明文 HTTP + 推送入口"
-M="$WORK/dec/AndroidManifest.xml"
-python3 - "$M" "$TARGET_ACTIVITY" "$HOST_CLASS" <<'PY'
-import re, sys
-path, old, new = sys.argv[1], sys.argv[2], sys.argv[3]
-s = open(path, encoding='utf-8').read()
+echo "[2/4] 组包（官方文件原样拷贝）"
+HACHIMI="$HACHIMI" PLUGINS="${PLUGINS[*]:-}" python3 - "$BASE" "$CONFIG" "$WORK/out/classes.dex" "$WORK/packed.apk" \
+  "$OLD_CLASS" "$NEW_CLASS" <<'PY'
+import os, re, shutil, struct, sys, zipfile
+base, config, dex, out, OLD, NEW = sys.argv[1:7]
+hachimi = os.environ.get("HACHIMI") or ""
+plugins = [p for p in os.environ.get("PLUGINS", "").split() if p]
+assert len(OLD) == len(NEW)
+SIG = re.compile(r"^META-INF/(MANIFEST\.MF|[^/]+\.(SF|RSA|DSA|EC))$")
 
-# 只替换：<activity ... android:name="<old>" ...>  →  new
-pat = re.compile(r'(<activity\b[^>]*?)android:name="' + re.escape(old) + r'"', re.S)
-s, n = pat.subn(lambda m: m.group(1) + 'android:name="' + new + '"', s, count=1)
-if n == 0:
-    sys.exit("未找到目标 activity 的 android:name=%s" % old)
+def patch_manifest(b):
+    """在 UTF-16 字符串池里把类名等长原地替换。只认短长度形式（本串 50 个单元）。"""
+    off = 8
+    ctype, _, _ = struct.unpack_from("<HHI", b, off)
+    assert ctype == 0x0001, "清单第一个块不是字符串池"
+    count, _, flags, start, _ = struct.unpack_from("<IIIII", b, off + 8)
+    assert not flags & 0x100, "清单字符串池是 UTF-8，本脚本只处理 UTF-16"
+    hits = 0
+    for i in range(count):
+        so = struct.unpack_from("<I", b, off + 8 + 20 + 4 * i)[0]
+        p = off + start + so
+        n = struct.unpack_from("<H", b, p)[0]
+        assert not n & 0x8000, "出现长字符串长度形式，未处理"
+        s = b[p + 2:p + 2 + 2 * n].decode("utf-16-le")
+        if s == OLD:
+            b[p + 2:p + 2 + 2 * n] = NEW.encode("utf-16-le")
+            hits += 1
+    assert hits == 1, "清单里目标类名出现 %d 次，预期 1 次" % hits
+    return bytes(b)
 
-# ① 明文 HTTP：加在 <application> 上（不是 <activity>）
-if 'usesCleartextTraffic' not in s:
-    i = s.index('<application ')
-    s = (s[:i] + '<application android:usesCleartextTraffic="true" '
-         + s[i + len('<application '):])
+def copy(zin, info, zout, name=None):
+    zi = zipfile.ZipInfo(name or info.filename, date_time=info.date_time)
+    zi.compress_type = info.compress_type            # 保持官方的存储方式（压缩 / 不压缩）
+    zi.external_attr = info.external_attr
+    with zin.open(info) as src, zout.open(zi, "w") as dst:
+        shutil.copyfileobj(src, dst, 1 << 20)
 
-# ② 推送点击目标
-push_old = ('android:name="OMOTENASHI_PUSH_LAUNCH_ACTIVITY" android:value="'
-            + old + '"')
-if push_old in s:
-    s = s.replace(
-        push_old,
-        'android:name="OMOTENASHI_PUSH_LAUNCH_ACTIVITY" android:value="' + new + '"',
-        1)
-    print("  manifest: 推送入口 → %s" % new)
+def add_file(zout, src, name):
+    zi = zipfile.ZipInfo(name, date_time=(1981, 1, 1, 0, 0, 0)); zi.compress_type = zipfile.ZIP_DEFLATED
+    with open(src, "rb") as f, zout.open(zi, "w") as dst: shutil.copyfileobj(f, dst, 1 << 20)
+    print("  %s ← %s（%d B）" % (name, os.path.basename(src), os.path.getsize(src)))
 
-open(path, 'w', encoding='utf-8').write(s)
-
-# 自检：这几项少一个就是旋转重启 / 黑屏 / 状态栏错位
-act = re.search(r'<activity[^>]*' + re.escape(new) + r'[^>]*>', s).group(0)
-for need in ('configChanges=', 'launchMode="singleTask"',
-             'screenOrientation="userPortrait"',
-             'hardwareAccelerated="true"', 'exported="true"'):
-    assert need in act, "activity 属性丢了：%s" % need
-print("  manifest: %s → %s；activity 属性 5 项齐全" % (old, new))
+zb = zipfile.ZipFile(base)
+zs = zipfile.ZipFile(config)
+base_names = set(zb.namelist())
+split_rest = [i for i in zs.infolist() if i.filename.startswith(("lib/", "assets/")) and i.filename not in base_names]
+done = set()
+with zipfile.ZipFile(out, "w", allowZip64=True) as zout:
+    for info in zb.infolist():
+        n = info.filename
+        if SIG.match(n):
+            continue                                # 官方签名文件丢掉，由 apksigner 重新生成
+        if n == "AndroidManifest.xml":
+            data = patch_manifest(bytearray(zb.read(n)))
+            zi = zipfile.ZipInfo(n, date_time=info.date_time); zi.compress_type = info.compress_type
+            zout.writestr(zi, data); done.add(n)
+            print("  清单：%s → %s（等长替换，其余字节不动）" % (OLD, NEW))
+            continue
+        if n == "lib/arm64-v8a/libmain.so" and hachimi:
+            copy(zb, info, zout, "lib/arm64-v8a/libmain_orig.so"); done.add("lib/arm64-v8a/libmain_orig.so")
+            print("  官方 libmain.so → libmain_orig.so")
+            continue
+        copy(zb, info, zout); done.add(n)
+    for info in split_rest:
+        n = info.filename
+        if n == "lib/arm64-v8a/libmain.so" and hachimi:
+            copy(zs, info, zout, "lib/arm64-v8a/libmain_orig.so"); done.add("lib/arm64-v8a/libmain_orig.so")
+            print("  官方 libmain.so → libmain_orig.so（来自分包）")
+            continue
+        copy(zs, info, zout); done.add(n)
+    print("  分包并入 %d 个文件（lib/ 与 assets/）" % len(split_rest))
+    if hachimi:
+        add_file(zout, hachimi, "lib/arm64-v8a/libmain.so")
+        for p in plugins:
+            name = os.path.basename(p)
+            if not name.startswith("libhachimi_"): name = "libhachimi_" + name
+            if not name.endswith(".so"): name += ".so"
+            add_file(zout, p, "lib/arm64-v8a/" + name)
+    idx = {1} | {int(m.group(1) or 1) for n in done for m in [re.fullmatch(r"classes(\d*)\.dex", n)] if m}
+    name = "classes%d.dex" % (max(idx) + 1)
+    add_file(zout, dex, name)
+    print("  新增 %s（原有 dex 序号 %s）" % (name, sorted(idx)))
 PY
 
-echo "[6/9] 回包"
-java -jar "$APKTOOL" b -o "$WORK/unsigned.apk" "$WORK/dec" >/dev/null
-
-echo "[7/9] 追加新 dex（序号取 max+1，不覆盖官方已有 dex）"
-mkdir -p "$WORK/repack"
-( cd "$WORK/repack" && unzip -q -o "$WORK/unsigned.apk" )
-python3 - "$WORK/repack" "$WORK/out/classes.dex" <<'PY'
-import os, re, shutil, sys
-rep, dex = sys.argv[1], sys.argv[2]
-# classes.dex 记作 1，classes2.dex 记作 2 …
-idx = {1}
-for n in os.listdir(rep):
-    m = re.fullmatch(r'classes(\d*)\.dex', n)
-    if m:
-        idx.add(int(m.group(1) or 1))
-name = "classes%d.dex" % (max(idx) + 1)
-shutil.copyfile(dex, os.path.join(rep, name))
-print("  新增 %s（原有 %s）" % (name, sorted(idx)))
-PY
-( cd "$WORK/repack" && zip -q -r -X "$WORK/packed.apk" . )
-
-echo "[8/9] 对齐 + 签名"
+echo "[3/4] 对齐 + 签名"
 "$ZIPALIGN" -p -f 4 "$WORK/packed.apk" "$WORK/aligned.apk"
-"$APKSIGNER" sign --ks "$KS" --ks-key-alias "$ALIAS" --ks-pass "pass:$SP" \
-  --out "$OUT" "$WORK/aligned.apk"
-"$APKSIGNER" verify --print-certs "$OUT" | head -5
+"$APKSIGNER" sign --ks "$KS" --ks-key-alias "$ALIAS" --ks-pass "pass:$SP" --out "$OUT" "$WORK/aligned.apk"
+"$APKSIGNER" verify --print-certs "$OUT" | head -3
 
-echo "[9/9] 静态自检（装之前先过这一关）"
-python3 - "$OUT" "$BASE" "$AAPT2" "$OFFICIAL_LIBMAIN_SHA" <<'PY'
-import sys, zipfile, subprocess, hashlib
-apk, base, aapt2, official_libmain = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4]
-def sha(z, n):
-    return hashlib.sha256(z.read(n)).hexdigest()
+echo "[4/4] 静态自检（和官方包逐文件比对）"
+python3 - "$OUT" "$BASE" "$CONFIG" "$AAPT2" "$OLD_CLASS" "$NEW_CLASS" "${HACHIMI:+1}" <<'PY'
+import re, subprocess, sys, zipfile
+apk, base, config, aapt2, OLD, NEW, has_hachimi = sys.argv[1:8]
 fail = []
+SIG = re.compile(r"^META-INF/(MANIFEST\.MF|[^/]+\.(SF|RSA|DSA|EC))$")
+def crcs(z): return {i.filename: (i.CRC, i.file_size) for i in z.infolist()}
+ours = crcs(zipfile.ZipFile(apk))
+off = {}
+for src in (base, config):
+    for n, v in crcs(zipfile.ZipFile(src)).items():
+        off.setdefault(n, v)
+allowed_add = {"lib/arm64-v8a/libmain_orig.so"}
+allowed_add |= {n for n in ours if re.fullmatch(r"classes\d+\.dex", n) and n not in off}
+allowed_add |= {n for n in ours if n.startswith("lib/arm64-v8a/libhachimi_") and n.endswith(".so")}
+allowed_add |= {n for n in ours if SIG.match(n)}
+added = sorted(set(ours) - set(off) - allowed_add)
+# stamp-cert-sha256：Google Play 给官方证书盖的戳，apksigner 重新签名时会自己删掉（实测确认），
+# 换了签名它本来也失效。签名清单同理，由 apksigner 重新生成。
+STAMP = "stamp-cert-sha256"
+removed = sorted(n for n in set(off) - set(ours) if not SIG.match(n) and n != STAMP)
+changed = sorted(n for n in set(ours) & set(off) if ours[n] != off[n] and not SIG.match(n))
+allowed_changed = {"AndroidManifest.xml"} | ({"lib/arm64-v8a/libmain.so"} if has_hachimi else set())
+print("  ① 新增 %d 个、消失 %d 个、内容变化 %d 个" % (len(set(ours) - set(off)), len(set(off) - set(ours)), len(changed)))
+print("     新增: %s" % sorted(set(ours) - set(off)))
+print("     变化: %s" % changed)
+if added: fail.append("出现了预期外的新增文件: %s" % added)
+if removed: fail.append("官方文件丢失: %s" % removed)
+if set(changed) - allowed_changed: fail.append("官方文件被改动: %s" % sorted(set(changed) - allowed_changed))
 
-def run(*a):
-    return subprocess.run([aapt2, *a], capture_output=True, text=True).stdout
+man = zipfile.ZipFile(apk).read("AndroidManifest.xml")
+old_in = OLD.encode("utf-16-le") in man; new_in = NEW.encode("utf-16-le") in man
+print("  ② 清单：新类名在=%s 旧类名在=%s" % (new_in, old_in))
+if old_in or not new_in: fail.append("清单类名替换不完整")
 
-with zipfile.ZipFile(apk) as z:
-    ours = sorted(n for n in z.namelist() if n.endswith('.dex'))
-    names = set(z.namelist())
-with zipfile.ZipFile(base) as z:
-    theirs = sorted(n for n in z.namelist() if n.endswith('.dex'))
-print("  ① dex base=%s ours=%s" % (theirs, ours))
-if not set(theirs).issubset(set(ours)) or len(ours) != len(theirs) + 1:
-    fail.append("dex 序号覆盖了原包已有的一个")
+def tree(p):
+    return subprocess.run([aapt2, "dump", "xmltree", "--file", "AndroidManifest.xml", p],
+                          capture_output=True, text=True).stdout.splitlines()
+a, b = tree(base), tree(apk)
+same_len = len(a) == len(b)
+diff = [(x, y) for x, y in zip(a, b) if x != y] if same_len else []
+others = [(x, y) for x, y in diff if OLD not in x or NEW not in y]
+print("  ③ 清单逐行比对：行数一致=%s，不同的行=%d，其中与类名无关的=%d" % (same_len, len(diff), len(others)))
+if not same_len or others: fail.append("清单出现了类名替换以外的变化")
 
-man = run("dump", "xmltree", "--file", "AndroidManifest.xml", apk)
-enl = "extractNativeLibs(0x010104ea)=true" in man
-with zipfile.ZipFile(apk) as z:
-    stored = z.getinfo("lib/arm64-v8a/libil2cpp.so").compress_type == zipfile.ZIP_STORED
-print("  ② extractNativeLibs=%s  libil2cpp stored=%s" % (enl, stored))
-if not enl and not stored:
-    fail.append("extractNativeLibs=false 但 .so 被压缩了（会 dlopen failed）")
-
-launch = [l for l in run("dump", "badging", apk).splitlines()
-          if l.startswith("launchable-activity")]
-print("  ③ %s" % (launch[0][:80] if launch else "没有 launchable-activity"))
-if not launch or "uma.host.HostActivity" not in launch[0]:
-    fail.append("启动 Activity 不是 HostActivity")
-
-miss = [n for n in ("assets/bin/Data/boot.config", "assets/bin/Data/globalgamemanagers")
-        if n not in names]
-print("  ④ boot.config/globalgamemanagers: %s" % ("在" if not miss else "缺 %s" % miss))
+badging = subprocess.run([aapt2, "dump", "badging", apk], capture_output=True, text=True).stdout
+pkg = [l for l in badging.splitlines() if l.startswith("package:")]
+launch = [l for l in badging.splitlines() if l.startswith("launchable-activity")]
+enl = "extractNativeLibs(0x010104ea)=true" in "\n".join(tree(apk))
+print("  ④ %s" % (pkg[0][:70] if pkg else "读不到 package"))
+print("  ⑤ %s" % (launch[0][:90] if launch else "没有 launchable-activity"))
+print("  ⑥ extractNativeLibs=%s" % enl)
+if not launch or NEW.split(".")[-1] not in launch[0]: fail.append("启动 Activity 不是侧栏类")
+if not enl: fail.append("extractNativeLibs 不是 true（压缩存放的 .so 会加载失败）")
+names = set(zipfile.ZipFile(apk).namelist())
+miss = [n for n in ("assets/bin/Data/boot.config", "assets/bin/Data/globalgamemanagers") if n not in names]
+print("  ⑦ Unity 数据: %s" % ("在" if not miss else "缺 %s" % miss))
 fail += ["缺 " + n for n in miss]
 
 if fail:
     print("\n  ✗ 自检失败：")
-    for f in fail:
-        print("     -", f)
+    for f in fail: print("     -", f)
     sys.exit(1)
-if official_libmain:
-    # ⑤ 注入了 Hachimi：libmain.so 必须是加载器、官方的必须在 libmain_orig.so、插件前缀要对
-    with zipfile.ZipFile(apk) as z:
-        names = set(z.namelist())
-        cur = sha(z, "lib/arm64-v8a/libmain.so")
-        orig_ok = "lib/arm64-v8a/libmain_orig.so" in z.namelist() and sha(z, "lib/arm64-v8a/libmain_orig.so") == official_libmain
-    plugs = sorted(n.split("/")[-1] for n in names if n.startswith("lib/arm64-v8a/libhachimi_") and n.endswith(".so"))
-    print("  ⑤ libmain.so ≠ 官方=%s  libmain_orig.so=官方原件 %s  插件=%s" % (cur != official_libmain, "✓" if orig_ok else "✗", plugs))
-    if cur == official_libmain: fail.append("libmain.so 还是官方的，Hachimi 没注入")
-    if not orig_ok: fail.append("libmain_orig.so 缺失或不是官方原件")
-    if not plugs: fail.append("没有 libhachimi_*.so 插件，桥不会启动")
-else:
-    print("  ⑤ 未注入 Hachimi（纯外壳包）")
-
-if fail:
-    print("\n  ✗ 自检失败：")
-    for f in fail:
-        print("     -", f)
-    sys.exit(1)
-print("  ✓ 全过")
+print("  ✓ 全过：除了预期的几处，其余文件与官方逐个相同")
 PY
 
 echo
 echo "产物：$OUT"
-echo "安装前必须先卸载（签名不同）：adb uninstall jp.co.cygames.umamusume"
-echo "备份私有数据：adb pull /sdcard/Android/data/jp.co.cygames.umamusume/files ./files.bak"
-echo "安装：adb install -r $OUT"
+echo "设备上已是同签名的测试包：adb install -r $OUT"
+echo "设备上是官方包：签名不同必须先卸载；卸载前先备份"
+echo "  adb pull /sdcard/Android/data/jp.co.cygames.umamusume/files ./files.bak"
+echo "  adb uninstall jp.co.cygames.umamusume && adb install $OUT"
 echo "一键装机+判读：bash tools/uma-diag.sh $OUT"
