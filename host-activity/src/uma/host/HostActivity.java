@@ -12,6 +12,7 @@ import android.view.ViewGroup;
 import android.view.WindowInsets;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
+import android.widget.ScrollView;
 import android.widget.TextView;
 
 import java.io.ByteArrayOutputStream;
@@ -22,28 +23,38 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 /**
- * B 方案：自己的 Activity + 官方 Unity 引擎。
+ * 官方引擎 + 左侧栏。
  *
- * 两条纪律（改之前先看）：
+ * 三条纪律（改之前先看）：
  *   1. 不 new UnityPlayer —— 继承官方 UmamusumeActivity，super.onCreate() 里官方自己建好；
  *   2. 不 re-parent Unity 的 View 树 —— SurfaceView 一 remove 就销毁 Surface，会掉 1~2 帧
- *      黑屏，很容易被误判成"接管失败"。用 addContentView 同层叠加。
+ *      黑屏，很容易被误判成"接管失败"。
+ *   3. 游戏让位只改 LayoutParams 的左边距 —— Unity 的 View 仍是 content 的孩子，
+ *      只是变窄变矮。并排/覆盖两种布局靠同一个函数 applyLayout() 切换。
  *
- * 结果：Unity 的 View 树一动没动，我们只是 content 这个 FrameLayout 里的第二个孩子。
+ * 布局（并排模式）：
+ *   ┌──────┬──────────────────────────┐
+ *   │ 侧栏 │  官方游戏画面（自动留黑边） │
+ *   └──────┴──────────────────────────┘
  */
 public class HostActivity extends jp.co.cygames.umamusume_activity.UmamusumeActivity {
 
-    private static final int RAIL_MIN_DP = 56;
-    private static final int RAIL_MAX_DP = 260;
-    private static final int HANDLE_DP = 12;
+    private static final int RAIL_OPEN_DP = 150;
+    private static final int RAIL_MIN_DP = 64;
+    private static final int RAIL_MAX_DP = 300;
+    private static final int HANDLE_DP = 10;
     private static final String BRIDGE = "http://127.0.0.1:18765";
 
     private final ExecutorService io = Executors.newSingleThreadExecutor();
 
+    private FrameLayout content;
     private LinearLayout rail;
     private FrameLayout.LayoutParams railLp;
     private TextView status;
+    private TextView layoutBtn;
     private int railWidthPx;
+    /** true = 游戏让位到侧栏右边；false = 侧栏盖在游戏上。 */
+    private boolean sideBySide = true;
     private float downRawX;
     private int downWidth;
 
@@ -51,14 +62,16 @@ public class HostActivity extends jp.co.cygames.umamusume_activity.UmamusumeActi
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        railWidthPx = dp(RAIL_MIN_DP);
+        content = findViewById(android.R.id.content);
+        railWidthPx = dp(RAIL_OPEN_DP);
         railLp = new FrameLayout.LayoutParams(railWidthPx, ViewGroup.LayoutParams.MATCH_PARENT);
-        railLp.gravity = Gravity.END;
-        railLp.topMargin = statusBarHeight(); // 沉浸模式下为 0，非沉浸时避让状态栏
+        railLp.gravity = Gravity.START;
+        railLp.topMargin = statusBarHeight();   // 沉浸模式下为 0，非沉浸时避让状态栏
+        railLp.leftMargin = cutoutLeft();       // 横屏时刘海多在左侧，别把按钮压在刘海下
 
         rail = buildRail();
-        addContentView(rail, railLp);          // ★ 同层叠加，不碰 Unity
-        rail.post(() -> rail.bringToFront());  // 官方 AddSplashView 后加的 View 可能盖住它
+        addContentView(rail, railLp);
+        applyLayout();
     }
 
     @Override
@@ -67,27 +80,104 @@ public class HostActivity extends jp.co.cygames.umamusume_activity.UmamusumeActi
         super.onDestroy();
     }
 
+    /**
+     * 官方会在启动中途 addContentView（开屏图等），新 View 默认铺满整屏、盖住侧栏。
+     * 这里每次 content 变化都重新让位，并把侧栏提到最前。
+     */
+    @Override
+    public void onContentChanged() {
+        super.onContentChanged();
+        if (content != null && rail != null) applyLayout();
+    }
+
+    // ---------------------------------------------------------------- 布局
+
+    private void applyLayout() {
+        if (rail == null || content == null) return;
+        railLp.width = railWidthPx;
+        rail.setLayoutParams(railLp);
+
+        int inset = cutoutLeft() + (sideBySide ? railWidthPx : 0);
+        for (int i = 0; i < content.getChildCount(); i++) {
+            View v = content.getChildAt(i);
+            if (v == rail) continue;
+            ViewGroup.LayoutParams lp = v.getLayoutParams();
+            if (!(lp instanceof FrameLayout.LayoutParams)) continue;
+            FrameLayout.LayoutParams flp = (FrameLayout.LayoutParams) lp;
+            if (flp.leftMargin == inset) continue;
+            flp.leftMargin = inset;
+            v.setLayoutParams(flp);
+        }
+        rail.bringToFront();
+        if (layoutBtn != null) layoutBtn.setText(sideBySide ? "并排（点此改覆盖）" : "覆盖（点此改并排）");
+    }
+
     // ---------------------------------------------------------------- 侧栏
 
     private LinearLayout buildRail() {
-        LinearLayout box = new LinearLayout(this);
-        box.setOrientation(LinearLayout.VERTICAL);
+        LinearLayout box = new LinearLayout(this);      // 横向：[按钮列][拖拽条]
+        box.setOrientation(LinearLayout.HORIZONTAL);
         GradientDrawable bg = new GradientDrawable();
         bg.setColor(0xE60B1220);
         bg.setStroke(dp(1), 0x553A5A96);
         box.setBackground(bg);
-        // 关键：自己吃掉触摸，别让事件穿透到下面的 Unity SurfaceView
+        // 关键：自己吃掉触摸，别让事件穿透到旁边的 Unity SurfaceView
         box.setClickable(true);
         box.setFocusable(false);
 
-        // 左缘拖拽条：改宽度后必须重新 setLayoutParams，否则不会重排
+        LinearLayout col = new LinearLayout(this);     // 纵向按钮列，超出可滚动
+        col.setOrientation(LinearLayout.VERTICAL);
+        ScrollView scroll = new ScrollView(this);
+        scroll.setVerticalScrollBarEnabled(false);
+        scroll.addView(col);
+        box.addView(scroll, new LinearLayout.LayoutParams(
+                0, ViewGroup.LayoutParams.MATCH_PARENT, 1f));
+
+        TextView title = new TextView(this);
+        title.setText("侧栏（点标题收起/展开）");
+        title.setTextColor(Color.WHITE);
+        title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
+        title.setGravity(Gravity.CENTER);
+        title.setPadding(dp(4), dp(8), dp(4), dp(4));
+        title.setOnClickListener(v -> {
+            int target = railWidthPx > dp(RAIL_MIN_DP) ? dp(RAIL_MIN_DP) : dp(RAIL_OPEN_DP);
+            railWidthPx = target;
+            applyLayout();
+        });
+        col.addView(title, wrap());
+
+        col.addView(button("一键完成任务", v -> call("POST", "/api/daily/run", "{}"), true));
+        col.addView(button("任务完成情况", v -> call("GET", "/api/daily/status", null), false));
+
+        col.addView(section("画面"));
+        layoutBtn = button("", v -> {
+            sideBySide = !sideBySide;
+            applyLayout();
+        }, false);
+        col.addView(layoutBtn);
+
+        col.addView(section("插件"));
+        col.addView(button("AI 开", v -> call("GET", "/api/ai/toggle?enabled=1", null), false));
+        col.addView(button("AI 停", v -> call("GET", "/api/ai/toggle?enabled=0", null), false));
+        col.addView(button("注入开", v -> call("GET", "/api/inject/toggle?on=1", null), false));
+        col.addView(button("注入关", v -> call("GET", "/api/inject/toggle?on=0", null), false));
+        col.addView(button("注入状态", v -> call("GET", "/api/inject/status", null), false));
+        col.addView(button("健康", v -> call("GET", "/health", null), false));
+
+        status = new TextView(this);
+        status.setText("点上面任意一个");
+        status.setTextColor(0xFF8FB3FF);
+        status.setTextSize(TypedValue.COMPLEX_UNIT_SP, 9);
+        status.setPadding(dp(6), dp(8), dp(6), dp(6));
+        col.addView(status, wrap());
+
+        // 右缘拖拽条：侧栏在左，向右拖变宽。改宽度后必须走 applyLayout 让游戏跟着让位。
         View handle = new View(this);
         GradientDrawable hb = new GradientDrawable();
         hb.setColor(0x66FFFFFF);
         handle.setBackground(hb);
-        LinearLayout.LayoutParams hlp = new LinearLayout.LayoutParams(
-                dp(HANDLE_DP), ViewGroup.LayoutParams.MATCH_PARENT);
-        box.addView(handle, hlp);
+        box.addView(handle, new LinearLayout.LayoutParams(
+                dp(HANDLE_DP), ViewGroup.LayoutParams.MATCH_PARENT));
         handle.setOnTouchListener((v, e) -> {
             switch (e.getActionMasked()) {
                 case MotionEvent.ACTION_DOWN:
@@ -95,57 +185,40 @@ public class HostActivity extends jp.co.cygames.umamusume_activity.UmamusumeActi
                     downWidth = railWidthPx;
                     return true;
                 case MotionEvent.ACTION_MOVE: {
-                    int w = downWidth - (int) (e.getRawX() - downRawX);
-                    w = Math.max(dp(RAIL_MIN_DP), Math.min(dp(RAIL_MAX_DP), w));
-                    railWidthPx = w;
-                    railLp.width = w;
-                    rail.setLayoutParams(railLp);   // ← "拖不动"的根因就是漏了这句
+                    int w = downWidth + (int) (e.getRawX() - downRawX);
+                    railWidthPx = Math.max(dp(RAIL_MIN_DP), Math.min(dp(RAIL_MAX_DP), w));
+                    applyLayout();
                     return true;
                 }
+                case MotionEvent.ACTION_UP:
+                case MotionEvent.ACTION_CANCEL:
+                    return true;
                 default:
                     return false;
             }
         });
-
-        TextView title = new TextView(this);
-        title.setText("URA");
-        title.setTextColor(Color.WHITE);
-        title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
-        title.setGravity(Gravity.CENTER);
-        title.setPadding(0, dp(8), 0, dp(4));
-        // 点标题 = 收起/展开，省得侧栏一直挡着画面
-        title.setOnClickListener(v -> {
-            railWidthPx = railWidthPx > dp(RAIL_MIN_DP) ? dp(RAIL_MIN_DP) : dp(140);
-            railLp.width = railWidthPx;
-            rail.setLayoutParams(railLp);
-        });
-        box.addView(title, wrap());
-
-        box.addView(button("健康", v -> call("GET", "/health", null)));
-        box.addView(button("注入", v -> call("GET", "/api/inject/status", null)));
-        box.addView(button("AI 开", v -> call("GET", "/api/ai/toggle?enabled=1", null)));
-        box.addView(button("AI 停", v -> call("GET", "/api/ai/toggle?enabled=0", null)));
-        box.addView(button("注入开", v -> call("GET", "/api/inject/toggle?on=1", null)));
-
-        status = new TextView(this);
-        status.setText("点上面任意一个");
-        status.setTextColor(0xFF8FB3FF);
-        status.setTextSize(TypedValue.COMPLEX_UNIT_SP, 9);
-        status.setPadding(dp(6), dp(8), dp(6), dp(6));
-        box.addView(status, wrap());
-
         return box;
     }
 
-    private TextView button(String label, View.OnClickListener onClick) {
+    private TextView section(String label) {
+        TextView t = new TextView(this);
+        t.setText(label);
+        t.setTextColor(0xFFB9C6E8);
+        t.setTextSize(TypedValue.COMPLEX_UNIT_SP, 9);
+        t.setPadding(dp(6), dp(8), dp(6), dp(2));
+        return t;
+    }
+
+    private TextView button(String label, View.OnClickListener onClick, boolean primary) {
         TextView b = new TextView(this);
         b.setText(label);
-        b.setTextColor(Color.WHITE);
+        b.setTextColor(primary ? 0xFF0B1220 : Color.WHITE);
         b.setTextSize(TypedValue.COMPLEX_UNIT_SP, 10);
         b.setGravity(Gravity.CENTER);
-        b.setPadding(0, dp(9), 0, dp(9));
+        b.setPadding(dp(4), dp(9), dp(4), dp(9));
+        b.setSingleLine(false);
         GradientDrawable bg = new GradientDrawable();
-        bg.setColor(0x33FFFFFF);
+        bg.setColor(primary ? 0xFFE8C56A : 0x33FFFFFF);
         bg.setCornerRadius(dp(4));
         b.setBackground(bg);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
@@ -154,6 +227,10 @@ public class HostActivity extends jp.co.cygames.umamusume_activity.UmamusumeActi
         b.setLayoutParams(lp);
         b.setOnClickListener(onClick);
         return b;
+    }
+
+    private TextView button(String label, View.OnClickListener onClick) {
+        return button(label, onClick, false);
     }
 
     private LinearLayout.LayoutParams wrap() {
@@ -173,9 +250,10 @@ public class HostActivity extends jp.co.cygames.umamusume_activity.UmamusumeActi
                 c = (HttpURLConnection) new URL(BRIDGE + path).openConnection();
                 c.setRequestMethod(method);
                 c.setConnectTimeout(600);
-                c.setReadTimeout(1500);
+                c.setReadTimeout(30000);      // 一键任务要连续领多批，读超时给长一点
                 if (body != null) {
                     c.setDoOutput(true);
+                    c.setRequestProperty("Content-Type", "application/json");
                     c.getOutputStream().write(body.getBytes("UTF-8"));
                 }
                 int code = c.getResponseCode();
@@ -184,9 +262,7 @@ public class HostActivity extends jp.co.cygames.umamusume_activity.UmamusumeActi
                 result = code + " " + shorten(text, 240);
             } catch (Exception e) {
                 // 这里必须把原因打全：targetSdk 36 下没有 usesCleartextTraffic 时，
-                // 连 127.0.0.1 也会被 NetworkSecurityPolicy 拦掉，报的是
-                // "Cleartext HTTP traffic to 127.0.0.1 not permitted"——
-                // 如果只写 bridge down，会被误判成"插件没加载"。
+                // 连 127.0.0.1 也会被 NetworkSecurityPolicy 拦掉。
                 String msg = e.getMessage() == null ? "" : e.getMessage();
                 result = "FAIL " + e.getClass().getSimpleName()
                         + (msg.isEmpty() ? "" : ": " + shorten(msg, 120));
@@ -225,6 +301,14 @@ public class HostActivity extends jp.co.cygames.umamusume_activity.UmamusumeActi
         }
         int id = getResources().getIdentifier("status_bar_height", "dimen", "android");
         return id > 0 ? getResources().getDimensionPixelSize(id) : 0;
+    }
+
+    private int cutoutLeft() {
+        if (Build.VERSION.SDK_INT >= 30) {
+            WindowInsets insets = getWindow().getDecorView().getRootWindowInsets();
+            if (insets != null) return insets.getInsets(WindowInsets.Type.displayCutout()).left;
+        }
+        return 0;
     }
 
     private int dp(int v) {
