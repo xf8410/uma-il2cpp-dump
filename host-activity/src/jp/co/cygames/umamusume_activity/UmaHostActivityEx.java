@@ -33,20 +33,30 @@ import java.util.concurrent.Executors;
  *   1. 不 new UnityPlayer —— 继承官方 UmamusumeActivity，super.onCreate() 里官方自己建好；
  *   2. 不 re-parent Unity 的 View 树 —— SurfaceView 一 remove 就销毁 Surface，会掉 1~2 帧
  *      黑屏，很容易被误判成"接管失败"。
- *   3. 游戏让位只改 LayoutParams 的左边距 —— Unity 的 View 仍是 content 的孩子，
- *      只是变窄变矮。并排/覆盖两种布局靠同一个函数 applyLayout() 切换。
+ *   3. 游戏让位只做"平移 + 等比缩小"，不改 View 的大小 —— Unity 的 View 仍是 content 的孩子，
+ *      尺寸也不变。并排/覆盖两种布局靠同一个函数 applyLayout() 切换。
  *
- * 布局（并排模式）：
- *   ┌──────┬──────────────────────────┐
- *   │ 侧栏 │  官方游戏画面（自动留黑边） │
- *   └──────┴──────────────────────────┘
+ * 为什么不能把 Unity 的 View 裁窄：Hachimi 画它自己的界面时，点击位置按
+ * "整个窗口的尺寸 ÷ 画面尺寸"换算（Hachimi-Edge 的 input_hook.rs，函数 get_ppp）。
+ * 画面一旦被裁窄，这个比值就不是 1，点哪里都会偏到左上方，它的界面就点不中。
+ * 让 View 保持整屏大小、只缩小显示，这个比值始终是 1，游戏和 Hachimi 的界面都能正常点。
+ *
+ * 布局（并排模式，竖屏时画面下方会空出一块）：
+ *   ┌──────┬──────────────┐
+ *   │ 侧栏 │ 官方游戏画面  │
+ *   │      ├──────────────┤
+ *   │      │    （空）     │
+ *   └──────┴──────────────┘
  */
 public class UmaHostActivityEx extends UmamusumeActivity {
 
-    private static final int RAIL_OPEN_DP = 150;
-    private static final int RAIL_MIN_DP = 64;
-    private static final int RAIL_MAX_DP = 300;
+    /** 侧栏默认宽度。竖屏时屏幕本来就窄，按 104dp 算约占四分之一屏宽。 */
+    private static final int RAIL_OPEN_DP = 104;
+    private static final int RAIL_MIN_DP = 56;
+    private static final int RAIL_MAX_DP = 220;
     private static final int HANDLE_DP = 10;
+    /** 侧栏宽度和布局模式的保存位置（下次启动沿用）。 */
+    private static final String PREFS = "uma_host";
     /** 插件的桥端口（本机回环）。 */
     private static final int BRIDGE_PORT = 18765;
 
@@ -56,9 +66,11 @@ public class UmaHostActivityEx extends UmamusumeActivity {
     private LinearLayout rail;
     private FrameLayout.LayoutParams railLp;
     private TextView status;
+    private TextView title;
     private TextView layoutBtn;
     private int railWidthPx;
-    /** true = 游戏让位到侧栏右边；false = 侧栏盖在游戏上。 */
+    private int contentW, contentH;
+    /** true = 画面缩小放进侧栏右边的方块；false = 侧栏盖在游戏上。 */
     private boolean sideBySide = true;
     private float downRawX;
     private int downWidth;
@@ -68,14 +80,20 @@ public class UmaHostActivityEx extends UmamusumeActivity {
         super.onCreate(savedInstanceState);
 
         content = findViewById(android.R.id.content);
-        railWidthPx = dp(RAIL_OPEN_DP);
+        android.content.SharedPreferences prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
+        railWidthPx = Math.max(dp(RAIL_MIN_DP),
+                Math.min(dp(RAIL_MAX_DP), dp(prefs.getInt("rail_dp", RAIL_OPEN_DP))));
+        sideBySide = prefs.getBoolean("side_by_side", true);
         railLp = new FrameLayout.LayoutParams(railWidthPx, ViewGroup.LayoutParams.MATCH_PARENT);
         railLp.gravity = Gravity.START;
         railLp.topMargin = statusBarHeight();   // 沉浸模式下为 0，非沉浸时避让状态栏
-        railLp.leftMargin = cutoutLeft();       // 横屏时刘海多在左侧，别把按钮压在刘海下
 
         rail = buildRail();
         addContentView(rail, railLp);
+        // 画面尺寸在第一次布局之后才有，之后转屏、分屏尺寸变了也要重算
+        content.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
+            if (r - l != contentW || b - t != contentH) applyLayout();
+        });
         applyLayout();
     }
 
@@ -99,22 +117,45 @@ public class UmaHostActivityEx extends UmamusumeActivity {
 
     private void applyLayout() {
         if (rail == null || content == null) return;
+        contentW = content.getWidth();
+        contentH = content.getHeight();
         railLp.width = railWidthPx;
+        railLp.leftMargin = cutoutInContent();   // 横屏时刘海多在左侧，别把按钮压在刘海下
         rail.setLayoutParams(railLp);
 
-        int inset = cutoutLeft() + (sideBySide ? railWidthPx : 0);
+        int left = railLp.leftMargin + (sideBySide ? railWidthPx : 0);
+        float scale = 1f;
+        if (sideBySide && contentW > left) {
+            // 等比缩小：缩小后的画面左缘在侧栏右侧，右缘正好贴到屏幕边
+            scale = (contentW - left) / (float) contentW;
+        }
         for (int i = 0; i < content.getChildCount(); i++) {
             View v = content.getChildAt(i);
             if (v == rail) continue;
             ViewGroup.LayoutParams lp = v.getLayoutParams();
-            if (!(lp instanceof FrameLayout.LayoutParams)) continue;
-            FrameLayout.LayoutParams flp = (FrameLayout.LayoutParams) lp;
-            if (flp.leftMargin == inset) continue;
-            flp.leftMargin = inset;
-            v.setLayoutParams(flp);
+            if (lp instanceof FrameLayout.LayoutParams) {
+                FrameLayout.LayoutParams flp = (FrameLayout.LayoutParams) lp;
+                if (flp.leftMargin != 0) {
+                    flp.leftMargin = 0;
+                    v.setLayoutParams(flp);
+                }
+            }
+            v.setPivotX(0f);
+            v.setPivotY(0f);
+            v.setScaleX(scale);
+            v.setScaleY(scale);
+            v.setTranslationX(sideBySide ? left : 0f);
         }
         rail.bringToFront();
         if (layoutBtn != null) layoutBtn.setText(sideBySide ? "并排（点此改覆盖）" : "覆盖（点此改并排）");
+        if (title != null) title.setText(railWidthPx <= dp(RAIL_MIN_DP) ? "展开侧栏" : "侧栏（点此收起）");
+    }
+
+    private void saveSettings() {
+        getSharedPreferences(PREFS, MODE_PRIVATE).edit()
+                .putInt("rail_dp", Math.round(railWidthPx / getResources().getDisplayMetrics().density))
+                .putBoolean("side_by_side", sideBySide)
+                .apply();
     }
 
     // ---------------------------------------------------------------- 侧栏
@@ -138,8 +179,8 @@ public class UmaHostActivityEx extends UmamusumeActivity {
         box.addView(scroll, new LinearLayout.LayoutParams(
                 0, ViewGroup.LayoutParams.MATCH_PARENT, 1f));
 
-        TextView title = new TextView(this);
-        title.setText("侧栏（点标题收起/展开）");
+        title = new TextView(this);
+        title.setText("侧栏（点此收起）");
         title.setTextColor(Color.WHITE);
         title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
         title.setGravity(Gravity.CENTER);
@@ -148,6 +189,7 @@ public class UmaHostActivityEx extends UmamusumeActivity {
             int target = railWidthPx > dp(RAIL_MIN_DP) ? dp(RAIL_MIN_DP) : dp(RAIL_OPEN_DP);
             railWidthPx = target;
             applyLayout();
+            saveSettings();
         });
         col.addView(title, wrap());
 
@@ -158,6 +200,7 @@ public class UmaHostActivityEx extends UmamusumeActivity {
         layoutBtn = button("", v -> {
             sideBySide = !sideBySide;
             applyLayout();
+            saveSettings();
         }, false);
         col.addView(layoutBtn);
 
@@ -197,6 +240,7 @@ public class UmaHostActivityEx extends UmamusumeActivity {
                 }
                 case MotionEvent.ACTION_UP:
                 case MotionEvent.ACTION_CANCEL:
+                    saveSettings();          // 拖动过程中只改布局，松手才存
                     return true;
                 default:
                     return false;
@@ -352,6 +396,16 @@ public class UmaHostActivityEx extends UmamusumeActivity {
             if (insets != null) return insets.getInsets(WindowInsets.Type.displayCutout()).left;
         }
         return 0;
+    }
+
+    /**
+     * 刘海在"内容区"里占了多少。系统如果已经把内容区整体挪到刘海右边，
+     * 这里就是 0，不能再让一遍（否则侧栏和画面会多偏出去一截）。
+     */
+    private int cutoutInContent() {
+        int[] loc = new int[2];
+        if (content != null) content.getLocationInWindow(loc);
+        return Math.max(0, cutoutLeft() - loc[0]);
     }
 
     private int dp(int v) {
