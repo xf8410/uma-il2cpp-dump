@@ -1,4 +1,4 @@
-# HostActivity（B 方案：自己的 Activity + 官方 Unity 引擎）
+# UmaHostActivityEx（B 方案：自己的 Activity + 官方 Unity 引擎）
 
 只改 manifest 一行 + 追加一个 dex。`lib/`、`assets/`、包名、版本号一个字节不动。
 
@@ -44,7 +44,7 @@ java.io.IOException: Cleartext HTTP traffic to 127.0.0.1 not permitted
 |---|---|
 | dex 序号 | 原包 `classes{1,2,3}.dex`，新增的必须是 `classes4.dex`（脚本取 `max(idx)+1`，不写死） |
 | `.so` 存储 | 官方与我们的包都是 `extractNativeLibs="true"`，所以 `.so` 被压缩**合法**；只有 `false` 时才强制 STORED+4K 对齐 |
-| 启动 Activity | `launchable-activity` 必须是 `uma.host.HostActivity`，且该节点带 `MAIN`+`LAUNCHER` |
+| 启动 Activity | `launchable-activity` 必须是 `jp.co.cygames.umamusume_activity.UmaHostActivityEx`，且该节点带 `MAIN`+`LAUNCHER` |
 | Unity 数据 | `assets/bin/Data/boot.config`（171 B）、`globalgamemanagers`（93,475,756 B）必须在 |
 
 实测结果（本机）：
@@ -52,7 +52,7 @@ java.io.IOException: Cleartext HTTP traffic to 127.0.0.1 not permitted
 ```
 ① base=[classes.dex, classes2.dex, classes3.dex]  ours=[…, classes4.dex]     ✓
 ② extractNativeLibs=true   libil2cpp=DEFLATED  243,506,672 B                 ✓
-③ launchable-activity: name='uma.host.HostActivity'                          ✓
+③ launchable-activity: name='jp.co.cygames.umamusume_activity.UmaHostActivityEx'                          ✓
 ④ boot.config + globalgamemanagers 在                                          ✓
 ```
 
@@ -66,13 +66,19 @@ export ANDROID_SDK_ROOT=$HOME/Android/Sdk      # 或用 --android-jar 指定
 
 ```bash
 ./build-host.sh --base base.apk --config split_config.arm64_v8a.apk \
-                --apktool apktool.jar --keystore my.jks --alias key --storepass PASS \
-                --out uma-host-test.apk
+                --keystore my.jks --alias key --storepass PASS \
+                --hachimi libmain-arm64-v8a.so --plugin libhachimi_xxx.so \
+                --out uma-host.apk
 ```
 
-九步：解包(-s) → 合并 split 的 lib/assets → 编 stub → 编 HostActivity → d8(min-api 31) →
-改 manifest（启动类 + 明文 HTTP + 推送入口，并断言 activity 5 项属性）→ apktool b →
-追加 `classesN.dex`（`max(idx)+1`，**不写死 classes4**）→ 对齐签名 → 静态自检。
+四步（build-host.sh，不走 apktool）：
+
+1. 编译侧栏类（stub 只用于编译，不进 dex）。
+2. 官方文件原样拷贝；只把清单里的启动类名按等长替换；按需替换 `libmain.so` 并放入插件。
+3. 对齐 + 重新签名。
+4. 与官方包逐文件比对自检：只有预期的几处可以不同，其余必须逐个相同。
+
+旧的无 Hachimi 版流程见 `build-host-apktool.sh`（已不推荐：回包会重编译资源和二进制 XML）。
 
 ## 产物在哪
 
