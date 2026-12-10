@@ -43,7 +43,7 @@ export class DB {
       case 2: return b.readInt16BE(p);
       case 3: { const v = (b[p] << 16) | (b[p + 1] << 8) | b[p + 2]; return v & 0x800000 ? v - 0x1000000 : v; }
       case 4: return b.readInt32BE(p);
-      case 5: return b.readBigInt64BE(p);
+      case 5: { let v = BigInt(b[p]) << 40n | BigInt(b[p+1]) << 32n | BigInt(b[p+2]) << 24n | BigInt(b[p+3]) << 16n | BigInt(b[p+4]) << 8n | BigInt(b[p+5]); if (v >= (1n << 47n)) v -= (1n << 48n); return v; }
       case 6: return b.readBigInt64BE(p);
       case 7: return b.readDoubleBE(p);
       case 8: return 0;
@@ -57,12 +57,35 @@ export class DB {
     }
   }
 
-  record(b, start, end) {
-    let p = start;
-    let [hdrLen, q] = this.varint(b, p);
+  // 按 SQLite 规范取本地载荷：usable 小页溢出时余下在溢出页链
+  payloadBytes(pageBuf, start, plen) {
+    const U = this.usable;
+    const maxLocal = U - 35;
+    if (plen <= maxLocal) return pageBuf.subarray(start, start + plen);
+    const minLocal = Math.floor(((U - 12) * 32) / 255) - 23;
+    let local = minLocal + ((plen - minLocal) % (U - 4));
+    if (local > maxLocal) local = minLocal;
+    const parts = [pageBuf.subarray(start, start + local)];
+    let remain = plen - local;
+    let ov = pageBuf.readUInt32BE(start + local);
+    let guard = 0;
+    while (remain > 0 && ov > 0 && guard++ < 100000) {
+      const op = this.page(ov);
+      const next = op.readUInt32BE(0);
+      const take = Math.min(remain, U - 4);
+      parts.push(op.subarray(4, 4 + take));
+      remain -= take;
+      ov = next;
+    }
+    return Buffer.concat(parts);
+  }
+
+  record(payload) {
+    const b = payload;
+    let [hdrLen, q] = this.varint(b, 0);
     const types = [];
-    while (q < start + hdrLen) { const [t, nq] = this.varint(b, q); types.push(t); q = nq; }
-    let d = start + hdrLen;
+    while (q < hdrLen) { const [t, nq] = this.varint(b, q); types.push(t); q = nq; }
+    let d = hdrLen;
     const vals = [];
     for (const t of types) { const sz = this.serialSize(t); vals.push(this.value(b, d, t)); d += sz; }
     return vals;
@@ -81,7 +104,7 @@ export class DB {
         let [plen, p] = this.varint(b, off);
         let [rowid, p2] = this.varint(b, p);
         if (p2 >= b.length) continue;
-        try { cb(this.record(b, p2, off + plen), rowid); } catch (e) { this.skipped = (this.skipped||0)+1; }
+        try { cb(this.record(this.payloadBytes(b, p2, plen)), rowid); } catch (e) { this.skipped = (this.skipped||0)+1; }
       }
     } else if (type === 0x05) {
       for (let i = 0; i < nCell; i++) {
