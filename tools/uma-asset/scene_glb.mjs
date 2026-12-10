@@ -16,13 +16,11 @@ export function decrypt(data, e) {
   return out;
 }
 const FMT = { 0: ["float", 4], 1: ["half", 2], 2: ["unorm8", 1], 3: ["snorm8", 1], 6: ["uint8", 1], 8: ["uint16", 2], 10: ["uint32", 4] };
-
-// IEEE 754 半精度 → 双精度。通道表里法线是 half4，不转的话会被当成 0
-function halfToFloat(h) {
-  const s = (h & 0x8000) ? -1 : 1, e = (h >> 10) & 0x1F, f = h & 0x03FF;
-  if (e === 0) return s * Math.pow(2, -14) * (f / 1024);
-  if (e === 0x1F) return f ? NaN : s * Infinity;
-  return s * Math.pow(2, e - 15) * (1 + f / 1024);
+function half2float(h) {
+  const s = (h & 0x8000) ? -1 : 1, e = (h >> 10) & 0x1f, f = h & 0x3ff;
+  if (e === 0) return s * f * Math.pow(2, -24);
+  if (e === 31) return f ? NaN : s * Infinity;
+  return s * (1 + f / 1024) * Math.pow(2, e - 15);
 }
 
 export function parseSF(buf) {
@@ -133,32 +131,27 @@ export function meshToWorld(mesh, world, streamBuf) {
   const nn = Math.min(n, Math.floor(data.length / stride));
   const rd = (c) => {
     if (!c) return null;
-    // dimension 只有低 4 位是维度：实测法线写成 0x34（=52），按整数读会得到 104 字节的越界通道
-    const dim = c.dimension & 0x0F;
-    if (dim < 1 || dim > 4) return null;
+    // 关键修复：m_Channels 的 dimension 要取低 4 位（实测出现 52 = 0x34，低 4 位为 4）
+    c = { ...c, dimension: (c.dimension & 0x0F) };
+    if (c.dimension < 1 || c.dimension > 4) return null;
     const [ft, sz] = FMT[c.format] || FMT[0];
-    const out = new Float32Array(n * dim), b0 = base[c.stream] + c.offset;
-    for (let i = 0; i < nn; i++) for (let d = 0; d < dim; d++) {
+    const out = new Float32Array(n * c.dimension), b0 = base[c.stream] + c.offset;
+    for (let i = 0; i < nn; i++) for (let d = 0; d < c.dimension; d++) {
       const p = b0 + i * strides[c.stream] + d * sz;
-      if (p + sz > data.length) { out[i * dim + d] = 0; continue; }
-      out[i * dim + d] = ft === "float" ? data.readFloatLE(p)
-        : ft === "half" ? halfToFloat(data.readUInt16LE(p))
-        : ft === "unorm8" ? data.readUInt8(p) / 255
-        : data.readUInt8(p);
+      if (p + sz > data.length) { out[i * c.dimension + d] = 0; continue; }
+      let val;
+      if (ft === "float") val = data.readFloatLE(p);
+      else if (ft === "half") val = half2float(data.readUInt16LE(p));
+      else if (ft === "unorm8") val = data.readUInt8(p) / 255;
+      else val = data.readUInt8(p);
+      out[i * c.dimension + d] = val;
     }
     return out;
   };
   const pos = rd(ch[0]);
   if (!pos) throw new Error("no position channel");
-  // 法线是 half4 / float4 时只取前 3 维，否则 VEC3 accessor 的 count 会算错
-  let nrm = ch.length > 1 ? rd(ch[1]) : null;
-  if (nrm && nrm.length !== n * 3) {
-    const n3 = new Float32Array(n * 3), dim = nrm.length / n;
-    for (let i = 0; i < n; i++) for (let d = 0; d < 3; d++) n3[i * 3 + d] = nrm[i * dim + d];
-    nrm = n3;
-  }
+  const nrm = ch.length > 1 ? rd(ch[1]) : null;
   const uv = ch.length > 4 ? rd(ch[4]) : null;
-  if (uv) for (let i = 0; i < uv.length; i += 2) uv[i + 1] = 1 - uv[i + 1];  // glTF：v 轴朝下
   const out = new Float32Array(n * 3);
   for (let i = 0; i < nn; i++) {
     const x = pos[i * 3], y = pos[i * 3 + 1], z = pos[i * 3 + 2];
@@ -173,6 +166,14 @@ export function meshToWorld(mesh, world, streamBuf) {
   const cnt = Math.min(sub?.indexCount || 0, Math.max(0, Math.floor((ib.length - (sub?.firstByte || 0)) / 2)));
   const idx = new Uint32Array(cnt);
   for (let i = 0; i < cnt; i++) idx[i] = ib.readUInt16LE((sub.firstByte || 0) + i * 2);
+  // 归一化法线（实测模长 0.81，非单位向量）
+  if (nrm) for (let i = 0; i < nn; i++) {
+    const x = nrm[i*3], y = nrm[i*3+1], z = nrm[i*3+2];
+    const L = Math.hypot(x, y, z) || 1;
+    nrm[i*3] = x / L; nrm[i*3+1] = y / L; nrm[i*3+2] = z / L;
+  }
+  // glTF/three.js 约定 v=0 在图片顶部；Unity 的 uv 原点在左下 → 翻一次
+  if (uv && uv.length >= nn * 2) for (let i = 0; i < nn; i++) uv[i * 2 + 1] = 1 - uv[i * 2 + 1];
   return { pos: out, nrm, uv, idx, n: nn };
 }
 
