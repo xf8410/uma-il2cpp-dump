@@ -88,3 +88,66 @@ node export_chara.mjs 3d/chara/body/bdy1001_00
 # 读 meta 明文库，生成 hash→key
 node pick_bundles.mjs
 ```
+
+---
+
+## 更新（2026-12-10）：TypeTree → GLB 全线打通
+
+### 公共字符串表
+
+TypeTree 里 `#common:N` 是 Unity 的全局公共字符串（高位置 1 表示下标）。
+UnityPy 的 `get_common_strings()` 只有 **114 条 / 2,385 字节**，够用：
+
+```
+427 = "m_Name"   840 = "string"   934 = "unsigned int"   161 = "float"
+```
+
+文件：`common_strings.json`（本目录），`ttr3.js` 直接读取。
+
+### 实测：bdy1001_00（iOS，2022.3.62f1）
+
+```
+pfb_bdy1001_00      452KB  →  解压 1,176,603 B
+  类型 9 条 → 对象表 265 条（24 字节条目，265/265 合法）
+  GameObject 129 / Transform 129 / Mesh 1 / SkinnedMeshRenderer 1 / Avatar 1 / Animator 1
+  M_Body：9,554 顶点 / 21,194 索引（=10,597 三角形，第 0 个 submesh 是描边 pass）
+          14 个顶点通道，stride 100（9554×100=955,400，实测 955,408 = +8 对齐）
+          BindPose 120 条 / SMR 骨骼 120 根
+```
+
+### 完整角色（body + head 合并）
+
+```
+M_Body    9,554 顶点  10,597 三角形  120 骨骼
+M_Mayu       62          52         124
+M_Face    1,330          48         124
+M_Cheek      54          70         124
+M_Hair    2,697       3,072         124
+合计     13,697      13,839        244 骨骼     ← 骨骼数与参照实现一致
+GLB      943,032 B
+```
+
+### 贴图格式
+
+```
+tex_bdy1001_00_base_wet     1024×1024  fmt=50  mips=1  467,856 B
+tex_bdy1001_00_diff_wet     1024×1024  fmt=50  mips=1  467,856 B
+tex_bdy1001_00_shad_c_wet   1024×1024  fmt=50  mips=1  467,856 B
+tex_bdy1001_00_ctrl_wet     1024×1024  fmt=50  mips=1  467,856 B
+tex_bdy1001_00_dirt          256×256   fmt=50  mips=1   29,584 B
+tex_chr1001_00_cheek1        256×256   fmt=50  mips=1   29,584 B
+```
+
+`fmt=50` = **ASTC 6×6 LDR**。验证：`ceil(1024/6)=171 → 171²×16 = 467,856` ✓；`ceil(256/6)=43 → 43²×16 = 29,584` ✓。
+
+⇒ 贴图解码需要 **ASTC LDR 解码器**（块模式/权重网格/分区），这是当前唯一未实现的部分。
+
+### 已验证的完整流水线
+
+```
+manifest(h, e) → CDN(iOS) → XOR(256 头 + 88 keystream) → UnityFS → LZ4 → CAB
+→ SerializedFile v22 → TypeTree blob → common_strings
+→ Mesh(顶点通道/索引/BindPose) + SMR(骨骼) → 多 bundle 合并 → GLB
+```
+
+脚本：`glb_export.mjs`（单包）、`glb_multi.mjs`（多包合并，骨骼按 pathID 去重）。
