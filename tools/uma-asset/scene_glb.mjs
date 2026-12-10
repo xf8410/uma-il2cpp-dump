@@ -129,6 +129,7 @@ export function meshToWorld(mesh, world, streamBuf) {
     const out = new Float32Array(n * c.dimension), b0 = base[c.stream] + c.offset;
     for (let i = 0; i < nn; i++) for (let d = 0; d < c.dimension; d++) {
       const p = b0 + i * strides[c.stream] + d * sz;
+      if (p + sz > data.length) { out[i * c.dimension + d] = 0; continue; }
       out[i * c.dimension + d] = ft === "float" ? data.readFloatLE(p) : (ft === "unorm8" ? data.readUInt8(p) / 255 : data.readUInt8(p));
     }
     return out;
