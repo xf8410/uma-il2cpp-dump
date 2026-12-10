@@ -1,0 +1,2497 @@
+[
+ {
+  "pathID": "-9212734979874724000",
+  "name": "MultiCamera/MultiCameraOneShotFade",
+  "props": 2
+ },
+ {
+  "pathID": "-9207899257363885000",
+  "name": "Cygames/Effect/AdditiveCustom/AdditiveDistortionPaletteMaskCD",
+  "props": 16
+ },
+ {
+  "pathID": "-9206858914868888000",
+  "name": "Gallop/3D/Bg/LightmapAlphaFogGrassFill",
+  "props": 8
+ },
+ {
+  "pathID": "-9185203479166009000",
+  "name": "Gallop/3D/Chara/ToonEye/T",
+  "props": 46
+ },
+ {
+  "pathID": "-9155214179205432000",
+  "name": "TextMeshPro/Mobile/Distance Field",
+  "props": 55
+ },
+ {
+  "pathID": "-9133790906045493000",
+  "name": "Gallop/3D/Live/Stage/Laser",
+  "props": 5
+ },
+ {
+  "pathID": "-9114517720294093000",
+  "name": "Gallop/3D/Chara/AlphaNolineToonBehind/TSERRfl",
+  "props": 82
+ },
+ {
+  "pathID": "-9062120356582106000",
+  "name": "Gallop/3D/Chara/NolineToon/TSERB",
+  "props": 77
+ },
+ {
+  "pathID": "-8994231309027984000",
+  "name": "Gallop/UIAnimation/AdditiveMaskable",
+  "props": 10
+ },
+ {
+  "pathID": "-8974358084664127000",
+  "name": "Gallop/UIAnimation/TransparentUI",
+  "props": 9
+ },
+ {
+  "pathID": "-8935245098295268000",
+  "name": "Gallop/UI/Default FillAddColor",
+  "props": 13
+ },
+ {
+  "pathID": "-8880159355432308000",
+  "name": "Gallop/3D/Chara/HologramToonColor/TSERA",
+  "props": 49
+ },
+ {
+  "pathID": "-8875001237725800000",
+  "name": "Cygames/Effect/TransparentCustom/TransparentUVScrollCDStencil",
+  "props": 8
+ },
+ {
+  "pathID": "-8857483074981195000",
+  "name": "Gallop/3D/Bg/LightmapColorCutoffFogDepth",
+  "props": 10
+ },
+ {
+  "pathID": "-8760565977373436000",
+  "name": "Gallop/3D/Live/Cyalume/CyalumeDefault",
+  "props": 1
+ },
+ {
+  "pathID": "-8649045316680495000",
+  "name": "Gallop/3D/Bg/LightmapColorAlphaFog",
+  "props": 8
+ },
+ {
+  "pathID": "-8637354332327151000",
+  "name": "Spine/SkeletonGraphic",
+  "props": 10
+ },
+ {
+  "pathID": "-8636078231621775000",
+  "name": "Gallop/ImageEffect/SeparableWeightedBlurDof34",
+  "props": 4
+ },
+ {
+  "pathID": "-8618659596911525000",
+  "name": "Gallop/VertexColor",
+  "props": 1
+ },
+ {
+  "pathID": "-8571707494206865000",
+  "name": "Gallop/3D/Chara/NolineToonHair/TSERACf",
+  "props": 80
+ },
+ {
+  "pathID": "-8534356721837379000",
+  "name": "Cygames/Effect/TransparentCustom/TransparentDistortionPaletteUVScrollCD",
+  "props": 16
+ },
+ {
+  "pathID": "-8517730333629955000",
+  "name": "Gallop/3D/Prop/AlphaNolineToon/TSERA",
+  "props": 75
+ },
+ {
+  "pathID": "-8509258684461055000",
+  "name": "Gallop/UIAnimation/TransparentTintColorMaskable",
+  "props": 21
+ },
+ {
+  "pathID": "-8485953749844585000",
+  "name": "Hidden/FastBlurCustom",
+  "props": 3
+ },
+ {
+  "pathID": "-8468544404247632000",
+  "name": "Gallop/3D/Live/Stage/StageProjectorBlendVertexAlpha",
+  "props": 5
+ },
+ {
+  "pathID": "-8433072356009181000",
+  "name": "Gallop/3D/Live/Stage/LightAdd1_UV",
+  "props": 10
+ },
+ {
+  "pathID": "-8425592464757341000",
+  "name": "Cygames/Effect/TransparentCustom/TransparentAlphaMaskUVScrollCD",
+  "props": 10
+ },
+ {
+  "pathID": "-8413500648440550000",
+  "name": "Gallop/3D/CharaViewer/DebugCreateAudienceImpostorsMaskColorToonHair",
+  "props": 33
+ },
+ {
+  "pathID": "-8404312007756893000",
+  "name": "Gallop/3D/Chara/ToonMayu/A",
+  "props": 54
+ },
+ {
+  "pathID": "-8333928844703840000",
+  "name": "Gallop/3D/Bg/Special/Ocean",
+  "props": 33
+ },
+ {
+  "pathID": "-8326488476492324000",
+  "name": "Cygames/Effect/AdditiveCustom/AdditiveDistortionUVScrollCD",
+  "props": 10
+ },
+ {
+  "pathID": "-8306857898958776000",
+  "name": "Gallop/UI/Default AddSubColor",
+  "props": 10
+ },
+ {
+  "pathID": "-8299065724675984000",
+  "name": "Gallop/3D/Chara/AlphaNolineToon/TSERRfl",
+  "props": 82
+ },
+ {
+  "pathID": "-8277807227357690000",
+  "name": "Gallop/ImageEffects/SimpleClear",
+  "props": 0
+ },
+ {
+  "pathID": "-8252389013681229000",
+  "name": "Gallop/3D/Live/Stage/StageLightAdd1_UVAlphaMask_TransmittedLightMask",
+  "props": 11
+ },
+ {
+  "pathID": "-8203561028861891000",
+  "name": "Gallop/3D/Live/Stage/DefaultWave",
+  "props": 14
+ },
+ {
+  "pathID": "-8193325084840685000",
+  "name": "Gallop/2D/StoryStill/Still-AdditiveLinear",
+  "props": 2
+ },
+ {
+  "pathID": "-8124990209648571000",
+  "name": "Gallop/2D/StoryStill/Still-Transparent",
+  "props": 2
+ },
+ {
+  "pathID": "-8076776778835397000",
+  "name": "Gallop/3D/Chara/DitherToonColor/TSER",
+  "props": 53
+ },
+ {
+  "pathID": "-8056311984228063000",
+  "name": "Gallop/3D/CharaViewer/DebugOptionMaskMap",
+  "props": 2
+ },
+ {
+  "pathID": "-8033655082458883000",
+  "name": "Cygames/Effect/AdditiveCustom/AdditiveDistortionPaletteCDGroundFade",
+  "props": 16
+ },
+ {
+  "pathID": "-8009044345255407000",
+  "name": "Cygames/Effect/TransparentCustom/TransparentAlphaMaskMultiUVScrollCD",
+  "props": 11
+ },
+ {
+  "pathID": "-8000548268367144000",
+  "name": "Gallop/3D/Chara/NolineToonFace/TSERCf",
+  "props": 83
+ },
+ {
+  "pathID": "-7980228616201350000",
+  "name": "Gallop/ImageEffects/Rich/PostDofBloom_Rich",
+  "props": 2
+ },
+ {
+  "pathID": "-7952092574202975000",
+  "name": "Cygames/MirrorAndShadow/ReceiveWater",
+  "props": 15
+ },
+ {
+  "pathID": "-7874823005277287000",
+  "name": "Cygames/Effect/TransparentCustom/TransparentPaletteCDStencil",
+  "props": 11
+ },
+ {
+  "pathID": "-7858193789889530000",
+  "name": "Cygames/Effect/AdditiveCustom/AdditiveDistortionPaletteUVScrollCD",
+  "props": 16
+ },
+ {
+  "pathID": "-7853778981700642000",
+  "name": "Gallop/3D/Chara/ToonHair/TSER",
+  "props": 81
+ },
+ {
+  "pathID": "-7774304770051030000",
+  "name": "Gallop/3D/Chara/NolineToonColor/TSERCf",
+  "props": 68
+ },
+ {
+  "pathID": "-7742578581317830000",
+  "name": "Gallop/3D/Prop/AlphaNolineToon/TSERARfl",
+  "props": 81
+ },
+ {
+  "pathID": "-7540449275063483000",
+  "name": "Gallop/3D/Live/Stage/Shadow",
+  "props": 1
+ },
+ {
+  "pathID": "-7481060614420491000",
+  "name": "Gallop/3D/Chara/Toon/TSEREm",
+  "props": 86
+ },
+ {
+  "pathID": "-7406232874345927000",
+  "name": "Gallop/3D/Bg/LightmapColorNoSub",
+  "props": 3
+ },
+ {
+  "pathID": "-7382594248960050000",
+  "name": "Hidden/Gallop/3D/Live/Stage/ProjectorAnimVertexAlpha",
+  "props": 5
+ },
+ {
+  "pathID": "-7363448110332935000",
+  "name": "Gallop/3D/Chara/AlphaNolineToonHair/TSERACf",
+  "props": 79
+ },
+ {
+  "pathID": "-7317948475158365000",
+  "name": "Cygames/Effect/AdditiveCustom/AdditivePaletteCD",
+  "props": 10
+ },
+ {
+  "pathID": "-7307175427253727000",
+  "name": "Gallop/3D/Debug/FixColor",
+  "props": 1
+ },
+ {
+  "pathID": "-7288817650443914000",
+  "name": "Gallop/3D/CharaViewer/DebugMaskColor",
+  "props": 2
+ },
+ {
+  "pathID": "-7264013100367516000",
+  "name": "Cygames/Effect/TransparentCustom/TransparentPaletteCDGroundFade",
+  "props": 12
+ },
+ {
+  "pathID": "-7243982724343231000",
+  "name": "Gallop/3D/Live/Stage/StageDepthOnly",
+  "props": 0
+ },
+ {
+  "pathID": "-7239958597074345000",
+  "name": "Gallop/ImageEffects/Rich/PostDiffusionDofBloom_Rich",
+  "props": 2
+ },
+ {
+  "pathID": "-7175196527345719000",
+  "name": "Gallop/3D/Live/Stage/DefaultCutoff",
+  "props": 3
+ },
+ {
+  "pathID": "-7144845399772067000",
+  "name": "Gallop/3D/Chara/ToonMayu",
+  "props": 53
+ },
+ {
+  "pathID": "-7140594502145170000",
+  "name": "Gallop/MirrorAndShadow/SimplePaint",
+  "props": 5
+ },
+ {
+  "pathID": "-7081780461570705000",
+  "name": "Gallop/3D/Live/Stage/StageTransmittedLightMask",
+  "props": 2
+ },
+ {
+  "pathID": "-7051002154123203000",
+  "name": "Gallop/3D/Bg/LightmapColorCutoffFogZTestDepth",
+  "props": 11
+ },
+ {
+  "pathID": "-6996317930268206000",
+  "name": "Gallop/3D/Bg/UnlitNoFog",
+  "props": 8
+ },
+ {
+  "pathID": "-6952409764569315000",
+  "name": "Gallop/3D/Chara/UnlitZIgnoreTransparent",
+  "props": 5
+ },
+ {
+  "pathID": "-6802645271907592000",
+  "name": "Cygames/Effect/AdditiveCustom/AdditiveAlphaMaskUVScrollCD",
+  "props": 10
+ },
+ {
+  "pathID": "-6786875260299127000",
+  "name": "Gallop/3D/Bg/UnlitMirrorNoFog",
+  "props": 2
+ },
+ {
+  "pathID": "-6751956225663647000",
+  "name": "Gallop/3D/Bg/LightmapColorFogFur",
+  "props": 36
+ },
+ {
+  "pathID": "-6747232640424388000",
+  "name": "Gallop/3D/Live/Stage/MonitorAdditiveProjector",
+  "props": 9
+ },
+ {
+  "pathID": "-6733321643813846000",
+  "name": "Gallop/ImageEffects/Rich/PostDiffusionBloom_Rich",
+  "props": 2
+ },
+ {
+  "pathID": "-6719323101297108000",
+  "name": "Cygames/Effect/Additive/AdditivePolarCoordinate",
+  "props": 26
+ },
+ {
+  "pathID": "-6569984267137753000",
+  "name": "Cygames/Effect/TransparentCustom/TransparentAlphaMaskUVScrollCDv2",
+  "props": 10
+ },
+ {
+  "pathID": "-6553254297398254000",
+  "name": "Gallop/3D/Chara/AlphaNolineToon/TSERCf",
+  "props": 78
+ },
+ {
+  "pathID": "-6540269703278661000",
+  "name": "Cygames/Effect/_Other/AlphaTestCutOff",
+  "props": 3
+ },
+ {
+  "pathID": "-6527803439140599000",
+  "name": "Gallop/3D/Live/Stage/VertexAlphaAdditiveUVNoAmbient",
+  "props": 7
+ },
+ {
+  "pathID": "-6513424668035137000",
+  "name": "Cygames/Effect/Additive/AdditiveMultiplyDepth",
+  "props": 10
+ },
+ {
+  "pathID": "-6509954386169401000",
+  "name": "Gallop/3D/Chara/NolineToonFace/TSER",
+  "props": 81
+ },
+ {
+  "pathID": "-6469606926718769000",
+  "name": "Gallop/3D/Chara/UnlitTear",
+  "props": 10
+ },
+ {
+  "pathID": "-6400748515370602000",
+  "name": "Gallop/3D/MirrorAndShadow/ProjectorShadow",
+  "props": 3
+ },
+ {
+  "pathID": "-6258443847797367000",
+  "name": "Gallop/3D/Chara/DitherToon/TSEREm",
+  "props": 71
+ },
+ {
+  "pathID": "-6193480159568876000",
+  "name": "Cygames/Effect/ZIgnore/TransparentZIgnore",
+  "props": 9
+ },
+ {
+  "pathID": "-6177949419210295000",
+  "name": "Gallop/3D/Live/Stage/StageLightBlinkCutoff",
+  "props": 7
+ },
+ {
+  "pathID": "-6004198380481846000",
+  "name": "Gallop/3D/Prop/AlphaNolineToon/TSERAEmCf",
+  "props": 80
+ },
+ {
+  "pathID": "-5973321128807352000",
+  "name": "Gallop/3D/Chara/DitherToonFace/TSEREm",
+  "props": 76
+ },
+ {
+  "pathID": "-5971571767258622000",
+  "name": "Cygames/Effect/Transparent/Transparent",
+  "props": 10
+ },
+ {
+  "pathID": "-5952900519847602000",
+  "name": "Cygames/Effect/TransparentCustom/TransparentDistortionPaletteCD",
+  "props": 14
+ },
+ {
+  "pathID": "-5903214290540558000",
+  "name": "Gallop/3D/Bg/BgUnlitStencilAlpha",
+  "props": 7
+ },
+ {
+  "pathID": "-5877185777394224000",
+  "name": "Gallop/3D/Chara/HologramToon/TSERA",
+  "props": 63
+ },
+ {
+  "pathID": "-5877131295896394000",
+  "name": "Cygames/Effect/Additive/AdditiveGroundFade",
+  "props": 11
+ },
+ {
+  "pathID": "-5867592201442429000",
+  "name": "Gallop/3D/Prop/AlphaNolineToon/TSERARflCf",
+  "props": 83
+ },
+ {
+  "pathID": "-5865263006517890000",
+  "name": "Gallop/3D/Chara/NolineToon/TSERAB",
+  "props": 77
+ },
+ {
+  "pathID": "-5801077391954486000",
+  "name": "Cygames/Effect/AdditiveCustom/AdditiveDistortionPaletteCD",
+  "props": 14
+ },
+ {
+  "pathID": "-5701795834551143000",
+  "name": "Cygames/Effect/AdditiveCustom/AdditiveDistortionCDStencil",
+  "props": 13
+ },
+ {
+  "pathID": "-5696071313614319000",
+  "name": "Gallop/3D/Live/Particle/Flicker",
+  "props": 5
+ },
+ {
+  "pathID": "-5687099693736515000",
+  "name": "Gallop/3D/Bg/Special/Seaside",
+  "props": 20
+ },
+ {
+  "pathID": "-5638367636388538000",
+  "name": "Utils/DrawBorder",
+  "props": 5
+ },
+ {
+  "pathID": "-5632695850417783000",
+  "name": "Gallop/3D/Bg/LightAlphaAdd Scroll",
+  "props": 8
+ },
+ {
+  "pathID": "-5610800229940374000",
+  "name": "Gallop/ImageEffect/ChromaticAberration",
+  "props": 1
+ },
+ {
+  "pathID": "-5606034382208966000",
+  "name": "MultiCamera/MultiCameraComposite",
+  "props": 6
+ },
+ {
+  "pathID": "-5544232614088613000",
+  "name": "Cygames/Effect/Additive/AdditiveDepth",
+  "props": 9
+ },
+ {
+  "pathID": "-5540551907239775000",
+  "name": "Gallop/UI/ImageEffect",
+  "props": 5
+ },
+ {
+  "pathID": "-5515914552652488000",
+  "name": "Gallop/3D/Chara/NolineToonFace/TSERAEmCf",
+  "props": 88
+ },
+ {
+  "pathID": "-5375865889627725000",
+  "name": "Gallop/3D/Bg/LightmapNoFog",
+  "props": 6
+ },
+ {
+  "pathID": "-5342070478988650000",
+  "name": "Cygames/Effect/Transparent/TransparentGallopFog",
+  "props": 10
+ },
+ {
+  "pathID": "-5275827061977815000",
+  "name": "Gallop/3D/Bg/LightmapCutoffFogGrassFill",
+  "props": 9
+ },
+ {
+  "pathID": "-5261990275298461000",
+  "name": "Cygames/Effect/Additive/AdditiveAlphaMaskDepth",
+  "props": 11
+ },
+ {
+  "pathID": "-5256320960653703000",
+  "name": "Cygames/Effect/Additive/AdditiveAlphaMask",
+  "props": 10
+ },
+ {
+  "pathID": "-5234589400049570000",
+  "name": "Gallop/ImageEffects/GlobalFog",
+  "props": 0
+ },
+ {
+  "pathID": "-5233801408570033000",
+  "name": "Gallop/3D/Chara/NolineToon/TSEREmCf",
+  "props": 84
+ },
+ {
+  "pathID": "-5222623855389847000",
+  "name": "Cygames/Effect/Transparent/TransparentAlphaMask",
+  "props": 10
+ },
+ {
+  "pathID": "-5222318747484642000",
+  "name": "Gallop/3D/Bg/Special/Sea",
+  "props": 29
+ },
+ {
+  "pathID": "-5206182483057502000",
+  "name": "Gallop/3D/Chara/MiniCharaBody",
+  "props": 13
+ },
+ {
+  "pathID": "-5109820451218345000",
+  "name": "Gallop/ImageEffects/RainSplash",
+  "props": 26
+ },
+ {
+  "pathID": "-5058056383855608000",
+  "name": "Cygames/Effect/AdditiveCustom/AdditivePaletteCDGroundFade",
+  "props": 12
+ },
+ {
+  "pathID": "-5014004578077949000",
+  "name": "Gallop/3D/Chara/NolineToonHair/TSERCf",
+  "props": 80
+ },
+ {
+  "pathID": "-4963246899591416000",
+  "name": "Gallop/3D/Chara/NolineToonFace/TSEREmCf",
+  "props": 88
+ },
+ {
+  "pathID": "-4954954842867454000",
+  "name": "Gallop/3D/Prop/Toon/R",
+  "props": 43
+ },
+ {
+  "pathID": "-4940624391254004000",
+  "name": "Gallop/UIAnimation/AdditiveTintColorMaskable",
+  "props": 21
+ },
+ {
+  "pathID": "-4939929162750086000",
+  "name": "Gallop/3D/Chara/DitherToonMayu",
+  "props": 29
+ },
+ {
+  "pathID": "-4937720641891585000",
+  "name": "Gallop/3D/Prop/Transparent/Toon/R",
+  "props": 38
+ },
+ {
+  "pathID": "-4855031815943357000",
+  "name": "Gallop/3D/Chara/DitherNolineToon/TSERB",
+  "props": 66
+ },
+ {
+  "pathID": "-4843059772188703000",
+  "name": "Gallop/ImageEffects/Aura",
+  "props": 2
+ },
+ {
+  "pathID": "-4817881053827689000",
+  "name": "Gallop/3D/CharaViewer/MultiMaskTexture",
+  "props": 2
+ },
+ {
+  "pathID": "-4745684796220363000",
+  "name": "Cygames/Effect/Additive/Additive",
+  "props": 8
+ },
+ {
+  "pathID": "-4733293674473210000",
+  "name": "Gallop/UI/UI-SmoothMask",
+  "props": 12
+ },
+ {
+  "pathID": "-4724781316687971000",
+  "name": "Cygames/Effect/Transparent/TransparentAlphaMaskMulti",
+  "props": 11
+ },
+ {
+  "pathID": "-4700954113647598000",
+  "name": "Gallop/3D/Chara/ToonFace/TSERAEm",
+  "props": 90
+ },
+ {
+  "pathID": "-4641942882840086000",
+  "name": "Gallop/3D/Prop/AlphaNolineToon/TSERACf",
+  "props": 77
+ },
+ {
+  "pathID": "-4613011468287513000",
+  "name": "Gallop/3D/Chara/ToonEye/TRef",
+  "props": 50
+ },
+ {
+  "pathID": "-4580887719673552000",
+  "name": "Gallop/3D/Live/Stage/StageBeamLightFadeout",
+  "props": 29
+ },
+ {
+  "pathID": "-4518136842864596000",
+  "name": "Gallop/3D/Chara/ToonEye/HighlightOnly",
+  "props": 14
+ },
+ {
+  "pathID": "-4497498401693585000",
+  "name": "Gallop/3D/Chara/ToonHair/TSERRfl",
+  "props": 87
+ },
+ {
+  "pathID": "-4411806730313831000",
+  "name": "Cygames/Effect/Transparent/TransparentFresnel",
+  "props": 10
+ },
+ {
+  "pathID": "-4411180226546396700",
+  "name": "Gallop/3D/Live/Stage/DefaultTransparent",
+  "props": 2
+ },
+ {
+  "pathID": "-4390093615364838400",
+  "name": "Gallop/3D/Bg/LightmapColorAlphaFog/IgnoreZ",
+  "props": 6
+ },
+ {
+  "pathID": "-4385671890570929000",
+  "name": "Cygames/Effect/Transparent/TransparentDepth",
+  "props": 11
+ },
+ {
+  "pathID": "-4376099558561983000",
+  "name": "Gallop/3D/Chara/ToonHair/TSERARfl",
+  "props": 87
+ },
+ {
+  "pathID": "-4363596134254307000",
+  "name": "Gallop/3D/Prop/Toon/TSERA",
+  "props": 74
+ },
+ {
+  "pathID": "-4299333865590349000",
+  "name": "Gallop/2D/Background3D",
+  "props": 2
+ },
+ {
+  "pathID": "-4289274300094421500",
+  "name": "Gallop/3D/Live/Stage/DefaultShadow",
+  "props": 8
+ },
+ {
+  "pathID": "-4261437115401604600",
+  "name": "Gallop/3D/Chara/NolineToon/TSERARfl",
+  "props": 83
+ },
+ {
+  "pathID": "-4200515884403236400",
+  "name": "Gallop/UI/Default Monochrome",
+  "props": 11
+ },
+ {
+  "pathID": "-4132892372808471600",
+  "name": "Gallop/3D/Chara/NolineToonHair/TSERAEmCf",
+  "props": 85
+ },
+ {
+  "pathID": "-4123453703345093600",
+  "name": "Gallop/3D/Chara/DitherMultiplyCheek",
+  "props": 8
+ },
+ {
+  "pathID": "-4119575809293798000",
+  "name": "Gallop/3D/Chara/AlphaNolineToon/TSERARfl",
+  "props": 82
+ },
+ {
+  "pathID": "-4110516261621632500",
+  "name": "Gallop/3D/Live/Stage/DefaultEnvMap",
+  "props": 7
+ },
+ {
+  "pathID": "-4086710913018394600",
+  "name": "Gallop/3D/Prop/AlphaNolineToon/TSEREm",
+  "props": 78
+ },
+ {
+  "pathID": "-4042338787712225000",
+  "name": "Gallop/3D/Chara/HologramToonEye/TA",
+  "props": 40
+ },
+ {
+  "pathID": "-3965104848228502500",
+  "name": "Gallop/3D/Bg/LightmapColorAddNoSub",
+  "props": 3
+ },
+ {
+  "pathID": "-3905703643186243000",
+  "name": "Gallop/3D/Chara/DitherNolineToon/TSER",
+  "props": 66
+ },
+ {
+  "pathID": "-3864572949588936000",
+  "name": "Gallop/3D/Live/Stage/DefaultNoAmbient",
+  "props": 3
+ },
+ {
+  "pathID": "-3810961953067801600",
+  "name": "Gallop/2D/BakeIcon",
+  "props": 3
+ },
+ {
+  "pathID": "-3782684971250670000",
+  "name": "Cygames/Effect/TransparentCustom/TransparentUVScrollCDProbeColor",
+  "props": 8
+ },
+ {
+  "pathID": "-3749798312868013000",
+  "name": "Cygames/Effect/AdditiveCustom/AdditiveMultiplyDistortionPaletteCD",
+  "props": 15
+ },
+ {
+  "pathID": "-3738886611288000500",
+  "name": "Gallop/Utils/DepthCopy",
+  "props": 0
+ },
+ {
+  "pathID": "-3718570825706454500",
+  "name": "Gallop/3D/Chara/ToonHair/TSERAEm",
+  "props": 86
+ },
+ {
+  "pathID": "-3674303536469822000",
+  "name": "Gallop/3D/MirrorAndShadow/AddProjector",
+  "props": 7
+ },
+ {
+  "pathID": "-3660714614504440300",
+  "name": "Gallop/3D/Live/Stage/StageMonitorBlendTransparent",
+  "props": 11
+ },
+ {
+  "pathID": "-3639131798122717700",
+  "name": "Cygames/Effect/TransparentCustom/TransparentEnvMapNoColor",
+  "props": 13
+ },
+ {
+  "pathID": "-3614362550688824300",
+  "name": "Cygames/Effect/Transparent/TransparentAlphaMaskDepth",
+  "props": 11
+ },
+ {
+  "pathID": "-3595145289726411300",
+  "name": "Gallop/3D/Prop/Text",
+  "props": 2
+ },
+ {
+  "pathID": "-3522465157787234000",
+  "name": "Gallop/3D/Bg/LightmapCutoffFogFill",
+  "props": 6
+ },
+ {
+  "pathID": "-3515284583184152000",
+  "name": "Gallop/3D/Live/Stage/LightBlinkSimple",
+  "props": 5
+ },
+ {
+  "pathID": "-3483281002205697000",
+  "name": "Gallop/3D/MirrorAndShadow/MirrorBallProjector",
+  "props": 22
+ },
+ {
+  "pathID": "-3450929720102541300",
+  "name": "Cygames/Effect/Opaque/Opaque",
+  "props": 10
+ },
+ {
+  "pathID": "-3429175658425298400",
+  "name": "Gallop/3D/Bg/UnlitAlphaFog",
+  "props": 2
+ },
+ {
+  "pathID": "-3412445307269889500",
+  "name": "Gallop/2D/StoryStill/Still-Additive",
+  "props": 2
+ },
+ {
+  "pathID": "-3307036553042234000",
+  "name": "Gallop/3D/Chara/NolineToon/TSERAEmCf",
+  "props": 84
+ },
+ {
+  "pathID": "-3176556741694510600",
+  "name": "Spine/Blend Modes/Skeleton PMA Screen",
+  "props": 4
+ },
+ {
+  "pathID": "-3130278342379840000",
+  "name": "Gallop/3D/Bg/Special/Lightmap2ndFog",
+  "props": 10
+ },
+ {
+  "pathID": "-3129317281181733400",
+  "name": "Gallop/3D/Live/Stage/Default",
+  "props": 3
+ },
+ {
+  "pathID": "-3103888766761561000",
+  "name": "Gallop/2D/ZekenFontDraw",
+  "props": 1
+ },
+ {
+  "pathID": "-3088137668605285000",
+  "name": "Cygames/ImageEffects/RadialBlur",
+  "props": 1
+ },
+ {
+  "pathID": "-3035359741361338000",
+  "name": "Gallop/3D/Chara/ToonFace/TSERA",
+  "props": 85
+ },
+ {
+  "pathID": "-3016090910808304000",
+  "name": "Gallop/3D/Bg/LightmapColorAlphaFogDepth",
+  "props": 8
+ },
+ {
+  "pathID": "-3002361806317010000",
+  "name": "Gallop/3D/Chara/NolineToonHair/TSERRfl",
+  "props": 84
+ },
+ {
+  "pathID": "-2934479601017467400",
+  "name": "Gallop/UIAnimation/Additive",
+  "props": 3
+ },
+ {
+  "pathID": "-2899497845843068400",
+  "name": "MultiCamera/MultiCameraFinalComposite",
+  "props": 2
+ },
+ {
+  "pathID": "-2883704823650640400",
+  "name": "Gallop/3D/Bg/LightmapColorCutoffFogGrass",
+  "props": 10
+ },
+ {
+  "pathID": "-2857523172721908700",
+  "name": "Gallop/UI/UI-Blur",
+  "props": 5
+ },
+ {
+  "pathID": "-2839175105673826300",
+  "name": "Cygames/Effect/TransparentCustom/TransparentUVScrollCD",
+  "props": 7
+ },
+ {
+  "pathID": "-2723135703021832000",
+  "name": "Gallop/UI/Color Addtive",
+  "props": 7
+ },
+ {
+  "pathID": "-2631585472182602000",
+  "name": "Gallop/3D/Chara/DitherToon/TSER",
+  "props": 66
+ },
+ {
+  "pathID": "-2601209960858901000",
+  "name": "Gallop/3D/Live/Stage/StageMonitorBlendProjectorTransparent",
+  "props": 14
+ },
+ {
+  "pathID": "-2572158248793397000",
+  "name": "Gallop/3D/Chara/AlphaDitherNolineToonHair/TSER",
+  "props": 68
+ },
+ {
+  "pathID": "-2542318399878992400",
+  "name": "Cygames/Effect/_Retention/TransparentUVScrollCustom",
+  "props": 8
+ },
+ {
+  "pathID": "-2444503341284064000",
+  "name": "Gallop/ImageEffects/SunShaftsComposite",
+  "props": 1
+ },
+ {
+  "pathID": "-2437954453210527000",
+  "name": "Universal Render Pipeline/Lit",
+  "props": 48
+ },
+ {
+  "pathID": "-2406015453424913400",
+  "name": "Gallop/3D/CharaViewer/DebugShadC",
+  "props": 2
+ },
+ {
+  "pathID": "-2388006986635134000",
+  "name": "Gallop/3D/Bg/LightmapCutoffFog",
+  "props": 5
+ },
+ {
+  "pathID": "-2383429423479903000",
+  "name": "Hidden/Core/FallbackError",
+  "props": 0
+ },
+ {
+  "pathID": "-2294438206799510000",
+  "name": "Gallop/3D/Prop/AlphaNolineToon/TSERRfl",
+  "props": 81
+ },
+ {
+  "pathID": "-2288308103772676400",
+  "name": "Gallop/3D/Bg/WaveLightColorFog",
+  "props": 6
+ },
+ {
+  "pathID": "-2256432307668770300",
+  "name": "Gallop/3D/Chara/AlphaNolineToonHair/TSERRfl",
+  "props": 83
+ },
+ {
+  "pathID": "-2207917358099337000",
+  "name": "Gallop/3D/Race/MultiCamera/RacePostCameraMask",
+  "props": 2
+ },
+ {
+  "pathID": "-2207033497233920000",
+  "name": "Gallop/3D/CharaViewer/DebugCreateAudienceImpostorsMaskColor",
+  "props": 13
+ },
+ {
+  "pathID": "-2170812892407080400",
+  "name": "Cygames/Effect/Additive/AdditiveStencil",
+  "props": 9
+ },
+ {
+  "pathID": "-2125237591347273500",
+  "name": "Gallop/3D/Prop/AlphaNolineToon/TSERRflCf",
+  "props": 83
+ },
+ {
+  "pathID": "-2107822199449750500",
+  "name": "Gallop/UI/Default SpriteAlphaMask",
+  "props": 11
+ },
+ {
+  "pathID": "-2102288011953807000",
+  "name": "Hidden/Gallop/3D/Prop/Transparent/Toon/Outline",
+  "props": 38
+ },
+ {
+  "pathID": "-2003729788171134200",
+  "name": "Gallop/3D/MirrorAndShadow/CutoffAddProjector",
+  "props": 10
+ },
+ {
+  "pathID": "-1966290117552769800",
+  "name": "Gallop/3D/Live/Stage/StageSubTexDistortionTransparentWave",
+  "props": 25
+ },
+ {
+  "pathID": "-1951688090284039400",
+  "name": "Cygames/Effect/AdditiveCustom/AdditiveDistortionMaskCD",
+  "props": 15
+ },
+ {
+  "pathID": "-1943748445525771500",
+  "name": "Gallop/3D/Bg/UVScrollLightmapAlphaFogFill",
+  "props": 6
+ },
+ {
+  "pathID": "-1904425892407117000",
+  "name": "Gallop/3D/Chara/Shadow",
+  "props": 5
+ },
+ {
+  "pathID": "-1858955168727434800",
+  "name": "Gallop/3D/Prop/AlphaNolineToon/TSERCf",
+  "props": 77
+ },
+ {
+  "pathID": "-1851633175425331500",
+  "name": "Gallop/ImageEffects/Exposure",
+  "props": 3
+ },
+ {
+  "pathID": "-1756558056464583700",
+  "name": "Cygames/Effect/AdditiveCustom/AdditiveOnlyMaskUVScrollCutoffCD",
+  "props": 10
+ },
+ {
+  "pathID": "-1745219910253558000",
+  "name": "Cygames/Effect/TransparentCustom/TransparentDistortionCDStencil",
+  "props": 13
+ },
+ {
+  "pathID": "-1720024695036258600",
+  "name": "Gallop/3D/Bg/LightmapColorCutoffFog",
+  "props": 10
+ },
+ {
+  "pathID": "-1661548370967450600",
+  "name": "Gallop/3D/Chara/Toon/TSERAEm",
+  "props": 86
+ },
+ {
+  "pathID": "-1653555331157083100",
+  "name": "Gallop/3D/Live/Stage/StageBeamLight",
+  "props": 26
+ },
+ {
+  "pathID": "-1651395807243194000",
+  "name": "Gallop/3D/Chara/MiniCharaShadow",
+  "props": 2
+ },
+ {
+  "pathID": "-1647673927921573600",
+  "name": "Cygames/Effect/TransparentCustom/TransparentUVScrollCutoffCD",
+  "props": 10
+ },
+ {
+  "pathID": "-1645924365496965400",
+  "name": "Gallop/3D/Live/Stage/MonitorOverlayGlayAlpha",
+  "props": 10
+ },
+ {
+  "pathID": "-1569384795113732900",
+  "name": "Gallop/3D/Chara/NolineToonHair/TSER",
+  "props": 78
+ },
+ {
+  "pathID": "-1511328320361918700",
+  "name": "Gallop/ImageEffects/IndirectLightShafts",
+  "props": 1
+ },
+ {
+  "pathID": "-1475059217626144300",
+  "name": "Gallop/3D/MirrorAndShadow/CutoffBlendProjector",
+  "props": 9
+ },
+ {
+  "pathID": "-1455704771438530600",
+  "name": "Gallop/3D/Live/Stage/DefaultNoAmbientAlpha",
+  "props": 3
+ },
+ {
+  "pathID": "-1446001506549784300",
+  "name": "Gallop/3D/Chara/ToonHair/TSEREm",
+  "props": 86
+ },
+ {
+  "pathID": "-1430857008639219500",
+  "name": "Gallop/UIAnimation/Transparent",
+  "props": 3
+ },
+ {
+  "pathID": "-1428755654800014800",
+  "name": "Cygames/Effect/AdditiveCustom/AdditiveCutoffCD",
+  "props": 10
+ },
+ {
+  "pathID": "-1371354327955113700",
+  "name": "Cygames/Effect/AdditiveCustom/AdditivePolarCoordinateCD",
+  "props": 26
+ },
+ {
+  "pathID": "-1303842878226109400",
+  "name": "Cygames/Effect/Additive/AdditiveMultiplyDistortion",
+  "props": 15
+ },
+ {
+  "pathID": "-1206967119687162000",
+  "name": "Gallop/3D/Chara/NolineToonFace/TSERACf",
+  "props": 83
+ },
+ {
+  "pathID": "-1183201725769054500",
+  "name": "Gallop/3D/FixColor",
+  "props": 1
+ },
+ {
+  "pathID": "-1167075755374932700",
+  "name": "Gallop/Utils/ColoredFrame",
+  "props": 7
+ },
+ {
+  "pathID": "-1166501204512804600",
+  "name": "Gallop/UI/Default CaptureDisplay Transparent",
+  "props": 11
+ },
+ {
+  "pathID": "-1066604134439006100",
+  "name": "Gallop/3D/Chara/HologramToonMayu/A",
+  "props": 27
+ },
+ {
+  "pathID": "-1024387149412483600",
+  "name": "Gallop/2D/SpriteCutoff",
+  "props": 5
+ },
+ {
+  "pathID": "-1012380613390677500",
+  "name": "Gallop/3D/Bg/RedAlphaGreenColorShadowFog",
+  "props": 6
+ },
+ {
+  "pathID": "-856555410539665500",
+  "name": "Gallop/3D/Chara/ToonColor/TSER",
+  "props": 65
+ },
+ {
+  "pathID": "-768033181091833900",
+  "name": "Gallop/3D/Chara/AlphaNolineToonHair/TSERARfl",
+  "props": 83
+ },
+ {
+  "pathID": "-760256751714785000",
+  "name": "Gallop/3D/Bg/BgShadowOnly",
+  "props": 1
+ },
+ {
+  "pathID": "-758984738567434500",
+  "name": "Gallop/3D/CharaViewer/DebugCreateAudienceImpostorsMaskColorToon",
+  "props": 30
+ },
+ {
+  "pathID": "-741058220760928500",
+  "name": "Cygames/Effect/AdditiveCustom/AdditivePaletteCDStencil",
+  "props": 11
+ },
+ {
+  "pathID": "-738102901757016600",
+  "name": "Gallop/3D/Bg/LightmapCutoffFogGrass",
+  "props": 8
+ },
+ {
+  "pathID": "-588472883610240900",
+  "name": "Gallop/3D/Race/MultiCamera/RaceMultiCameraColorMaskComposite",
+  "props": 3
+ },
+ {
+  "pathID": "-572241656406478660",
+  "name": "Gallop/3D/Bg/Special/Water",
+  "props": 26
+ },
+ {
+  "pathID": "-571071891339494850",
+  "name": "Gallop/ImageEffects/LensDistortion",
+  "props": 1
+ },
+ {
+  "pathID": "-552435928466673540",
+  "name": "Cygames/Effect/AdditiveCustom/AdditiveDistortionPaletteCDTrail",
+  "props": 20
+ },
+ {
+  "pathID": "-430954552746561340",
+  "name": "Gallop/3D/Chara/MultiplyCheekCf",
+  "props": 12
+ },
+ {
+  "pathID": "-404258471912458560",
+  "name": "Cygames/Effect/Transparent/TransparentAlphaMaskRGBA",
+  "props": 10
+ },
+ {
+  "pathID": "-391119294803981200",
+  "name": "Gallop/3D/CharaViewer/VertexColor",
+  "props": 1
+ },
+ {
+  "pathID": "-313078336524760300",
+  "name": "Gallop/ImageEffects/ColorCorrectionSelective",
+  "props": 4
+ },
+ {
+  "pathID": "-305649240065041300",
+  "name": "Gallop/3D/Bg/UVScrollLightmapColorFogFill",
+  "props": 7
+ },
+ {
+  "pathID": "-258812732506191460",
+  "name": "Gallop/3D/Live/Stage/Grass",
+  "props": 13
+ },
+ {
+  "pathID": "-212042344435761470",
+  "name": "Gallop/3D/Chara/ScreenMappingToon/TSER",
+  "props": 75
+ },
+ {
+  "pathID": "-202775689063273820",
+  "name": "Gallop/3D/Live/Stage/StageBeamLightCutoff",
+  "props": 27
+ },
+ {
+  "pathID": "-188442199376588200",
+  "name": "Gallop/3D/Chara/ScreenMappingToonEye/T",
+  "props": 45
+ },
+ {
+  "pathID": "-183369158863969600",
+  "name": "Gallop/3D/Chara/MultiplyCheek",
+  "props": 10
+ },
+ {
+  "pathID": "-124422469234138980",
+  "name": "Gallop/3D/Live/Stage/StageTrasparentAlphaWave",
+  "props": 15
+ },
+ {
+  "pathID": "-123133387596345900",
+  "name": "Gallop/ImageEffects/ColorCorrectionCurvesSimple",
+  "props": 5
+ },
+ {
+  "pathID": "-105309976079600620",
+  "name": "Gallop/UI/Default AddColor",
+  "props": 10
+ },
+ {
+  "pathID": "-85115041586388880",
+  "name": "Gallop/3D/Live/Chara/Shadow",
+  "props": 3
+ },
+ {
+  "pathID": "-52516493810301270",
+  "name": "Cygames/Effect/AdditiveCustom/AdditiveUVScrollCD",
+  "props": 7
+ },
+ {
+  "pathID": "-50091824092619590",
+  "name": "Cygames/Effect/Transparent/TransparentMizutamaFade",
+  "props": 15
+ },
+ {
+  "pathID": "58987294104094910",
+  "name": "Gallop/3D/Live/Stage/MultiUvsetsBlend",
+  "props": 3
+ },
+ {
+  "pathID": "115737423166443260",
+  "name": "Cygames/Effect/Transparent/TransparentPolarCoordinate",
+  "props": 26
+ },
+ {
+  "pathID": "134979787683664600",
+  "name": "Gallop/3D/Race/MultiCamera/CameraMask",
+  "props": 6
+ },
+ {
+  "pathID": "175583464731949660",
+  "name": "Cygames/Effect/ZIgnore/AdditiveZIgnore",
+  "props": 8
+ },
+ {
+  "pathID": "197920440691639040",
+  "name": "Gallop/3D/ImageEffect/BoldOutlineSDF",
+  "props": 7
+ },
+ {
+  "pathID": "208231877645634500",
+  "name": "Gallop/3D/Bg/BgMirrorBall",
+  "props": 4
+ },
+ {
+  "pathID": "250044276231326180",
+  "name": "Gallop/3D/Bg/Special/WaterCrossPlane",
+  "props": 31
+ },
+ {
+  "pathID": "317643387544000600",
+  "name": "Gallop/3D/Live/Stage/StageLightBlinkFadeout",
+  "props": 9
+ },
+ {
+  "pathID": "325591941340397250",
+  "name": "Gallop/ImageEffects/ToneCurve",
+  "props": 1
+ },
+ {
+  "pathID": "377701610244204700",
+  "name": "Hidden/Universal Render Pipeline/FallbackError",
+  "props": 0
+ },
+ {
+  "pathID": "477381150993446000",
+  "name": "Cygames/Effect/Transparent/TransparentGroundFadeDepth",
+  "props": 11
+ },
+ {
+  "pathID": "522345357795860600",
+  "name": "Gallop/3D/Chara/NolineToonColor/TSER",
+  "props": 66
+ },
+ {
+  "pathID": "528243458034789300",
+  "name": "Gallop/ImageEffects/Rich/PostBloom_Rich",
+  "props": 2
+ },
+ {
+  "pathID": "578494380362519400",
+  "name": "Cygames/Effect/TransparentCustom/TransparentBlurCD",
+  "props": 10
+ },
+ {
+  "pathID": "606271892595078400",
+  "name": "Cygames/Effect/TransparentCustom/TransparentKaleidoscopeCD",
+  "props": 8
+ },
+ {
+  "pathID": "615615223350214900",
+  "name": "Gallop/3D/Chara/ToonColor/TSERNoOutlineCoord",
+  "props": 53
+ },
+ {
+  "pathID": "633792417753405200",
+  "name": "Gallop/ImageEffect/ColorGrading",
+  "props": 1
+ },
+ {
+  "pathID": "750599089476733300",
+  "name": "Gallop/UI/Default ScrollAlphaTargetVertical",
+  "props": 13
+ },
+ {
+  "pathID": "782293323394470300",
+  "name": "Gallop/3D/Chara/ToonColor/TSERA",
+  "props": 66
+ },
+ {
+  "pathID": "787402205421188000",
+  "name": "Gallop/3D/Bg/AudienceImpostor",
+  "props": 16
+ },
+ {
+  "pathID": "794323047182374700",
+  "name": "Cygames/Effect/TransparentCustom/TransparentDistortionCD",
+  "props": 12
+ },
+ {
+  "pathID": "832870819621131000",
+  "name": "Gallop/3D/Chara/Toon/TSERRfl",
+  "props": 87
+ },
+ {
+  "pathID": "903969709515989800",
+  "name": "Gallop/3D/Race/MultiCamera/RaceMultiCameraColorMask",
+  "props": 0
+ },
+ {
+  "pathID": "924648257423585000",
+  "name": "Gallop/3D/Bg/LightmapColorCutoffFogGrassDepth",
+  "props": 11
+ },
+ {
+  "pathID": "1024302494186967700",
+  "name": "Gallop/2D/StoryStill/Still-AdditiveMultyply",
+  "props": 3
+ },
+ {
+  "pathID": "1028233449825082600",
+  "name": "Gallop/3D/Chara/AlphaNolineToon/TSERA",
+  "props": 76
+ },
+ {
+  "pathID": "1030183405452862100",
+  "name": "Gallop/3D/Live/Stage/StageProjectorBlend",
+  "props": 5
+ },
+ {
+  "pathID": "1076721909576787600",
+  "name": "Gallop/3D/Bg/UVScrollLightmapFog",
+  "props": 4
+ },
+ {
+  "pathID": "1126121279680008700",
+  "name": "Gallop/3D/Live/Stage/StageMirrorBallShine",
+  "props": 5
+ },
+ {
+  "pathID": "1151452884552409300",
+  "name": "Cygames/Effect/TransparentCustom/TransparentDistortionMaskCD",
+  "props": 15
+ },
+ {
+  "pathID": "1247332766283239700",
+  "name": "Gallop/3D/Chara/ScreenMappingToonMayu",
+  "props": 51
+ },
+ {
+  "pathID": "1300021337120610300",
+  "name": "Gallop/3D/Live/Stage/UnlitVcolorNoFog",
+  "props": 2
+ },
+ {
+  "pathID": "1387842324115471000",
+  "name": "Gallop/ImageEffect/Hatching",
+  "props": 1
+ },
+ {
+  "pathID": "1392644119108011000",
+  "name": "Gallop/3D/Prop/Toon/TSERAEm",
+  "props": 79
+ },
+ {
+  "pathID": "1398246860936200700",
+  "name": "Gallop/UIAnimation/TransparentTintColor",
+  "props": 15
+ },
+ {
+  "pathID": "1493726079469531000",
+  "name": "Cygames/Effect/AdditiveCustom/AdditiveUVScrollCDStencil",
+  "props": 8
+ },
+ {
+  "pathID": "1539639265033792300",
+  "name": "Gallop/3D/Chara/ToonHair/TSERA",
+  "props": 81
+ },
+ {
+  "pathID": "1546678696731537700",
+  "name": "Cygames/Effect/TransparentCustom/TransparentDistortionPaletteCDDepth",
+  "props": 15
+ },
+ {
+  "pathID": "1622729510980000500",
+  "name": "Gallop/3D/Chara/NolineToon/TSER",
+  "props": 77
+ },
+ {
+  "pathID": "1720220763013595100",
+  "name": "Gallop/3D/Prop/Toon/TSERARfl",
+  "props": 80
+ },
+ {
+  "pathID": "1729199713561899800",
+  "name": "Gallop/3D/Chara/NolineToonHair/TSERAEm",
+  "props": 83
+ },
+ {
+  "pathID": "1774746510300041700",
+  "name": "Gallop/3D/Live/Cyalume/CyalumeDefault_hq",
+  "props": 1
+ },
+ {
+  "pathID": "1780537336936665900",
+  "name": "Hidden/Gallop/3D/Live/Stage/ProjectorVertexAlpha",
+  "props": 3
+ },
+ {
+  "pathID": "1818468230185001500",
+  "name": "Gallop/3D/Chara/DitherNolineToon/TSEREm",
+  "props": 71
+ },
+ {
+  "pathID": "1851213791963287800",
+  "name": "Gallop/ImageEffects/ColorCorrectionCurves",
+  "props": 8
+ },
+ {
+  "pathID": "1863509505249987800",
+  "name": "Gallop/3D/Chara/Unlit",
+  "props": 5
+ },
+ {
+  "pathID": "1870880011922715000",
+  "name": "Gallop/3D/Chara/ToonEye/TA",
+  "props": 48
+ },
+ {
+  "pathID": "1889170589934546400",
+  "name": "Gallop/3D/Live/Stage/Monitor",
+  "props": 9
+ },
+ {
+  "pathID": "1950621440246447000",
+  "name": "Gallop/3D/Bg/FragDepth/LightmapColorFog",
+  "props": 9
+ },
+ {
+  "pathID": "2006701457546514200",
+  "name": "Gallop/3D/Chara/NolineToon/TSERRfl",
+  "props": 83
+ },
+ {
+  "pathID": "2049814022976435000",
+  "name": "Cygames/TextureComposite",
+  "props": 5
+ },
+ {
+  "pathID": "2057175797402706200",
+  "name": "Gallop/3D/Chara/ToonFace/TSERNoOutlineCoord",
+  "props": 73
+ },
+ {
+  "pathID": "2083463973841476400",
+  "name": "Cygames/Effect/TransparentCustom/TransparentDistortionUVScrollCD",
+  "props": 10
+ },
+ {
+  "pathID": "2125984726655794700",
+  "name": "Gallop/3D/Bg/UVScrollLightmapColorFog",
+  "props": 6
+ },
+ {
+  "pathID": "2128235625139010600",
+  "name": "Gallop/3D/Live/Stage/StageSubTexDistortionWave",
+  "props": 20
+ },
+ {
+  "pathID": "2289851531706030800",
+  "name": "Gallop/3D/Chara/ToonMayu/ACf",
+  "props": 55
+ },
+ {
+  "pathID": "2323520593425103000",
+  "name": "Cygames/Effect/_Other/Multiply",
+  "props": 8
+ },
+ {
+  "pathID": "2334544372171646500",
+  "name": "Hidden/Gallop/3D/Live/Stage/Alpha",
+  "props": 2
+ },
+ {
+  "pathID": "2356154902405973000",
+  "name": "Gallop/3D/Live/Stage/StageAlphaMask",
+  "props": 1
+ },
+ {
+  "pathID": "2402973079442609700",
+  "name": "Gallop/3D/Bg/LightmapColorFog",
+  "props": 9
+ },
+ {
+  "pathID": "2406297000350238000",
+  "name": "Gallop/3D/Chara/NolineToonHair/TSERA",
+  "props": 78
+ },
+ {
+  "pathID": "2438634643427699000",
+  "name": "Gallop/3D/Chara/AlphaNolineToonBehindHair/TSERRfl",
+  "props": 83
+ },
+ {
+  "pathID": "2444827659784422400",
+  "name": "Cygames/Effect/TransparentCustom/TransparentDistortionPaletteMaskCD",
+  "props": 16
+ },
+ {
+  "pathID": "2535357674157728300",
+  "name": "Gallop/3D/Live/Stage/LightAdd1_UVAlphaMask",
+  "props": 10
+ },
+ {
+  "pathID": "2556164052529750500",
+  "name": "Gallop/3D/Chara/ToonFace/TSEREm",
+  "props": 90
+ },
+ {
+  "pathID": "2579554441664335000",
+  "name": "Cygames/Effect/AdditiveCustom/AdditiveAlphaMaskMultiUVScrollCD",
+  "props": 11
+ },
+ {
+  "pathID": "2610597452529277000",
+  "name": "Gallop/3D/Chara/AlphaNolineToonHair/TSER",
+  "props": 77
+ },
+ {
+  "pathID": "2666022636117301000",
+  "name": "Gallop/ImageEffects/Rich/PostBlit_Rich",
+  "props": 2
+ },
+ {
+  "pathID": "2667807056367469000",
+  "name": "Gallop/3D/Bg/LedScrollFog",
+  "props": 8
+ },
+ {
+  "pathID": "2691828989158737400",
+  "name": "Gallop/2D/StoryStill/Fill",
+  "props": 7
+ },
+ {
+  "pathID": "2721211053134729000",
+  "name": "Cygames/Effect/Transparent/TransparentGroundGallopFade",
+  "props": 13
+ },
+ {
+  "pathID": "2728084539968950000",
+  "name": "Debug/Unlit/TransparentColorProcedural",
+  "props": 1
+ },
+ {
+  "pathID": "2799939552792218000",
+  "name": "Gallop/3D/Chara/NolineToonFace/TSERAEm",
+  "props": 86
+ },
+ {
+  "pathID": "2831466978513396000",
+  "name": "Hidden/Gallop/3D/Live/Stage/Projector",
+  "props": 3
+ },
+ {
+  "pathID": "2837275901530951700",
+  "name": "Gallop/3D/Prop/AlphaNolineToon/TSEREmCf",
+  "props": 80
+ },
+ {
+  "pathID": "2857952379302570000",
+  "name": "Gallop/3D/Chara/AttachableEffect",
+  "props": 7
+ },
+ {
+  "pathID": "2893753845613307000",
+  "name": "Unlit/UnlitGradientColor",
+  "props": 11
+ },
+ {
+  "pathID": "2895777783221681000",
+  "name": "Gallop/3D/Chara/NolineToonHair/TSEREmCf",
+  "props": 85
+ },
+ {
+  "pathID": "2922345028223115300",
+  "name": "Gallop/3D/Bg/LightmapAlphaFogFill",
+  "props": 5
+ },
+ {
+  "pathID": "3020617973676021000",
+  "name": "Gallop/UIAnimation/TransparentUIMaskable",
+  "props": 9
+ },
+ {
+  "pathID": "3131092061231731000",
+  "name": "Gallop/UI/Default AlphaMap",
+  "props": 12
+ },
+ {
+  "pathID": "3149679838782316000",
+  "name": "Cygames/Effect/Additive/AdditiveFresnel",
+  "props": 9
+ },
+ {
+  "pathID": "3152763322138796000",
+  "name": "Gallop/3D/Prop/AlphaNolineToon/TSERAEm",
+  "props": 78
+ },
+ {
+  "pathID": "3227492039992140000",
+  "name": "Cygames/MirrorAndShadow/CastShadow",
+  "props": 1
+ },
+ {
+  "pathID": "3276528351984633000",
+  "name": "Gallop/UI/Default AddColor Canvas SoftMask",
+  "props": 13
+ },
+ {
+  "pathID": "3463685312542400000",
+  "name": "Cygames/Effect/AdditiveCustom/AdditiveUVScrollDepthCD",
+  "props": 8
+ },
+ {
+  "pathID": "3533273912761235000",
+  "name": "Cygames/MirrorAndShadow/ReceiveMirror",
+  "props": 4
+ },
+ {
+  "pathID": "3556877984631097300",
+  "name": "Gallop/3D/Chara/NolineToon/TSERAEm",
+  "props": 82
+ },
+ {
+  "pathID": "3649222849712034000",
+  "name": "Gallop/3D/Bg/LightmapFogFill",
+  "props": 6
+ },
+ {
+  "pathID": "3723275001532402700",
+  "name": "Gallop/3D/Bg/RedAlphaGreenColorShadowFogUVScroll",
+  "props": 9
+ },
+ {
+  "pathID": "3841495712155882000",
+  "name": "Gallop/3D/Bg/LightmapColorAddNoSubFill",
+  "props": 4
+ },
+ {
+  "pathID": "3862635276094461000",
+  "name": "Gallop/3D/Bg/LightmapAlphaFogGrassFillDepth",
+  "props": 9
+ },
+ {
+  "pathID": "3876202119303796700",
+  "name": "Gallop/3D/Bg/LightmapColorFogProjection",
+  "props": 5
+ },
+ {
+  "pathID": "3888509248500646400",
+  "name": "Gallop/3D/Chara/HologramToonOnly",
+  "props": 6
+ },
+ {
+  "pathID": "3890922794809590000",
+  "name": "Gallop/2D/StoryStill/Still-Screen",
+  "props": 2
+ },
+ {
+  "pathID": "3916960851292175000",
+  "name": "Gallop/ImageEffect/LetterBox",
+  "props": 3
+ },
+ {
+  "pathID": "3924850331919634400",
+  "name": "Gallop/3D/CharaViewer/NormalColor",
+  "props": 0
+ },
+ {
+  "pathID": "3925847767158781400",
+  "name": "Spine/Blend Modes/Skeleton PMA Additive",
+  "props": 4
+ },
+ {
+  "pathID": "4013726699652684300",
+  "name": "Gallop/3D/Live/Stage/DefaultUVAmbient",
+  "props": 5
+ },
+ {
+  "pathID": "4120838365425397000",
+  "name": "Cygames/MirrorAndShadow/CastShadowEffect",
+  "props": 1
+ },
+ {
+  "pathID": "4122602705241682400",
+  "name": "Gallop/ImageEffects/FlipScreen",
+  "props": 1
+ },
+ {
+  "pathID": "4203256111066275300",
+  "name": "Gallop/3D/Chara/HologramToonHair/TSERA",
+  "props": 66
+ },
+ {
+  "pathID": "4209427016339348500",
+  "name": "Gallop/3D/Bg/LightmapColorAlphaFogStencil",
+  "props": 7
+ },
+ {
+  "pathID": "4213876350739145000",
+  "name": "Gallop/3D/CharaViewer/DebugAlphaToColorB",
+  "props": 2
+ },
+ {
+  "pathID": "4237380419287273000",
+  "name": "Gallop/2D/LayeredBackground",
+  "props": 8
+ },
+ {
+  "pathID": "4246884773031534000",
+  "name": "Gallop/UI/UI-IgnoreAlpha",
+  "props": 1
+ },
+ {
+  "pathID": "4261519428398757400",
+  "name": "Gallop/3D/Live/Stage/TransparentAlpha (CutoffFog)",
+  "props": 3
+ },
+ {
+  "pathID": "4300284931696638500",
+  "name": "Gallop/3D/Prop/AlphaNolineToon/TSER",
+  "props": 75
+ },
+ {
+  "pathID": "4324695340228399000",
+  "name": "Gallop/3D/Bg/LightmapAlphaFog",
+  "props": 7
+ },
+ {
+  "pathID": "4368721112458498600",
+  "name": "Gallop/3D/Live/Chara/ProjectorShadow",
+  "props": 3
+ },
+ {
+  "pathID": "4377619619665287700",
+  "name": "Gallop/3D/Live/Stage/StageProjectorBlendAnimVertexAlpha",
+  "props": 7
+ },
+ {
+  "pathID": "4456705532668741000",
+  "name": "Gallop/3D/Bg/LightmapColorFogShadow",
+  "props": 19
+ },
+ {
+  "pathID": "4485274506869871600",
+  "name": "Cygames/MirrorAndShadow/WaterWave",
+  "props": 5
+ },
+ {
+  "pathID": "4491745072309806600",
+  "name": "Cygames/Effect/TransparentCustom/TransparentDistortionPaletteCDTrail",
+  "props": 18
+ },
+ {
+  "pathID": "4524848059468290000",
+  "name": "Gallop/3D/Bg/UnlitVcolorFog",
+  "props": 2
+ },
+ {
+  "pathID": "4532717168159518700",
+  "name": "Gallop/3D/Live/Stage/DefaultWaveNoAmbient",
+  "props": 14
+ },
+ {
+  "pathID": "4541856145600021000",
+  "name": "Gallop/3D/Bg/UVScrollLightmapFogFill",
+  "props": 5
+ },
+ {
+  "pathID": "4569477891674940400",
+  "name": "Gallop/3D/Bg/LensFlare",
+  "props": 1
+ },
+ {
+  "pathID": "4595024881967982000",
+  "name": "Gallop/2D/TextureClipping",
+  "props": 6
+ },
+ {
+  "pathID": "4603072669718364000",
+  "name": "Gallop/3D/Bg/LightmapNoFogFill",
+  "props": 6
+ },
+ {
+  "pathID": "4632536682030021000",
+  "name": "Gallop/3D/Chara/AlphaNolineToonHair/TSERA",
+  "props": 77
+ },
+ {
+  "pathID": "4686201862783501000",
+  "name": "Gallop/3D/Bg/UVAnimationLightmapColorCutoffFog",
+  "props": 10
+ },
+ {
+  "pathID": "4712025555102150000",
+  "name": "Gallop/UI/Default BlendMulti",
+  "props": 13
+ },
+ {
+  "pathID": "4721037034862249000",
+  "name": "Gallop/ImageEffect/DepthOfField34",
+  "props": 4
+ },
+ {
+  "pathID": "4721919188760835000",
+  "name": "Gallop/3D/Bg/TextureUnlit",
+  "props": 2
+ },
+ {
+  "pathID": "4732995872410629000",
+  "name": "Gallop/3D/Live/Stage/MonitorAdditive",
+  "props": 9
+ },
+ {
+  "pathID": "4906170474784929000",
+  "name": "Gallop/3D/Live/Stage/LightAdd1",
+  "props": 5
+ },
+ {
+  "pathID": "5023664520230280000",
+  "name": "Gallop/UI/ColorAdd",
+  "props": 9
+ },
+ {
+  "pathID": "5057787076941626000",
+  "name": "Gallop/3D/Chara/AlphaDitherNolineToon/TSER",
+  "props": 65
+ },
+ {
+  "pathID": "5065264968840528000",
+  "name": "Gallop/ImageEffects/WeightedBlur",
+  "props": 4
+ },
+ {
+  "pathID": "5072324342117732000",
+  "name": "Gallop/3D/Chara/Toon/TSER",
+  "props": 81
+ },
+ {
+  "pathID": "5104641593105121000",
+  "name": "Gallop/ImageEffect/Fluctuation",
+  "props": 1
+ },
+ {
+  "pathID": "5207995742967878000",
+  "name": "Gallop/3D/Chara/NolineToonHair/TSERARfl",
+  "props": 84
+ },
+ {
+  "pathID": "5233050329760147000",
+  "name": "Gallop/3D/MirrorAndShadow/MulProjector",
+  "props": 7
+ },
+ {
+  "pathID": "5243031320438373000",
+  "name": "Gallop/3D/Bg/MonitorFog",
+  "props": 7
+ },
+ {
+  "pathID": "5293640325525172000",
+  "name": "Gallop/3D/Chara/ScreenMappingToonFace/TSER",
+  "props": 83
+ },
+ {
+  "pathID": "5296971425343751000",
+  "name": "Gallop/3D/Chara/AlphaNolineToonBehindHair/TSER",
+  "props": 77
+ },
+ {
+  "pathID": "5355155360927968000",
+  "name": "Gallop/3D/Chara/ToonMayu/Cf",
+  "props": 55
+ },
+ {
+  "pathID": "5396693313702084000",
+  "name": "Gallop/3D/Chara/AlphaNolineToon/TSER",
+  "props": 76
+ },
+ {
+  "pathID": "5404784163540702000",
+  "name": "Gallop/3D/Chara/DitherToonFace/TSER",
+  "props": 71
+ },
+ {
+  "pathID": "5502925325794796000",
+  "name": "Cygames/Effect/StencilMask",
+  "props": 9
+ },
+ {
+  "pathID": "5522714870891895000",
+  "name": "Gallop/3D/MirrorAndShadow/CutoffMulProjector",
+  "props": 10
+ },
+ {
+  "pathID": "5539657632949148000",
+  "name": "Gallop/3D/Bg/UVScrollLightmapFogDepth",
+  "props": 4
+ },
+ {
+  "pathID": "5577189445326263000",
+  "name": "Gallop/3D/Live/Stage/LightBlink",
+  "props": 5
+ },
+ {
+  "pathID": "5651388980965360000",
+  "name": "Gallop/3D/Live/Stage/StageSunCatcher",
+  "props": 12
+ },
+ {
+  "pathID": "5696661029924671000",
+  "name": "Gallop/3D/Bg/LightmapFog",
+  "props": 11
+ },
+ {
+  "pathID": "5706723954447194000",
+  "name": "Gallop/3D/Bg/LightmapColorAddNoSubFillStencil",
+  "props": 7
+ },
+ {
+  "pathID": "5753880646623887000",
+  "name": "Gallop/UI/Default Additive",
+  "props": 9
+ },
+ {
+  "pathID": "5780318322617086000",
+  "name": "Gallop/3D/Chara/Toon/TSERARfl",
+  "props": 87
+ },
+ {
+  "pathID": "5803709272184024000",
+  "name": "Gallop/UI/Circle",
+  "props": 9
+ },
+ {
+  "pathID": "5875824562846430000",
+  "name": "Gallop/3D/Live/Cyalume/MobShadow",
+  "props": 1
+ },
+ {
+  "pathID": "5961921640928478000",
+  "name": "Gallop/3D/Chara/ToonEye/TRefCf",
+  "props": 52
+ },
+ {
+  "pathID": "6004255634155715000",
+  "name": "Gallop/3D/Live/Stage/DefaultEnvMapNoAmbient",
+  "props": 8
+ },
+ {
+  "pathID": "6009256548278810000",
+  "name": "Gallop/3D/Prop/HologramToon/TSERA",
+  "props": 63
+ },
+ {
+  "pathID": "6025035935020526000",
+  "name": "Gallop/ImageEffect/Vortex",
+  "props": 1
+ },
+ {
+  "pathID": "6043396375733929000",
+  "name": "Gallop/3D/Chara/NolineToonFace/TSEREm",
+  "props": 86
+ },
+ {
+  "pathID": "6055564649313015000",
+  "name": "Gallop/3D/Bg/LightmapColorFogEmissive",
+  "props": 8
+ },
+ {
+  "pathID": "6057239425470391000",
+  "name": "Gallop/3D/Chara/UnlitTransparent",
+  "props": 2
+ },
+ {
+  "pathID": "6066196902586491000",
+  "name": "Cygames/Effect/Additive/AdditiveAlphaMaskMulti",
+  "props": 11
+ },
+ {
+  "pathID": "6151694252827141000",
+  "name": "Gallop/3D/Prop/Toon/TSEREm",
+  "props": 79
+ },
+ {
+  "pathID": "6174320819348033000",
+  "name": "Gallop/3D/Chara/Toon/TSERA",
+  "props": 81
+ },
+ {
+  "pathID": "6175366053660054000",
+  "name": "Cygames/ImageEffects/TiltShiftHdrLensBlur",
+  "props": 1
+ },
+ {
+  "pathID": "6224815402255411000",
+  "name": "Gallop/3D/Chara/HologramToonFace/TSERA",
+  "props": 67
+ },
+ {
+  "pathID": "6263328451862322000",
+  "name": "Gallop/3D/Chara/ToonEye/TACf",
+  "props": 48
+ },
+ {
+  "pathID": "6296428083637714000",
+  "name": "Gallop/3D/Chara/ToonFace/TSER",
+  "props": 85
+ },
+ {
+  "pathID": "6305755223820495000",
+  "name": "Gallop/3D/Bg/LightmapFogGrass",
+  "props": 14
+ },
+ {
+  "pathID": "6326517470429673000",
+  "name": "Gallop/3D/Chara/UnlitMultiply",
+  "props": 2
+ },
+ {
+  "pathID": "6387019305557587000",
+  "name": "Gallop/3D/Chara/Toon/TSERNoOutlineCoord",
+  "props": 65
+ },
+ {
+  "pathID": "6508249305484501000",
+  "name": "Gallop/3D/Live/Stage/DefaultShadowNoAmbient",
+  "props": 9
+ },
+ {
+  "pathID": "6510532228491683000",
+  "name": "Gallop/3D/Chara/ToonHair/TSERNoOutlineCoord",
+  "props": 65
+ },
+ {
+  "pathID": "6562527376202759000",
+  "name": "Gallop/3D/Chara/MiniCharaEye",
+  "props": 6
+ },
+ {
+  "pathID": "6588500319326208000",
+  "name": "Gallop/3D/Bg/LightmapColorAlphaFogGrass",
+  "props": 7
+ },
+ {
+  "pathID": "6599167538722053000",
+  "name": "Gallop/3D/Bg/LightmapAlphaFogFillStencil",
+  "props": 8
+ },
+ {
+  "pathID": "6661873133481614000",
+  "name": "Gallop/UI/UIBloom",
+  "props": 12
+ },
+ {
+  "pathID": "6664405940570202000",
+  "name": "Gallop/3D/Chara/DitherToonHair/TSER",
+  "props": 68
+ },
+ {
+  "pathID": "6704861597745943000",
+  "name": "Gallop/3D/Live/Stage/LightBlend",
+  "props": 7
+ },
+ {
+  "pathID": "6709682105273221000",
+  "name": "Gallop/3D/Bg/UnlitCutoff",
+  "props": 3
+ },
+ {
+  "pathID": "6788670722099834000",
+  "name": "Gallop/3D/Chara/DitherToonHair/TSEREm",
+  "props": 73
+ },
+ {
+  "pathID": "6809898330109345000",
+  "name": "Gallop/2D/TextureUnlit",
+  "props": 1
+ },
+ {
+  "pathID": "6968152581485904000",
+  "name": "Gallop/3D/MirrorAndShadow/BlendProjector",
+  "props": 6
+ },
+ {
+  "pathID": "7018426944377130000",
+  "name": "Cygames/Effect/AdditiveCustom/AdditiveUVScrollCutoffCD",
+  "props": 10
+ },
+ {
+  "pathID": "7161768072208720000",
+  "name": "Cygames/Effect/TransparentCustom/TransparentCutoffCDGroundFade",
+  "props": 12
+ },
+ {
+  "pathID": "7206267885024330000",
+  "name": "Gallop/3D/Chara/NolineToon/TSERCf",
+  "props": 79
+ },
+ {
+  "pathID": "7227111348547267000",
+  "name": "Gallop/3D/Chara/NolineToonHair/TSEREm",
+  "props": 83
+ },
+ {
+  "pathID": "7261468417414019000",
+  "name": "Gallop/3D/Chara/NolineToon/TSEREm",
+  "props": 82
+ },
+ {
+  "pathID": "7271750082953847000",
+  "name": "Gallop/3D/Live/Stage/DefaultStencil",
+  "props": 6
+ },
+ {
+  "pathID": "7288207916640645000",
+  "name": "Gallop/3D/Live/Stage/StageTrasparentAlphaAdditiveWave",
+  "props": 14
+ },
+ {
+  "pathID": "7305166944637365000",
+  "name": "Cygames/Effect/Transparent/TransparentGroundFade",
+  "props": 12
+ },
+ {
+  "pathID": "7457011556621564000",
+  "name": "Gallop/2D/BlendAlpha",
+  "props": 4
+ },
+ {
+  "pathID": "7680275884103035000",
+  "name": "Gallop/3D/Prop/Toon/TSERRfl",
+  "props": 80
+ },
+ {
+  "pathID": "7683242092178232000",
+  "name": "Unlit/ReplacedWaterChara",
+  "props": 1
+ },
+ {
+  "pathID": "7736384895939512000",
+  "name": "Hidden/Gallop/2D/StoryStill/Multiply",
+  "props": 7
+ },
+ {
+  "pathID": "7758680422076785000",
+  "name": "Gallop/UI/UI-TextureBlur",
+  "props": 5
+ },
+ {
+  "pathID": "7773120106040503000",
+  "name": "Debug/Unlit/TransparentColor",
+  "props": 2
+ },
+ {
+  "pathID": "7791391141858210000",
+  "name": "Cygames/Effect/AdditiveCustom/AdditiveDistortionCD",
+  "props": 12
+ },
+ {
+  "pathID": "7795540760480109000",
+  "name": "Cygames/Effect/Additive/AdditiveMultiply",
+  "props": 9
+ },
+ {
+  "pathID": "7817746903322212000",
+  "name": "Cygames/Effect/TransparentCustom/TransparentCutoffCD",
+  "props": 10
+ },
+ {
+  "pathID": "7824771343745170000",
+  "name": "Gallop/2D/SpriteUV",
+  "props": 12
+ },
+ {
+  "pathID": "7846587747828964000",
+  "name": "Cygames/Effect/TransparentCustom/TransparentPaletteCD",
+  "props": 10
+ },
+ {
+  "pathID": "7876758750178055000",
+  "name": "Gallop/3D/Bg/Special/SeaAlpha",
+  "props": 32
+ },
+ {
+  "pathID": "7923248590593888000",
+  "name": "Hidden/Gallop/2D/StoryStill/CharacterAdditive",
+  "props": 7
+ },
+ {
+  "pathID": "7932544646747800000",
+  "name": "Gallop/UI/SimpleCopy",
+  "props": 2
+ },
+ {
+  "pathID": "8006117410217436000",
+  "name": "Cygames/Effect/AdditiveCustom/AdditiveCutoffCDGroundFade",
+  "props": 12
+ },
+ {
+  "pathID": "8047739317645062000",
+  "name": "Cygames/Effect/Transparent/TransparentColorMaskRGBA",
+  "props": 10
+ },
+ {
+  "pathID": "8064221391422993000",
+  "name": "Gallop/3D/Bg/Special/SeaNoRefl",
+  "props": 27
+ },
+ {
+  "pathID": "8099898268061357000",
+  "name": "Hidden/Gallop/2D/StoryStill/Additive",
+  "props": 7
+ },
+ {
+  "pathID": "8118816723604408000",
+  "name": "Gallop/3D/Chara/NolineToon/TSERA",
+  "props": 77
+ },
+ {
+  "pathID": "8121184384716834000",
+  "name": "Hidden/Gallop/2D/StoryStill/Screen",
+  "props": 7
+ },
+ {
+  "pathID": "8124328138852654000",
+  "name": "Gallop/3D/Chara/CharacterAura",
+  "props": 3
+ },
+ {
+  "pathID": "8176197056722353000",
+  "name": "Gallop/UI/Default Additive Canvas SoftMask",
+  "props": 13
+ },
+ {
+  "pathID": "8184219376667886000",
+  "name": "Cygames/Effect/Transparent/TransparentStencil",
+  "props": 11
+ },
+ {
+  "pathID": "8225955281679274000",
+  "name": "Cygames/MirrorAndShadow/ReceiveDistortionMirror",
+  "props": 11
+ },
+ {
+  "pathID": "8251606049085764000",
+  "name": "Gallop/3D/Chara/ScreenMappingToonHair/TSER",
+  "props": 75
+ },
+ {
+  "pathID": "8304258070044496000",
+  "name": "Gallop/3D/Prop/Toon/TSER",
+  "props": 74
+ },
+ {
+  "pathID": "8365319059666053000",
+  "name": "Cygames/Effect/TransparentCustom/TransparentPolarCoordinateCD",
+  "props": 26
+ },
+ {
+  "pathID": "8428017692333664000",
+  "name": "Gallop/Effect/Race/Marker",
+  "props": 6
+ },
+ {
+  "pathID": "8444635544395509000",
+  "name": "Gallop/ImageEffects/AlphaMask",
+  "props": 3
+ },
+ {
+  "pathID": "8449686522892611000",
+  "name": "Gallop/3D/Live/Stage/DefaultTransparentNoAmbient",
+  "props": 4
+ },
+ {
+  "pathID": "8463993457875023000",
+  "name": "Gallop/3D/Chara/ScreenMappingToonColor/TSER",
+  "props": 63
+ },
+ {
+  "pathID": "8477125595193823000",
+  "name": "Gallop/3D/Chara/AlphaNolineToonBehind/TSER",
+  "props": 76
+ },
+ {
+  "pathID": "8551422430522354000",
+  "name": "Gallop/3D/Chara/DitherToonEye/T",
+  "props": 42
+ },
+ {
+  "pathID": "8555518869160106000",
+  "name": "Gallop/3D/Chara/AlphaNolineToon/TSERACf",
+  "props": 78
+ },
+ {
+  "pathID": "8769560696378115000",
+  "name": "Spine/Blend Modes/Skeleton PMA Multiply",
+  "props": 4
+ },
+ {
+  "pathID": "8811276279601559000",
+  "name": "Gallop/3D/Chara/NolineToon/TSERACf",
+  "props": 79
+ },
+ {
+  "pathID": "8820946450820329000",
+  "name": "Gallop/3D/Bg/Special/Caustics",
+  "props": 8
+ },
+ {
+  "pathID": "8861518668011171000",
+  "name": "Gallop/ImageEffects/FastBloom",
+  "props": 1
+ },
+ {
+  "pathID": "8893781038063802000",
+  "name": "Gallop/UIAnimation/AdditiveZIgnore",
+  "props": 2
+ },
+ {
+  "pathID": "8897252237628087000",
+  "name": "Gallop/3D/Chara/AttachableEffectFresnel",
+  "props": 8
+ },
+ {
+  "pathID": "8929408329761858000",
+  "name": "Gallop/3D/Chara/AlphaNolineToonHair/TSERCf",
+  "props": 79
+ },
+ {
+  "pathID": "8935169701945806000",
+  "name": "Cygames/Effect/AdditiveCustom/AdditiveMultiplyUVScrollCD",
+  "props": 10
+ },
+ {
+  "pathID": "8970819989813181000",
+  "name": "Gallop/3D/Bg/LampScrollFog",
+  "props": 9
+ },
+ {
+  "pathID": "9008545182694405000",
+  "name": "Cygames/Effect/Additive/AdditiveGroundFadeDepth",
+  "props": 10
+ },
+ {
+  "pathID": "9023082138852359000",
+  "name": "Cygames/Effect/TransparentCustom/TransparentDistortionPaletteCDGroundFade",
+  "props": 16
+ },
+ {
+  "pathID": "9047962498706154000",
+  "name": "Gallop/3D/Bg/UVAnimationLightmapColorCutoffFogFill",
+  "props": 8
+ },
+ {
+  "pathID": "9058081710122768000",
+  "name": "Gallop/3D/Live/Stage/LightBlinkBlend",
+  "props": 7
+ },
+ {
+  "pathID": "9065594460752996000",
+  "name": "Gallop/3D/Live/Stage/StageDefaultShadowPanel",
+  "props": 7
+ },
+ {
+  "pathID": "9076870295778701000",
+  "name": "Gallop/3D/Bg/MultiplicativeShadow",
+  "props": 2
+ },
+ {
+  "pathID": "9123345911167967000",
+  "name": "Gallop/ImageEffect/FilmRoll",
+  "props": 13
+ },
+ {
+  "pathID": "9149774856723426000",
+  "name": "Gallop/3D/Chara/NolineToonFace/TSERA",
+  "props": 81
+ }
+]
