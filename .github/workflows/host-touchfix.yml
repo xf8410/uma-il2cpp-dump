@@ -1,0 +1,50 @@
+name: host-touchfix
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "host-activity/src/jp/co/cygames/umamusume_activity/UmaHostActivityEx.java"
+      - ".github/workflows/host-touchfix.yml"
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: fetch official base + config
+        run: |
+          set -e
+          git clone --depth 1 https://github.com/xf8410/anthro-racehorse-game.git base_repo
+          cat base_repo/parts/main/main.apk.part-* > main.apk
+          cat base_repo/parts/config/config.arm64_v8a.apk.part-* > config.arm64_v8a.apk
+      - name: fetch hachimi loader + inject plugin
+        run: |
+          set -e
+          curl -sL -o libmain-arm64-v8a.so "https://github.com/xf8410/hachimi-edge-mod/releases/download/v0.29.0-mod.1/libmain-arm64-v8a.so"
+          curl -sL -o libhachimi_ura-3.32.0-inject.so "https://github.com/xf8410/uma-il2cpp-dump/releases/download/inject-v3.32.0-2/libhachimi_ura-3.32.0-inject.so"
+          ls -l main.apk config.arm64_v8a.apk libmain-arm64-v8a.so libhachimi_ura-3.32.0-inject.so
+      - name: build host apk
+        run: |
+          set -e
+          bash host-activity/build-host.sh --base main.apk --config config.arm64_v8a.apk \
+            --hachimi libmain-arm64-v8a.so --plugin libhachimi_ura-3.32.0-inject.so \
+            --keystore host-activity/uma-host-touchfix.jks --alias uma --storepass umafix123 \
+            --out uma-host-touchfix.apk
+          ls -l uma-host-touchfix.apk
+      - name: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          gh release delete host-touchfix -y --cleanup-tag || true
+          gh release create host-touchfix uma-host-touchfix.apk --title "uma-host-touchfix" --notes "取消Unity视图缩放/平移，侧栏默认折叠为左侧≡，游戏永远整屏原始坐标系。修复点不到按钮。"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: uma-host-touchfix
+          path: uma-host-touchfix.apk
