@@ -52,11 +52,11 @@ public class UmaHostActivityEx extends UmamusumeActivity {
 
     /** 侧栏默认宽度。竖屏时屏幕本来就窄，按 104dp 算约占四分之一屏宽。 */
     private static final int RAIL_OPEN_DP = 104;
-    private static final int RAIL_MIN_DP = 56;
+    private static final int RAIL_MIN_DP = 44;
     private static final int RAIL_MAX_DP = 220;
     private static final int HANDLE_DP = 10;
     /** 侧栏宽度和布局模式的保存位置（下次启动沿用）。 */
-    private static final String PREFS = "uma_host";
+    private static final String PREFS = "uma_host_v2";
     /** 插件的桥端口（本机回环）。 */
     private static final int BRIDGE_PORT = 18765;
 
@@ -64,14 +64,14 @@ public class UmaHostActivityEx extends UmamusumeActivity {
 
     private FrameLayout content;
     private LinearLayout rail;
+    private ScrollView railScroll;
+    private LinearLayout railCol;
     private FrameLayout.LayoutParams railLp;
     private TextView status;
     private TextView title;
     private TextView layoutBtn;
     private int railWidthPx;
     private int contentW, contentH;
-    /** true = 画面缩小放进侧栏右边的方块；false = 侧栏盖在游戏上。 */
-    private boolean sideBySide = true;
     private float downRawX;
     private int downWidth;
 
@@ -82,8 +82,7 @@ public class UmaHostActivityEx extends UmamusumeActivity {
         content = findViewById(android.R.id.content);
         android.content.SharedPreferences prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
         railWidthPx = Math.max(dp(RAIL_MIN_DP),
-                Math.min(dp(RAIL_MAX_DP), dp(prefs.getInt("rail_dp", RAIL_OPEN_DP))));
-        sideBySide = prefs.getBoolean("side_by_side", true);
+                Math.min(dp(RAIL_MAX_DP), dp(prefs.getInt("rail_dp", RAIL_MIN_DP))));
         railLp = new FrameLayout.LayoutParams(railWidthPx, ViewGroup.LayoutParams.MATCH_PARENT);
         railLp.gravity = Gravity.START;
         railLp.topMargin = statusBarHeight();   // 沉浸模式下为 0，非沉浸时避让状态栏
@@ -123,12 +122,8 @@ public class UmaHostActivityEx extends UmamusumeActivity {
         railLp.leftMargin = cutoutInContent();   // 横屏时刘海多在左侧，别把按钮压在刘海下
         rail.setLayoutParams(railLp);
 
-        int left = railLp.leftMargin + (sideBySide ? railWidthPx : 0);
-        float scale = 1f;
-        if (sideBySide && contentW > left) {
-            // 等比缩小：缩小后的画面左缘在侧栏右侧，右缘正好贴到屏幕边
-            scale = (contentW - left) / (float) contentW;
-        }
+        // 游戏画面始终保持原始整屏尺寸：不缩放、不平移、不改 LayoutParams。
+        // 缩放/平移 Unity 的 View 会让触摸坐标和画面错位（点不到按钮），所以只让侧栏覆盖在左侧。
         for (int i = 0; i < content.getChildCount(); i++) {
             View v = content.getChildAt(i);
             if (v == rail) continue;
@@ -140,21 +135,30 @@ public class UmaHostActivityEx extends UmamusumeActivity {
                     v.setLayoutParams(flp);
                 }
             }
-            v.setPivotX(0f);
-            v.setPivotY(0f);
-            v.setScaleX(scale);
-            v.setScaleY(scale);
-            v.setTranslationX(sideBySide ? left : 0f);
+            v.setPivotX(v.getWidth() * 0.5f);
+            v.setPivotY(v.getHeight() * 0.5f);
+            v.setScaleX(1f);
+            v.setScaleY(1f);
+            v.setTranslationX(0f);
+            v.setTranslationY(0f);
+        }
+        boolean collapsed = railWidthPx <= dp(RAIL_MIN_DP);
+        if (railCol != null) {
+            for (int i = 1; i < railCol.getChildCount(); i++) {
+                railCol.getChildAt(i).setVisibility(collapsed ? View.GONE : View.VISIBLE);
+            }
+        }
+        if (title != null) {
+            title.setText(collapsed ? "≡" : "侧栏（点此收起）");
+            title.setTextSize(TypedValue.COMPLEX_UNIT_SP, collapsed ? 18 : 11);
+            title.setPadding(dp(2), collapsed ? dp(22) : dp(8), dp(2), dp(4));
         }
         rail.bringToFront();
-        if (layoutBtn != null) layoutBtn.setText(sideBySide ? "并排（点此改覆盖）" : "覆盖（点此改并排）");
-        if (title != null) title.setText(railWidthPx <= dp(RAIL_MIN_DP) ? "展开侧栏" : "侧栏（点此收起）");
     }
 
     private void saveSettings() {
         getSharedPreferences(PREFS, MODE_PRIVATE).edit()
                 .putInt("rail_dp", Math.round(railWidthPx / getResources().getDisplayMetrics().density))
-                .putBoolean("side_by_side", sideBySide)
                 .apply();
     }
 
@@ -176,6 +180,8 @@ public class UmaHostActivityEx extends UmamusumeActivity {
         ScrollView scroll = new ScrollView(this);
         scroll.setVerticalScrollBarEnabled(false);
         scroll.addView(col);
+        railScroll = scroll;
+        railCol = col;
         box.addView(scroll, new LinearLayout.LayoutParams(
                 0, ViewGroup.LayoutParams.MATCH_PARENT, 1f));
 
@@ -195,14 +201,6 @@ public class UmaHostActivityEx extends UmamusumeActivity {
 
         col.addView(button("一键完成任务", v -> call("POST", "/api/daily/run", "{}"), true));
         col.addView(button("任务完成情况", v -> call("GET", "/api/daily/status", null), false));
-
-        col.addView(section("画面"));
-        layoutBtn = button("", v -> {
-            sideBySide = !sideBySide;
-            applyLayout();
-            saveSettings();
-        }, false);
-        col.addView(layoutBtn);
 
         col.addView(section("插件"));
         col.addView(button("AI 开", v -> call("GET", "/api/ai/toggle?enabled=1", null), false));
