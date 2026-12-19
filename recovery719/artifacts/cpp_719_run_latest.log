@@ -1,0 +1,917 @@
+===Cpp2IL by Samboy063===
+A Tool to Reverse Unity's "il2cpp" Build Process.
+Version 2022.1.0+e57e5d5f1ccf7e59ee8e6ef90c4d267a2ab84d5b
+
+[38;2;173;216;230m[Info] [Program] [0m[38;2;173;216;230mRunning on Unix
+[0m[38;2;173;216;230m[Info] [Plugins] [0m[38;2;173;216;230mLoading plugins from /home/user/work/Plugins...
+[0m[38;2;128;128;128m[Verb] [Plugins] [0m[38;2;128;128;128m	Loading Cpp2IL.Core.dll...
+[0m[38;2;128;128;128m[Verb] [Plugins] [0m[38;2;128;128;128m	Loading Cpp2IL.Plugin.StrippedCodeRegSupport.dll...
+[0m[38;2;128;128;128m[Verb] [Plugins] [0m[38;2;128;128;128m	Loading LibCpp2IL.dll...
+[0m[38;2;128;128;128m[Verb] [Plugins] [0m[38;2;128;128;128m	Loading StableNameDotNet.dll...
+[0m[38;2;128;128;128m[Verb] [Plugins] [0m[38;2;128;128;128m	Loading WasmDisassembler.dll...
+[0m[38;2;128;128;128m[Verb] [Plugins] [0m[38;2;128;128;128mCollecting and instantiating plugins...
+[0m[38;2;128;128;128m[Verb] [Plugins] [0m[38;2;128;128;128m	Loading plugin Cpp2IL.Core.Cpp2IlCorePlugin from assembly: Cpp2IL.Core.dll
+[0m[38;2;128;128;128m[Verb] [Plugins] [0m[38;2;128;128;128m	Loading plugin Cpp2IL.Plugin.StrippedCodeRegSupport.StrippedCodeRegSupportPlugin from assembly: Cpp2IL.Plugin.StrippedCodeRegSupport.dll
+[0m[38;2;128;128;128m[Verb] [Plugins] [0m[38;2;128;128;128mInvoking OnLoad on 2 plugins.
+[0m[38;2;128;128;128m[Verb] [Plugin: Cpp2IL Built-In] [0m[38;2;128;128;128mInitializing...
+[0m[38;2;128;128;128m[Verb] [Plugin: Cpp2IL Built-In] [0m[38;2;128;128;128m	Registering built-in instruction set handlers...
+[0m[38;2;128;128;128m[Verb] [Plugin: Cpp2IL Built-In] [0m[38;2;128;128;128m	Registering built-in binary parsers...
+[0m[38;2;128;128;128m[Verb] [Plugin: Cpp2IL Built-In] [0m[38;2;128;128;128m	Registering built-in output formats...
+[0m[38;2;128;128;128m[Verb] [Plugin: Cpp2IL Built-In] [0m[38;2;128;128;128m	Registering built-in processing layers
+[0m[38;2;128;128;128m[Verb] [Plugin: Cpp2IL Built-In] [0m[38;2;128;128;128mCore plugin loaded in 279135 ticks (27.9135ms)
+[0m[38;2;173;216;230m[Info] [Plugins] [0m[38;2;173;216;230mUsing Plugin: Cpp2IL Built-In
+[0m[38;2;173;216;230m[Info] [Plugins] [0m[38;2;173;216;230mUsing Plugin: Stripped CodeReg Support
+[0m[38;2;128;128;128m[Verb] [Plugins] [0m[38;2;128;128;128mOnLoad complete
+[0m[38;2;255;255;0m[Warn] [Program] [0m[38;2;255;255;0mUsing force options, I sure hope you know what you're doing!
+[0m[38;2;128;128;128m[Verb] [Program] [0m[38;2;128;128;128mSelected output formats: [dll_il_recovery]
+[0m[38;2;128;128;128m[Verb] [Program] [0m[38;2;128;128;128mNo processing layers requested
+[0m[38;2;173;216;230m[Info] [Library] [0m[38;2;173;216;230mInitializing Metadata...
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m	IL2CPP Metadata Declares its version as 31
+[0m[38;2;173;216;230m[Info] [Library] [0m[38;2;173;216;230m	Using actual IL2CPP Metadata version 31.1
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m	Metadata version is pre-v38, using fixed 32-bit widths for all variable width indices
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m	Reading image definitions...[0m[38;2;128;128;128mOK (1.7769 ms)
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m	Reading assembly definitions...[0m[38;2;128;128;128mOK (0.489 ms)
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m	Reading type definitions...[0m[38;2;128;128;128m55579 OK (86.9195 ms)
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m	Reading interface offsets...[0m[38;2;128;128;128mOK (0.2748 ms)
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m	Reading vtable indices...[0m[38;2;128;128;128mOK (0.1585 ms)
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m	Reading method definitions...[0m[38;2;128;128;128mOK (677.4782 ms)
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m	Reading method parameter definitions...[0m[38;2;128;128;128mOK (78.1493 ms)
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m	Reading field definitions...[0m[38;2;128;128;128mOK (333.8912 ms)
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m	Reading default field values...[0m[38;2;128;128;128mOK (0.2717 ms)
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m	Reading default parameter values...[0m[38;2;128;128;128mOK (0.0932 ms)
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m	Reading property definitions...[0m[38;2;128;128;128mOK (0.1638 ms)
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m	Reading interface definitions...[0m[38;2;128;128;128mOK (0.3397 ms)
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m	Reading nested type definitions...[0m[38;2;128;128;128mOK (0.1387 ms)
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m	Reading event definitions...[0m[38;2;128;128;128mOK (0.2511 ms)
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m	Reading generic container definitions...[0m[38;2;128;128;128mOK (0.106 ms)
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m	Reading generic parameter definitions...[0m[38;2;128;128;128mOK (1.2857 ms)
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m	Reading generic parameter constraint indices...[0m[38;2;128;128;128mOK (0.0036 ms)
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m	Reading referenced assemblies...[0m[38;2;128;128;128mOK (0.1686 ms)
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m	Reading string definitions...[0m[38;2;128;128;128mOK (0.1131 ms)
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m	Reading exported types...[0m[38;2;128;128;128mOK (0.0022 ms)
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m	Reading field references...[0m[38;2;128;128;128mOK (0.1025 ms)
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m	Reading Attribute data...[0m[38;2;128;128;128mOK (0.2949 ms)
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m	Building Lookup Table for field defaults...[0m[38;2;128;128;128mOK (0.0018 ms)
+[0m[38;2;173;216;230m[Info] [Library] [0m[38;2;173;216;230mInitialized Metadata in 1193ms
+[0m[38;2;173;216;230m[Info] [Library] [0m[38;2;173;216;230mUsing binary type ELF (from LibCpp2IL)
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m	Reading Elf File Ident...[0m[38;2;128;128;128mOK (0.4563 ms)
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m	Binary is 64-bit and little-endian.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m	Reading and validating full ELF header...[0m[38;2;128;128;128mOK (0.4241 ms)
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m	Elf File contains instructions of type ArmV8
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m	Reading ELF program header table...[0m[38;2;128;128;128mRead 10 OK (0.6019 ms)
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m	Reading ELF section header table and names...
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m		-Name for section at 0x0 is 
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m		-Name for section at 0x270 is .note.android.ident
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m		-Name for section at 0x308 is .note.gnu.build-id
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m		-Name for section at 0x330 is .dynsym
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m		-Name for section at 0xFD50 is .gnu.version
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m		-Name for section at 0x11228 is .gnu.version_r
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m		-Name for section at 0x11288 is .gnu.hash
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m		-Name for section at 0x150E4 is .hash
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m		-Name for section at 0x1A44C is .dynstr
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m		-Name for section at 0x35900 is .rela.dyn
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m		-Name for section at 0x205C430 is .rela.plt
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m		-Name for section at 0x205FA60 is .gcc_except_table
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m		-Name for section at 0x218D240 is .rodata
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m		-Name for section at 0x2C12EB4 is .eh_frame_hdr
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m		-Name for section at 0x30D2240 is .eh_frame
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m		-Name for section at 0x42535DC is .text
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m		-Name for section at 0x47B41D8 is il2cpp
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m		-Name for section at 0xAC22BD0 is .plt
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m		-Name for section at 0xAC25010 is .data.rel.ro
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m		-Name for section at 0xB1DF0E8 is .fini_array
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m		-Name for section at 0xB1DF0F8 is .init_array
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m		-Name for section at 0xB1DF1B8 is .dynamic
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m		-Name for section at 0xB1DF388 is .got
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m		-Name for section at 0xB383260 is .got.plt
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m		-Name for section at 0xB384488 is .data
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m		-Name for section at 0xE839458 is .bss
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m		-Name for section at 0xE839458 is .comment
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m		-Name for section at 0xE83957D is .shstrtab
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m		-Name for section at 0xE839698 is .gnu_debuglink
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m	Read 29 OK (0.6857 ms)
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m	ELF global offset is 0x4000
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m	Finding Relocations...
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128mApplying 1404706 relocations
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128mApplying 578 relocations
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128mOK (1016.3434 ms)
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m	Processing Symbols...
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m		-Found .dynsym at 0x330
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m		-Found DT_SYMTAB at 0x330
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m		-Found 2668 symbols in table at 0x330
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m		-Found 544 symbols in table at 0x330
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m	OK (6.6577 ms)
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m	Processing Initializers...[0m[38;2;128;128;128mGot 24 OK (1.6406 ms)
+[0m[38;2;173;216;230m[Info] [Library] [0m[38;2;173;216;230mSearching Binary for Required Data...
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m	Checking ELF Symbol Table for code and/or meta reg...[0m[38;2;128;128;128mDidn't find them, scanning binary...
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128mSearching for il2cpp structures in an ELF binary using non-arch-specific method...
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m	Looking for code reg (this might take a while)...
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			Looking for bytes: 6d 73 63 6f 72 6c 69 62 2e 64 6c 6c 00
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			Found 1 occurrences of mscorlib.dll: [21AF60A]
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			Looking for bytes: 0a f6 1a 02 00 00 00 00
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			Found 1 potential codegen modules for mscorlib: [B184988]
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			Looking for bytes: 88 49 18 0b 00 00 00 00
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			Found 1 address for potential codegen modules in potential codegen module lists: [B46A0B0]
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			Looking for bytes: e8 9d 46 0b 00 00 00 00
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			Looking for bytes: e0 9d 46 0b 00 00 00 00
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			Looking for bytes: d8 9d 46 0b 00 00 00 00
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			Looking for bytes: d0 9d 46 0b 00 00 00 00
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			Looking for bytes: c8 9d 46 0b 00 00 00 00
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			Looking for bytes: c0 9d 46 0b 00 00 00 00
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			Looking for bytes: b8 9d 46 0b 00 00 00 00
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			Found valid address for pCodegenModules after a backtrack of 95/99: AC2D100
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			Found 1 potential pCodegenModules addresses: [AC2D100]
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			pCodegenModules is the second-to-last field of the codereg struct. Therefore on this version and architecture, we need to subtract 128 bytes from its address to get pCodeReg
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			Only found one codegen module pointer, so assuming it's correct and returning pCodeReg = 0xAC2D080
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m	Got code reg 0xAC2D080
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m	Looking for meta reg (post-27)...
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			Looking for the number of type definitions, 0xD91B
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			Looking for bytes: 1b d9 00 00 00 00 00 00
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			Found 2 instances of the number of type definitions: [AF87C60, AF87C70]
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			Found 2 potential metadata registrations: [AF87C00, AF87C10]
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			Rejected Metadata registration at 0xAF87C00, because it has a count field 0x52689A8 at offset 0 which is above sanity limit of 0xC0000. If metadata registration detection fails, may need to bump up the limit.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			Accepting metadata reg as VA 0xAF87C10
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m	Got meta reg 0xaf87c10
+[0m[38;2;173;216;230m[Info] [Library] [0m[38;2;173;216;230mGot Binary codereg: 0xAC2D080, metareg: 0xAF87C10 in 578ms.
+[0m[38;2;173;216;230m[Info] [Library] [0m[38;2;173;216;230mInitializing Binary...
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m	Reading generic instances...[0m[38;2;128;128;128mOK (10.0896 ms)
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m	Reading generic method pointers...[0m[38;2;128;128;128mOK (0.9161 ms)
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m	Reading field offsets...[0m[38;2;128;128;128mOK (4.93 ms)
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m	Reading types...[0m[38;2;128;128;128mOK (271.086 ms)
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m	Reading type definition sizes...[0m[38;2;128;128;128mOK (1.063 ms)
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m	Reading code gen modules...
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m		-Read module data for AWSSDK.CognitoIdentityProvider.dll, contains 5664 method pointers starting at 0xB47ECB8
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 5664 method pointers.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m		-Read module data for AWSSDK.CognitoIdentity.dll, contains 1242 method pointers starting at 0xB489DB8
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 1242 method pointers.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m		-Read module data for AWSSDK.Core.dll, contains 6018 method pointers starting at 0xB48C548
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 6018 method pointers.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 175 RGCTX ranges.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 1261 RGCTXs.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m		-Read module data for AWSSDK.SecurityToken.dll, contains 607 method pointers starting at 0xB498A98
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 607 method pointers.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m		-Read module data for Amazon.Extensions.CognitoAuthentication.dll, contains 372 method pointers starting at 0xB47DBE8
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 372 method pointers.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 1 RGCTX ranges.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 3 RGCTXs.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m		-Read module data for Assembly-CSharp.dll, contains 2 method pointers starting at 0xB47ECA8
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 2 method pointers.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m		-Read module data for Cinemachine.dll, contains 1405 method pointers starting at 0xB499DB0
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 1405 method pointers.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 6 RGCTX ranges.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 20 RGCTXs.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m		-Read module data for CriMw.CriWare.Mcdsp.Runtime.dll, contains 9 method pointers starting at 0xB49CFC8
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 9 method pointers.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m		-Read module data for CriMw.CriWare.Runtime.dll, contains 2639 method pointers starting at 0xB49D010
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 2639 method pointers.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 1 RGCTX ranges.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 4 RGCTXs.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m		-Read module data for CriMw.CriWare.Vp9.Runtime.dll, contains 12 method pointers starting at 0xB4A2778
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 12 method pointers.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m		-Read module data for Cute.AssetBundle.Assembly.dll, contains 54 method pointers starting at 0xB4A27D8
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 54 method pointers.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m		-Read module data for Cute.Core.Assembly.dll, contains 501 method pointers starting at 0xB4A2988
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 501 method pointers.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 3 RGCTX ranges.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 7 RGCTXs.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m		-Read module data for Cute.Cri.Assembly.dll, contains 972 method pointers starting at 0xB4A3950
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 972 method pointers.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 2 RGCTX ranges.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 2 RGCTXs.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m		-Read module data for Cute.Http.Assembly.dll, contains 275 method pointers starting at 0xB4A5E10
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 275 method pointers.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 17 RGCTX ranges.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 44 RGCTXs.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m		-Read module data for Cute.UI.Assembly.dll, contains 1017 method pointers starting at 0xB4A6918
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 1017 method pointers.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 7 RGCTX ranges.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 51 RGCTXs.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m		-Read module data for CygamesID.Assembly.dll, contains 146 method pointers starting at 0xB4A8D28
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 146 method pointers.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m		-Read module data for DOTweenPro.dll, contains 46 method pointers starting at 0xB4A93B8
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 46 method pointers.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m		-Read module data for DOTween.dll, contains 1008 method pointers starting at 0xB4A9538
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 1008 method pointers.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 56 RGCTX ranges.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 135 RGCTXs.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m		-Read module data for DebugHook.dll, contains 44 method pointers starting at 0xB4A9258
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 44 method pointers.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m		-Read module data for Facebook.Unity.Android.dll, contains 3 method pointers starting at 0xB4AB578
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 3 method pointers.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 1 RGCTX ranges.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 2 RGCTXs.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m		-Read module data for Facebook.Unity.dll, contains 1806 method pointers starting at 0xB4AB738
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 1806 method pointers.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 14 RGCTX ranges.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 54 RGCTXs.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m		-Read module data for Facebook.Unity.Settings.dll, contains 53 method pointers starting at 0xB4AB590
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 53 method pointers.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m		-Read module data for Firebase.App.dll, contains 797 method pointers starting at 0xB4AF170
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 797 method pointers.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 1 RGCTX ranges.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 4 RGCTXs.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m		-Read module data for Firebase.App.Internal.dll, contains 33 method pointers starting at 0xB4AEFA8
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 33 method pointers.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m		-Read module data for Firebase.Auth.dll, contains 844 method pointers starting at 0xB4B0A58
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 844 method pointers.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m		-Read module data for Firebase.Crashlytics.dll, contains 245 method pointers starting at 0xB4B24B8
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 245 method pointers.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 1 RGCTX ranges.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 3 RGCTXs.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m		-Read module data for Firebase.Platform.dll, contains 215 method pointers starting at 0xB4B2C60
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 215 method pointers.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 12 RGCTX ranges.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 81 RGCTXs.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m		-Read module data for Google.Play.Common.dll, contains 63 method pointers starting at 0xB4B3318
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 63 method pointers.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 3 RGCTX ranges.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 32 RGCTXs.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m		-Read module data for Google.Play.Core.dll, contains 54 method pointers starting at 0xB4B3510
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 54 method pointers.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 9 RGCTX ranges.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 57 RGCTXs.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m		-Read module data for Google.Play.Games.dll, contains 791 method pointers starting at 0xB4B38A0
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 791 method pointers.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 35 RGCTX ranges.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 168 RGCTXs.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m		-Read module data for Google.Play.Integrity.dll, contains 50 method pointers starting at 0xB4B5158
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 50 method pointers.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 2 RGCTX ranges.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 10 RGCTXs.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m		-Read module data for LibNative.Runtime.dll, contains 239 method pointers starting at 0xB936B08
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 239 method pointers.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m		-Read module data for MessagePack.dll, contains 1796 method pointers starting at 0xB9372F0
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 1796 method pointers.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 130 RGCTX ranges.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 642 RGCTXs.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m		-Read module data for Microsoft.Bcl.AsyncInterfaces.dll, contains 38 method pointers starting at 0xB93ACD0
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 38 method pointers.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 7 RGCTX ranges.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 38 RGCTXs.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m		-Read module data for Mono.Security.dll, contains 510 method pointers starting at 0xB93AE10
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 510 method pointers.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m		-Read module data for Plugins.dll, contains 6564 method pointers starting at 0xB9584E8
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 6564 method pointers.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 39 RGCTX ranges.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 175 RGCTXs.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m		-Read module data for SignInWithApple.dll, contains 35 method pointers starting at 0xB966998
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 35 method pointers.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m		-Read module data for Steamworks.NET.Assembly.dll, contains 4 method pointers starting at 0xB966AB0
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 4 method pointers.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m		-Read module data for System.dll, contains 4383 method pointers starting at 0xB972700
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 4383 method pointers.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 41 RGCTX ranges.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 717 RGCTXs.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m		-Read module data for System.Configuration.dll, contains 17 method pointers starting at 0xB966AD0
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 17 method pointers.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m		-Read module data for System.Core.dll, contains 1334 method pointers starting at 0xB966B58
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 1334 method pointers.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 179 RGCTX ranges.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 1295 RGCTXs.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m		-Read module data for System.Data.dll, contains 6 method pointers starting at 0xB969548
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 6 method pointers.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m		-Read module data for System.Net.Http.dll, contains 593 method pointers starting at 0xB969578
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 593 method pointers.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 16 RGCTX ranges.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 94 RGCTXs.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m		-Read module data for System.Numerics.dll, contains 187 method pointers starting at 0xB96A990
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 187 method pointers.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m		-Read module data for System.Runtime.CompilerServices.Unsafe.dll, contains 7 method pointers starting at 0xB96B2F8
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 7 method pointers.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 6 RGCTX ranges.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 7 RGCTXs.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m		-Read module data for System.Runtime.Serialization.dll, contains 2 method pointers starting at 0xB96B330
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 2 method pointers.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m		-Read module data for System.Xml.dll, contains 3480 method pointers starting at 0xB96B340
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 3480 method pointers.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 2 RGCTX ranges.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 19 RGCTXs.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m		-Read module data for System.Xml.Linq.dll, contains 0 method pointers starting at 0x0
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m		-Read module data for UniTask.dll, contains 3465 method pointers starting at 0xBB418D0
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 3465 method pointers.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 360 RGCTX ranges.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 8955 RGCTXs.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m		-Read module data for UnityEngine.AndroidJNIModule.dll, contains 529 method pointers starting at 0xBB94FB0
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 529 method pointers.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 43 RGCTX ranges.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 93 RGCTXs.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m		-Read module data for UnityEngine.AnimationModule.dll, contains 279 method pointers starting at 0xBB96038
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 279 method pointers.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 1 RGCTX ranges.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 2 RGCTXs.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m		-Read module data for UnityEngine.AssetBundleModule.dll, contains 31 method pointers starting at 0xBB96C20
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 31 method pointers.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 4 RGCTX ranges.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 9 RGCTXs.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m		-Read module data for UnityEngine.AudioModule.dll, contains 73 method pointers starting at 0xBB96D18
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 73 method pointers.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m		-Read module data for UnityEngine.dll, contains 0 method pointers starting at 0x0
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m		-Read module data for UnityEngine.CoreModule.dll, contains 4578 method pointers starting at 0xBB97040
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 4578 method pointers.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 200 RGCTX ranges.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 694 RGCTXs.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m		-Read module data for UnityEngine.DirectorModule.dll, contains 28 method pointers starting at 0xBBA3798
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 28 method pointers.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m		-Read module data for UnityEngine.GameCenterModule.dll, contains 29 method pointers starting at 0xBBA3878
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 29 method pointers.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m		-Read module data for UnityEngine.IMGUIModule.dll, contains 666 method pointers starting at 0xBBA3988
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 666 method pointers.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m		-Read module data for UnityEngine.ImageConversionModule.dll, contains 5 method pointers starting at 0xBBA3960
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 5 method pointers.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m		-Read module data for UnityEngine.InputLegacyModule.dll, contains 97 method pointers starting at 0xBBA4EE8
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 97 method pointers.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m		-Read module data for UnityEngine.InputModule.dll, contains 17 method pointers starting at 0xBBA5310
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 17 method pointers.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m		-Read module data for UnityEngine.JSONSerializeModule.dll, contains 6 method pointers starting at 0xBBA5398
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 6 method pointers.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 1 RGCTX ranges.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 2 RGCTXs.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m		-Read module data for UnityEngine.ParticleSystemModule.dll, contains 252 method pointers starting at 0xBBA53C8
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 252 method pointers.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m		-Read module data for UnityEngine.Physics2DModule.dll, contains 107 method pointers starting at 0xBBA6148
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 107 method pointers.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m		-Read module data for UnityEngine.PhysicsModule.dll, contains 218 method pointers starting at 0xBBA65E0
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 218 method pointers.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m		-Read module data for UnityEngine.PropertiesModule.dll, contains 267 method pointers starting at 0xBBA6F10
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 267 method pointers.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 49 RGCTX ranges.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 273 RGCTXs.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m		-Read module data for UnityEngine.SharedInternalsModule.dll, contains 67 method pointers starting at 0xBBA7808
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 67 method pointers.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m		-Read module data for UnityEngine.SpriteMaskModule.dll, contains 21 method pointers starting at 0xBBA7A20
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 21 method pointers.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m		-Read module data for UnityEngine.SpriteShapeModule.dll, contains 0 method pointers starting at 0x0
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m		-Read module data for UnityEngine.TextCoreFontEngineModule.dll, contains 138 method pointers starting at 0xBBA7AC8
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 138 method pointers.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 2 RGCTX ranges.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 11 RGCTXs.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m		-Read module data for UnityEngine.TextCoreTextEngineModule.dll, contains 472 method pointers starting at 0xBBA84A8
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 472 method pointers.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 6 RGCTX ranges.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 24 RGCTXs.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m		-Read module data for UnityEngine.TextRenderingModule.dll, contains 77 method pointers starting at 0xBBA95A8
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 77 method pointers.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m		-Read module data for UnityEngine.UIElementsModule.dll, contains 7486 method pointers starting at 0xBBA9840
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 7486 method pointers.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 148 RGCTX ranges.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 1622 RGCTXs.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m		-Read module data for UnityEngine.UIModule.dll, contains 120 method pointers starting at 0xBBBAC90
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 120 method pointers.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m		-Read module data for UnityEngine.UI.dll, contains 1902 method pointers starting at 0xBBBB050
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 1902 method pointers.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 14 RGCTX ranges.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 74 RGCTXs.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m		-Read module data for UnityEngine.UnityWebRequestAssetBundleModule.dll, contains 9 method pointers starting at 0xBBBF040
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 9 method pointers.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m		-Read module data for UnityEngine.UnityWebRequestModule.dll, contains 128 method pointers starting at 0xBBBF088
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 128 method pointers.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 1 RGCTX ranges.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 1 RGCTXs.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m		-Read module data for UnityEngine.UnityWebRequestTextureModule.dll, contains 10 method pointers starting at 0xBBBF488
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 10 method pointers.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m		-Read module data for UnityEngine.VFXModule.dll, contains 37 method pointers starting at 0xBBBF4D8
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 37 method pointers.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m		-Read module data for Unity.Burst.dll, contains 3642 method pointers starting at 0xBB48640
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 3642 method pointers.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 23 RGCTX ranges.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 80 RGCTXs.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m		-Read module data for Unity.Burst.Unsafe.dll, contains 37 method pointers starting at 0xBB48518
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 37 method pointers.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 27 RGCTX ranges.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 35 RGCTXs.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m		-Read module data for Unity.InputSystem.dll, contains 4937 method pointers starting at 0xBB4FD40
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 4937 method pointers.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 192 RGCTX ranges.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 895 RGCTXs.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m		-Read module data for Unity.Mathematics.dll, contains 9338 method pointers starting at 0xBB5DEB8
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 9338 method pointers.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m		-Read module data for Unity.MemoryProfiler.dll, contains 9 method pointers starting at 0xBB81BA8
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 9 method pointers.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m		-Read module data for Unity.Profiling.Core.dll, contains 43 method pointers starting at 0xBB81BF0
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 43 method pointers.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 5 RGCTX ranges.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 5 RGCTXs.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m		-Read module data for Unity.RenderPipeline.Universal.ShaderLibrary.dll, contains 2 method pointers starting at 0xBB81D48
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 2 method pointers.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m		-Read module data for Unity.RenderPipelines.Core.Runtime.dll, contains 3010 method pointers starting at 0xBB81D58
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 3010 method pointers.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 101 RGCTX ranges.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 733 RGCTXs.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m		-Read module data for Unity.RenderPipelines.Universal.Runtime.dll, contains 3150 method pointers starting at 0xBB88908
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 3150 method pointers.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 32 RGCTX ranges.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 183 RGCTXs.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m		-Read module data for Unity.TextMeshPro.dll, contains 1620 method pointers starting at 0xBB8F868
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 1620 method pointers.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 19 RGCTX ranges.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 146 RGCTXs.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m		-Read module data for Unity.Timeline.dll, contains 885 method pointers starting at 0xBB931E8
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 885 method pointers.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 7 RGCTX ranges.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 35 RGCTXs.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m		-Read module data for XNode.dll, contains 181 method pointers starting at 0xBBBF610
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 181 method pointers.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 6 RGCTX ranges.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 12 RGCTXs.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m		-Read module data for ZString.dll, contains 1024 method pointers starting at 0xBBBFBB8
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 1024 method pointers.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 317 RGCTX ranges.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 3332 RGCTXs.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m		-Read module data for _Cyan.dll, contains 604 method pointers starting at 0xBBC7208
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 604 method pointers.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 27 RGCTX ranges.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 112 RGCTXs.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m		-Read module data for __Generated, contains 3 method pointers starting at 0xBBC84F8
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 3 method pointers.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m		-Read module data for cute_payment.dll, contains 137 method pointers starting at 0xB4A88E0
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 137 method pointers.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m		-Read module data for mscorlib.dll, contains 12663 method pointers starting at 0xB93BE00
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 12663 method pointers.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 298 RGCTX ranges.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 2481 RGCTXs.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m		-Read module data for umamusume.dll, contains 208095 method pointers starting at 0xB9A8CF8
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 208095 method pointers.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 504 RGCTX ranges.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 3177 RGCTXs.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m		-Read module data for umamusume.Http.dll, contains 23248 method pointers starting at 0xB97B678
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 23248 method pointers.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 3 RGCTX ranges.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 12 RGCTXs.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m		-Read module data for zxing.unity.dll, contains 2346 method pointers starting at 0xBBC28B8
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 2346 method pointers.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 8 RGCTX ranges.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m			-Read 60 RGCTXs.
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m	OK (20.6822 ms)
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m	Reading generic method tables...[0m[38;2;128;128;128mOK (25.197 ms)
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m	Reading method specifications...[0m[38;2;128;128;128mOK (20.8746 ms)
+[0m[38;2;128;128;128m[Verb] [Library] [0m[38;2;128;128;128m	Reading generic methods...[0m[38;2;128;128;128mOK (121.2815 ms)
+[0m[38;2;173;216;230m[Info] [Library] [0m[38;2;173;216;230mInitialized Binary in 480ms
+[0m[38;2;173;216;230m[Info] [Library] [0m[38;2;173;216;230mMapping pointers to Il2CppMethodDefinitions...[0m[38;2;173;216;230mProcessed 342270 OK (708ms)
+[0m[38;2;173;216;230m[Info] [Program] [0m[38;2;173;216;230mCreating application model...
+[0m[38;2;128;128;128m[Verb] [Program] [0m[38;2;128;128;128m	Using instruction set handler: Cpp2IL.Core.InstructionSets.NewArmV8InstructionSet
+[0m[38;2;128;128;128m[Verb] [Program] [0m[38;2;128;128;128m	Processing assembly: umamusume...
+[0m[38;2;128;128;128m[Verb] [Program] [0m[38;2;128;128;128m	Processing assembly: umamusume.Http...
+[0m[38;2;128;128;128m[Verb] [Program] [0m[38;2;128;128;128m	Processing assembly: mscorlib...
+[0m[38;2;128;128;128m[Verb] [Program] [0m[38;2;128;128;128m	Processing assembly: AWSSDK.Core...
+[0m[38;2;128;128;128m[Verb] [Program] [0m[38;2;128;128;128m	Processing assembly: UnityEngine.UIElementsModule...
+[0m[38;2;128;128;128m[Verb] [Program] [0m[38;2;128;128;128m	Processing assembly: Plugins...
+[0m[38;2;128;128;128m[Verb] [Program] [0m[38;2;128;128;128m	Processing assembly: Unity.InputSystem...
+[0m[38;2;128;128;128m[Verb] [Program] [0m[38;2;128;128;128m	Processing assembly: LibNative.Runtime...
+[0m[38;2;128;128;128m[Verb] [Program] [0m[38;2;128;128;128m	Processing assembly: Unity.RenderPipelines.Universal.Runtime...
+[0m[38;2;128;128;128m[Verb] [Program] [0m[38;2;128;128;128m	Processing assembly: System...
+[0m[38;2;128;128;128m[Verb] [Program] [0m[38;2;128;128;128m	Processing assembly: Unity.Mathematics...
+[0m[38;2;128;128;128m[Verb] [Program] [0m[38;2;128;128;128m	Processing assembly: UnityEngine.CoreModule...
+[0m[38;2;128;128;128m[Verb] [Program] [0m[38;2;128;128;128m	Processing assembly: UniTask...
+[0m[38;2;128;128;128m[Verb] [Program] [0m[38;2;128;128;128m	Processing assembly: AWSSDK.CognitoIdentityProvider...
+[0m[38;2;128;128;128m[Verb] [Program] [0m[38;2;128;128;128m	Processing assembly: Unity.RenderPipelines.Core.Runtime...
+[0m[38;2;128;128;128m[Verb] [Program] [0m[38;2;128;128;128m	Processing assembly: zxing.unity...
+[0m[38;2;128;128;128m[Verb] [Program] [0m[38;2;128;128;128m	Processing assembly: System.Xml...
+[0m[38;2;128;128;128m[Verb] [Program] [0m[38;2;128;128;128m	Processing assembly: Unity.TextMeshPro...
+[0m[38;2;128;128;128m[Verb] [Program] [0m[38;2;128;128;128m	Processing assembly: Cinemachine...
+[0m[38;2;128;128;128m[Verb] [Program] [0m[38;2;128;128;128m	Processing assembly: Unity.Burst...
+[0m[38;2;128;128;128m[Verb] [Program] [0m[38;2;128;128;128m	Processing assembly: CriMw.CriWare.Runtime...
+[0m[38;2;128;128;128m[Verb] [Program] [0m[38;2;128;128;128m	Processing assembly: UnityEngine.UI...
+[0m[38;2;128;128;128m[Verb] [Program] [0m[38;2;128;128;128m	Processing assembly: ZString...
+[0m[38;2;128;128;128m[Verb] [Program] [0m[38;2;128;128;128m	Processing assembly: MessagePack...
+[0m[38;2;128;128;128m[Verb] [Program] [0m[38;2;128;128;128m	Processing assembly: UnityEngine.TextCoreTextEngineModule...
+[0m[38;2;128;128;128m[Verb] [Program] [0m[38;2;128;128;128m	Processing assembly: System.Core...
+[0m[38;2;128;128;128m[Verb] [Program] [0m[38;2;128;128;128m	Processing assembly: Facebook.Unity...
+[0m[38;2;128;128;128m[Verb] [Program] [0m[38;2;128;128;128m	Processing assembly: Cute.UI.Assembly...
+[0m[38;2;128;128;128m[Verb] [Program] [0m[38;2;128;128;128m	Processing assembly: DOTween...
+[0m[38;2;128;128;128m[Verb] [Program] [0m[38;2;128;128;128m	Processing assembly: AWSSDK.CognitoIdentity...
+[0m[38;2;128;128;128m[Verb] [Program] [0m[38;2;128;128;128m	Processing assembly: Unity.Timeline...
+[0m[38;2;128;128;128m[Verb] [Program] [0m[38;2;128;128;128m	Processing assembly: Mono.Security...
+[0m[38;2;128;128;128m[Verb] [Program] [0m[38;2;128;128;128m	Processing assembly: Google.Play.Games...
+[0m[38;2;128;128;128m[Verb] [Program] [0m[38;2;128;128;128m	Processing assembly: UnityEngine.IMGUIModule...
+[0m[38;2;128;128;128m[Verb] [Program] [0m[38;2;128;128;128m	Processing assembly: Cute.Cri.Assembly...
+[0m[38;2;128;128;128m[Verb] [Program] [0m[38;2;128;128;128m	Processing assembly: _Cyan...
+[0m[38;2;128;128;128m[Verb] [Program] [0m[38;2;128;128;128m	Processing assembly: System.Data...
+[0m[38;2;128;128;128m[Verb] [Program] [0m[38;2;128;128;128m	Processing assembly: Firebase.Auth...
+[0m[38;2;128;128;128m[Verb] [Program] [0m[38;2;128;128;128m	Processing assembly: Firebase.App...
+[0m[38;2;128;128;128m[Verb] [Program] [0m[38;2;128;128;128m	Processing assembly: System.Net.Http...
+[0m[38;2;128;128;128m[Verb] [Program] [0m[38;2;128;128;128m	Processing assembly: Amazon.Extensions.CognitoAuthentication...
+[0m[38;2;128;128;128m[Verb] [Program] [0m[38;2;128;128;128m	Processing assembly: UnityEngine.AndroidJNIModule...
+[0m[38;2;128;128;128m[Verb] [Program] [0m[38;2;128;128;128m	Processing assembly: AWSSDK.SecurityToken...
+[0m[38;2;128;128;128m[Verb] [Program] [0m[38;2;128;128;128m	Processing assembly: Cute.Core.Assembly...
+[0m[38;2;128;128;128m[Verb] [Program] [0m[38;2;128;128;128m	Processing assembly: UnityEngine...
+[0m[38;2;128;128;128m[Verb] [Program] [0m[38;2;128;128;128m	Processing assembly: Cute.Http.Assembly...
+[0m[38;2;128;128;128m[Verb] [Program] [0m[38;2;128;128;128m	Processing assembly: UnityEngine.PropertiesModule...
+[0m[38;2;128;128;128m[Verb] [Program] [0m[38;2;128;128;128m	Processing assembly: System.Numerics...
+[0m[38;2;128;128;128m[Verb] [Program] [0m[38;2;128;128;128m	Processing assembly: UnityEngine.AnimationModule...
+[0m[38;2;128;128;128m[Verb] [Program] [0m[38;2;128;128;128m	Processing assembly: UnityEngine.PhysicsModule...
+[0m[38;2;128;128;128m[Verb] [Program] [0m[38;2;128;128;128m	Processing assembly: Firebase.Crashlytics...
+[0m[38;2;128;128;128m[Verb] [Program] [0m[38;2;128;128;128m	Processing assembly: CygamesID.Assembly...
+[0m[38;2;128;128;128m[Verb] [Program] [0m[38;2;128;128;128m	Processing assembly: UnityEngine.ParticleSystemModule...
+[0m[38;2;128;128;128m[Verb] [Program] [0m[38;2;128;128;128m	Processing assembly: UnityEngine.UnityWebRequestModule...
+[0m[38;2;128;128;128m[Verb] [Program] [0m[38;2;128;128;128m	Processing assembly: Firebase.Platform...
+[0m[38;2;128;128;128m[Verb] [Program] [0m[38;2;128;128;128m	Processing assembly: UnityEngine.TextCoreFontEngineModule...
+[0m[38;2;128;128;128m[Verb] [Program] [0m[38;2;128;128;128m	Processing assembly: XNode...
+[0m[38;2;128;128;128m[Verb] [Program] [0m[38;2;128;128;128m	Processing assembly: cute_payment...
+[0m[38;2;128;128;128m[Verb] [Program] [0m[38;2;128;128;128m	Processing assembly: UnityEngine.Physics2DModule...
+[0m[38;2;128;128;128m[Verb] [Program] [0m[38;2;128;128;128m	Processing assembly: UnityEngine.UIModule...
+[0m[38;2;128;128;128m[Verb] [Program] [0m[38;2;128;128;128m	Processing assembly: UnityEngine.TextRenderingModule...
+[0m[38;2;128;128;128m[Verb] [Program] [0m[38;2;128;128;128m	Processing assembly: UnityEngine.InputLegacyModule...
+[0m[38;2;128;128;128m[Verb] [Program] [0m[38;2;128;128;128m	Processing assembly: Firebase.App.Internal...
+[0m[38;2;128;128;128m[Verb] [Program] [0m[38;2;128;128;128m	Processing assembly: UnityEngine.AudioModule...
+[0m[38;2;128;128;128m[Verb] [Program] [0m[38;2;128;128;128m	Processing assembly: Google.Play.Common...
+[0m[38;2;128;128;128m[Verb] [Program] [0m[38;2;128;128;128m	Processing assembly: Google.Play.Integrity...
+[0m[38;2;128;128;128m[Verb] [Program] [0m[38;2;128;128;128m	Processing assembly: UnityEngine.SharedInternalsModule...
+[0m[38;2;128;128;128m[Verb] [Program] [0m[38;2;128;128;128m	Processing assembly: UnityEngine.VFXModule...
+[0m[38;2;128;128;128m[Verb] [Program] [0m[38;2;128;128;128m	Processing assembly: DOTweenPro...
+[0m[38;2;128;128;128m[Verb] [Program] [0m[38;2;128;128;128m	Processing assembly: UnityEngine.AssetBundleModule...
+[0m[38;2;128;128;128m[Verb] [Program] [0m[38;2;128;128;128m	Processing assembly: Cute.AssetBundle.Assembly...
+[0m[38;2;128;128;128m[Verb] [Program] [0m[38;2;128;128;128m	Processing assembly: Google.Play.Core...
+[0m[38;2;128;128;128m[Verb] [Program] [0m[38;2;128;128;128m	Processing assembly: UnityEngine.GameCenterModule...
+[0m[38;2;128;128;128m[Verb] [Program] [0m[38;2;128;128;128m	Processing assembly: UnityEngine.InputModule...
+[0m[38;2;128;128;128m[Verb] [Program] [0m[38;2;128;128;128m	Processing assembly: UnityEngine.DirectorModule...
+[0m[38;2;128;128;128m[Verb] [Program] [0m[38;2;128;128;128m	Processing assembly: UnityEngine.SpriteMaskModule...
+[0m[38;2;128;128;128m[Verb] [Program] [0m[38;2;128;128;128m	Processing assembly: Microsoft.Bcl.AsyncInterfaces...
+[0m[38;2;128;128;128m[Verb] [Program] [0m[38;2;128;128;128m	Processing assembly: UnityEngine.JSONSerializeModule...
+[0m[38;2;128;128;128m[Verb] [Program] [0m[38;2;128;128;128m	Processing assembly: UnityEngine.UnityWebRequestAssetBundleModule...
+[0m[38;2;128;128;128m[Verb] [Program] [0m[38;2;128;128;128m	Processing assembly: UnityEngine.UnityWebRequestTextureModule...
+[0m[38;2;128;128;128m[Verb] [Program] [0m[38;2;128;128;128m	Processing assembly: UnityEngine.ImageConversionModule...
+[0m[38;2;128;128;128m[Verb] [Program] [0m[38;2;128;128;128m	Processing assembly: Unity.Profiling.Core...
+[0m[38;2;128;128;128m[Verb] [Program] [0m[38;2;128;128;128m	Processing assembly: UnityEngine.SpriteShapeModule...
+[0m[38;2;128;128;128m[Verb] [Program] [0m[38;2;128;128;128m	Processing assembly: Facebook.Unity.Settings...
+[0m[38;2;128;128;128m[Verb] [Program] [0m[38;2;128;128;128m	Processing assembly: SignInWithApple...
+[0m[38;2;128;128;128m[Verb] [Program] [0m[38;2;128;128;128m	Processing assembly: Unity.RenderPipeline.Universal.ShaderLibrary...
+[0m[38;2;128;128;128m[Verb] [Program] [0m[38;2;128;128;128m	Processing assembly: DebugHook...
+[0m[38;2;128;128;128m[Verb] [Program] [0m[38;2;128;128;128m	Processing assembly: Assembly-CSharp...
+[0m[38;2;128;128;128m[Verb] [Program] [0m[38;2;128;128;128m	Processing assembly: CriMw.CriWare.Mcdsp.Runtime...
+[0m[38;2;128;128;128m[Verb] [Program] [0m[38;2;128;128;128m	Processing assembly: CriMw.CriWare.Vp9.Runtime...
+[0m[38;2;128;128;128m[Verb] [Program] [0m[38;2;128;128;128m	Processing assembly: System.Runtime.Serialization...
+[0m[38;2;128;128;128m[Verb] [Program] [0m[38;2;128;128;128m	Processing assembly: Unity.Burst.Unsafe...
+[0m[38;2;128;128;128m[Verb] [Program] [0m[38;2;128;128;128m	Processing assembly: Unity.MemoryProfiler...
+[0m[38;2;128;128;128m[Verb] [Program] [0m[38;2;128;128;128m	Processing assembly: System.Runtime.CompilerServices.Unsafe...
+[0m[38;2;128;128;128m[Verb] [Program] [0m[38;2;128;128;128m	Processing assembly: System.Xml.Linq...
+[0m[38;2;128;128;128m[Verb] [Program] [0m[38;2;128;128;128m	Processing assembly: Steamworks.NET.Assembly...
+[0m[38;2;128;128;128m[Verb] [Program] [0m[38;2;128;128;128m	Processing assembly: System.Configuration...
+[0m[38;2;128;128;128m[Verb] [Program] [0m[38;2;128;128;128m	Processing assembly: Facebook.Unity.Android...
+[0m[38;2;128;128;128m[Verb] [Program] [0m[38;2;128;128;128m	Processing assembly: __Generated...
+[0m[38;2;128;128;128m[Verb] [Program] [0m[38;2;128;128;128m	Processing internal calls...
+[0m[38;2;128;128;128m[Verb] [Program] [0m[38;2;128;128;128m		Registered 0 internal call targets, of which 0 are ambiguous
+[0m[38;2;128;128;128m[Verb] [Program] [0m[38;2;128;128;128m	Processing concrete generic methods...
+[0m[38;2;173;216;230m[Info] [Program] [0m[38;2;173;216;230mApplication model created in 7728.655ms
+[0m[38;2;173;216;230m[Info] [Program] [0m[38;2;173;216;230mPre-processing processing layers...
+[0m[38;2;173;216;230m[Info] [Program] [0m[38;2;173;216;230mInvoking processing layers...
+[0m[38;2;173;216;230m[Info] [Program] [0m[38;2;173;216;230mOutputting as DLL files with IL Recovery to /home/user/work/cpp_719_out...
+[0m[38;2;173;216;230m[Info] [Program] [0m[38;2;173;216;230mFinding key function addresses...
+[0m[38;2;128;128;128m[Verb] [Program] [0m[38;2;128;128;128m	Looking for Type System.Exception, Method get_Message...
+[0m[38;2;128;128;128m[Verb] [Program] [0m[38;2;128;128;128m		Type Located. Ensuring method exists...
+[0m[38;2;128;128;128m[Verb] [Program] [0m[38;2;128;128;128m		Target Method Located at 118850872. Taking first CALL as the (version-specific) metadata initialization function...
+[0m[38;2;128;128;128m[Verb] [Program] [0m[38;2;128;128;128m		il2cpp_codegen_initialize_runtime_metadata => 0x46E5A3C
+[0m[38;2;128;128;128m[Verb] [Program] [0m[38;2;128;128;128m	Looking for Exported il2cpp_object_new function...[0m[38;2;128;128;128mFound at 0x46AA8C0
+[0m[38;2;128;128;128m[Verb] [Program] [0m[38;2;128;128;128m	Looking for Exported il2cpp_type_get_object function...[0m[38;2;128;128;128mFound at 0x46AA998
+[0m[38;2;128;128;128m[Verb] [Program] [0m[38;2;128;128;128m	Looking for Exported il2cpp_resolve_icall function...[0m[38;2;128;128;128mFound at 0x46A9F84
+[0m[38;2;128;128;128m[Verb] [Program] [0m[38;2;128;128;128m	Looking for Exported il2cpp_string_new function...[0m[38;2;128;128;128mFound at 0x46AA924
+[0m[38;2;128;128;128m[Verb] [Program] [0m[38;2;128;128;128m	Looking for Exported il2cpp_string_new_wrapper function...[0m[38;2;128;128;128mFound at 0x46AA928
+[0m[38;2;128;128;128m[Verb] [Program] [0m[38;2;128;128;128m	Looking for Exported il2cpp_value_box function...[0m[38;2;128;128;128mFound at 0x46AA8E4
+[0m[38;2;128;128;128m[Verb] [Program] [0m[38;2;128;128;128m	Looking for Exported il2cpp_object_unbox function...[0m[38;2;128;128;128mFound at 0x46AA8E0
+[0m[38;2;128;128;128m[Verb] [Program] [0m[38;2;128;128;128m	Looking for Exported il2cpp_raise_exception function...[0m[38;2;128;128;128mFound at 0x46AA514
+[0m[38;2;128;128;128m[Verb] [Program] [0m[38;2;128;128;128m	Looking for Exported il2cpp_runtime_class_init function...[0m[38;2;128;128;128mFound at 0x46AA90C
+[0m[38;2;128;128;128m[Verb] [Program] [0m[38;2;128;128;128m	Looking for Exported il2cpp_array_new_specific function...[0m[38;2;128;128;128mFound at 0x46A9FA0
+[0m[38;2;128;128;128m[Verb] [Program] [0m[38;2;128;128;128m	Trying to use System.Type::IsInstanceOfType to find il2cpp::vm::Object::IsInst...[0m[38;2;128;128;128mIsInstanceOfType found at 0x713CD9C...[0m[38;2;128;128;128mSuccess. IsInst found at 0x46E5B6C
+[0m[38;2;128;128;128m[Verb] [Program] [0m[38;2;128;128;128m	Mapping il2cpp_object_new to vm::Object::New...[0m[38;2;128;128;128mFound at 0x46D72C4
+[0m[38;2;128;128;128m[Verb] [Program] [0m[38;2;128;128;128m	Looking for il2cpp_codegen_object_new as a thunk of vm::Object::New...[0m[38;2;128;128;128mFound at 0x46E5C80
+[0m[38;2;128;128;128m[Verb] [Program] [0m[38;2;128;128;128m	Mapping il2cpp_resolve_icall to Reflection::GetTypeObject...[0m[38;2;128;128;128mFound at 0x46D8E94
+[0m[38;2;128;128;128m[Verb] [Program] [0m[38;2;128;128;128m	Mapping il2cpp_resolve_icall to InternalCalls::Resolve...[0m[38;2;128;128;128mFound at 0x472F3E0
+[0m[38;2;128;128;128m[Verb] [Program] [0m[38;2;128;128;128m	Mapping il2cpp_string_new to String::New...[0m[38;2;128;128;128mFound at 0x46CA598
+[0m[38;2;128;128;128m[Verb] [Program] [0m[38;2;128;128;128m	Mapping il2cpp_string_new_wrapper to String::NewWrapper...[0m[38;2;128;128;128mFound at 0x46CA598
+[0m[38;2;128;128;128m[Verb] [Program] [0m[38;2;128;128;128m	Mapping String::NewWrapper to il2cpp_codegen_string_new_wrapper...[0m[38;2;128;128;128mFound at 0x46AA924
+[0m[38;2;128;128;128m[Verb] [Program] [0m[38;2;128;128;128m	Mapping il2cpp_value_box to Object::Box...[0m[38;2;128;128;128mFound at 0x46D7220
+[0m[38;2;128;128;128m[Verb] [Program] [0m[38;2;128;128;128m	Mapping il2cpp_object_unbox to Object::Unbox...[0m[38;2;128;128;128mFound at 0x46D7720
+[0m[38;2;128;128;128m[Verb] [Program] [0m[38;2;128;128;128m	Mapping il2cpp_raise_exception to il2cpp::vm::Exception::Raise...[0m[38;2;128;128;128mFound at 0x472DD90
+[0m[38;2;128;128;128m[Verb] [Program] [0m[38;2;128;128;128m	Mapping il2cpp::vm::Exception::Raise to il2cpp_codegen_raise_exception...[0m[38;2;128;128;128mFound at 0x0
+[0m[38;2;128;128;128m[Verb] [Program] [0m[38;2;128;128;128m	Looking for il2cpp_codegen_initialize_runtime_metadata_inline as a thunk of the metadata init...[0m[38;2;128;128;128mFound at 0x0
+[0m[38;2;128;128;128m[Verb] [Program] [0m[38;2;128;128;128m	Mapping il2cpp_runtime_class_init to il2cpp:vm::Runtime::ClassInit...[0m[38;2;128;128;128mFound at 0x46FF958
+[0m[38;2;128;128;128m[Verb] [Program] [0m[38;2;128;128;128m	Looking for il2cpp_codegen_runtime_class_init as a thunk of Runtime::ClassInit...[0m[38;2;128;128;128mFound at 0x46E5B6C
+[0m[38;2;128;128;128m[Verb] [Program] [0m[38;2;128;128;128m	Mapping il2cpp_array_new_specific to vm::Array::NewSpecific...[0m[38;2;128;128;128mFound at 0x46D6D0C
+[0m[38;2;128;128;128m[Verb] [Program] [0m[38;2;128;128;128m	Looking for SzArrayNew as a thunk function proxying Array::NewSpecific...[0m[38;2;128;128;128mFound at 0x46E5ADC
+[0m[38;2;173;216;230m[Info] [Program] [0m[38;2;173;216;230mKey function addresses found in 2540.3367ms
+[0m[38;2;128;128;128m[Verb] [DllOutput] [0m[38;2;128;128;128mBuilding stub assemblies...[0m[38;2;128;128;128m196.3ms
+[0m[38;2;128;128;128m[Verb] [DllOutput] [0m[38;2;128;128;128mConfiguring inheritance and generics...[0m[38;2;128;128;128m278.5ms
+[0m[38;2;128;128;128m[Verb] [DllOutput] [0m[38;2;128;128;128mAdding fields, methods, properties, and events (in parallel)...[0m[38;2;128;128;128m5336.3ms
+[0m[38;2;128;128;128m[Verb] [DllOutput] [0m[38;2;128;128;128mAdding custom attributes to all of the above...[0m[38;2;128;128;128m999.9ms
+[0m[38;2;128;128;128m[Verb] [DllOutput] [0m[38;2;128;128;128mFilling method bodies (in parallel)...[0m[38;2;139;0;0mDecompiling KeyValuePair::.ctor failed: System.ArgumentException: Expected 0 type arguments but 1 were given.
+   at AsmResolver.DotNet.MethodSpecification..ctor(IMethodDefOrRef method, GenericInstanceMethodSignature signature, Boolean verify)
+   at AsmResolver.DotNet.MethodSpecification..ctor(IMethodDefOrRef method, GenericInstanceMethodSignature signature)
+   at AsmResolver.DotNet.MethodExtensions.MakeGenericInstanceMethod(IMethodDefOrRef self, IEnumerable`1 arguments)
+   at Cpp2IL.Core.Utils.AsmResolver.ContextToMethodDescriptor.ToMethodDescriptor(ConcreteGenericMethodAnalysisContext context) in /home/user/work/tools/cpp2il_src/Cpp2IL.Core/Utils/AsmResolver/ContextToMethodDescriptor.cs:line 44
+   at Cpp2IL.Core.Utils.AsmResolver.ContextToMethodDescriptor.ToMethodDescriptor(MethodAnalysisContext context) in /home/user/work/tools/cpp2il_src/Cpp2IL.Core/Utils/AsmResolver/ContextToMethodDescriptor.cs:line 27
+   at Cpp2IL.Core.IlGenerator.GenerateInstructions(Instruction instruction, MethodAnalysisContext context, MethodDefinit…
+[0m[38;2;139;0;0m[Fail] [Program] [0m[38;2;139;0;0mDecompiling RequestResultEventArgs::HeaderString failed: System.ArgumentException: Expected 0 type arguments but 1 were given.
+   at AsmResolver.DotNet.MethodSpecification..ctor(IMethodDefOrRef method, GenericInstanceMethodSignature signature, Boolean verify)
+   at AsmResolver.DotNet.MethodSpecification..ctor(IMethodDefOrRef method, GenericInstanceMethodSignature signature)
+   at AsmResolver.DotNet.MethodExtensions.MakeGenericInstanceMethod(IMethodDefOrRef self, IEnumerable`1 arguments)
+   at Cpp2IL.Core.Utils.AsmResolver.ContextToMethodDescriptor.ToMethodDescriptor(ConcreteGenericMethodAnalysisContext context) in /home/user/work/tools/cpp2il_src/Cpp2IL.Core/Utils/AsmResolver/ContextToMethodDescriptor.cs:line 44
+   at Cpp2IL.Core.Utils.AsmResolver.ContextToMethodDescriptor.ToMethodDescriptor(MethodAnalysisContext context) in /home/user/work/tools/cpp2il_src/Cpp2IL.Core/Utils/AsmResolver/ContextToMethodDescriptor.cs:line 27
+   at Cpp2IL.Core.IlGenerator.GenerateInstructions(Instruction instruction, MethodAnalysisContext context, MethodDefinit…
+[0m[38;2;139;0;0m[Fail] [Program] [0m[38;2;139;0;0mDecompiling OnFailToRegisterForRemoteNotificationsEventHandler::EndInvoke failed: System.ArgumentException: Expected 0 type arguments but 2 were given.
+   at AsmResolver.DotNet.MethodSpecification..ctor(IMethodDefOrRef method, GenericInstanceMethodSignature signature, Boolean verify)
+   at AsmResolver.DotNet.MethodSpecification..ctor(IMethodDefOrRef method, GenericInstanceMethodSignature signature)
+   at AsmResolver.DotNet.MethodExtensions.MakeGenericInstanceMethod(IMethodDefOrRef self, IEnumerable`1 arguments)
+   at Cpp2IL.Core.Utils.AsmResolver.ContextToMethodDescriptor.ToMethodDescriptor(ConcreteGenericMethodAnalysisContext context) in /home/user/work/tools/cpp2il_src/Cpp2IL.Core/Utils/AsmResolver/ContextToMethodDescriptor.cs:line 44
+   at Cpp2IL.Core.IlGenerator.GenerateInstructions(Instruction instruction, MethodAnalysisContext context, MethodDefinition method, Dictionary`2 locals, IMethodDescriptor writeLine) in /home/user/work/tools/cpp2il_src/Cpp2IL.Core/IlGenerator.cs:line 401
+   at Cpp2IL.Core.IlGenerator.GenerateIl(MethodAnalysisContext context, MethodDef…
+[0m[38;2;139;0;0m[Fail] [Program] [0m[38;2;139;0;0mDecompiling <>c::.cctor failed: System.ArgumentException: Expected 0 type arguments but 2 were given.
+   at AsmResolver.DotNet.MethodSpecification..ctor(IMethodDefOrRef method, GenericInstanceMethodSignature signature, Boolean verify)
+   at AsmResolver.DotNet.MethodSpecification..ctor(IMethodDefOrRef method, GenericInstanceMethodSignature signature)
+   at AsmResolver.DotNet.MethodExtensions.MakeGenericInstanceMethod(IMethodDefOrRef self, IEnumerable`1 arguments)
+   at Cpp2IL.Core.Utils.AsmResolver.ContextToMethodDescriptor.ToMethodDescriptor(ConcreteGenericMethodAnalysisContext context) in /home/user/work/tools/cpp2il_src/Cpp2IL.Core/Utils/AsmResolver/ContextToMethodDescriptor.cs:line 44
+   at Cpp2IL.Core.IlGenerator.GenerateInstructions(Instruction instruction, MethodAnalysisContext context, MethodDefinition method, Dictionary`2 locals, IMethodDescriptor writeLine) in /home/user/work/tools/cpp2il_src/Cpp2IL.Core/IlGenerator.cs:line 401
+   at Cpp2IL.Core.IlGenerator.GenerateIl(MethodAnalysisContext context, MethodDef…
+[0m[38;2;139;0;0m[Fail] [Program] [0m[38;2;139;0;0mDecompiling <>c::.ctor failed: System.ArgumentException: Expected 0 type arguments but 3 were given.
+   at AsmResolver.DotNet.MethodSpecification..ctor(IMethodDefOrRef method, GenericInstanceMethodSignature signature, Boolean verify)
+   at AsmResolver.DotNet.MethodSpecification..ctor(IMethodDefOrRef method, GenericInstanceMethodSignature signature)
+   at AsmResolver.DotNet.MethodExtensions.MakeGenericInstanceMethod(IMethodDefOrRef self, IEnumerable`1 arguments)
+   at Cpp2IL.Core.Utils.AsmResolver.ContextToMethodDescriptor.ToMethodDescriptor(ConcreteGenericMethodAnalysisContext context) in /home/user/work/tools/cpp2il_src/Cpp2IL.Core/Utils/AsmResolver/ContextToMethodDescriptor.cs:line 44
+   at Cpp2IL.Core.IlGenerator.GenerateInstructions(Instruction instruction, MethodAnalysisContext context, MethodDefinition method, Dictionary`2 locals, IMethodDescriptor writeLine) in /home/user/work/tools/cpp2il_src/Cpp2IL.Core/IlGenerator.cs:line 401
+   at Cpp2IL.Core.IlGenerator.GenerateIl(MethodAnalysisContext context, MethodDef…
+[0m[38;2;139;0;0m[Fail] [Program] [0m[38;2;139;0;0mDecompiling <>c::<CallbackOnRequestResult>b__34_0 failed: System.ArgumentException: Expected 0 type arguments but 3 were given.
+   at AsmResolver.DotNet.MethodSpecification..ctor(IMethodDefOrRef method, GenericInstanceMethodSignature signature, Boolean verify)
+   at AsmResolver.DotNet.MethodSpecification..ctor(IMethodDefOrRef method, GenericInstanceMethodSignature signature)
+   at AsmResolver.DotNet.MethodExtensions.MakeGenericInstanceMethod(IMethodDefOrRef self, IEnumerable`1 arguments)
+   at Cpp2IL.Core.Utils.AsmResolver.ContextToMethodDescriptor.ToMethodDescriptor(ConcreteGenericMethodAnalysisContext context) in /home/user/work/tools/cpp2il_src/Cpp2IL.Core/Utils/AsmResolver/ContextToMethodDescriptor.cs:line 44
+   at Cpp2IL.Core.IlGenerator.GenerateInstructions(Instruction instruction, MethodAnalysisContext context, MethodDefinition method, Dictionary`2 locals, IMethodDescriptor writeLine) in /home/user/work/tools/cpp2il_src/Cpp2IL.Core/IlGenerator.cs:line 401
+   at Cpp2IL.Core.IlGenerator.GenerateIl(MethodAnalysisContext context, MethodDef…
+[0m[38;2;139;0;0m[Fail] [Program] [0m[38;2;139;0;0mDecompiling StandaloneSimulator.CourseEventParam::get_CourseEventCorner failed: System.ArgumentException: Expected 0 type arguments but 1 were given.
+   at AsmResolver.DotNet.MethodSpecification..ctor(IMethodDefOrRef method, GenericInstanceMethodSignature signature, Boolean verify)
+   at AsmResolver.DotNet.MethodSpecification..ctor(IMethodDefOrRef method, GenericInstanceMethodSignature signature)
+   at AsmResolver.DotNet.MethodExtensions.MakeGenericInstanceMethod(IMethodDefOrRef self, IEnumerable`1 arguments)
+   at Cpp2IL.Core.Utils.AsmResolver.ContextToMethodDescriptor.ToMethodDescriptor(ConcreteGenericMethodAnalysisContext context) in /home/user/work/tools/cpp2il_src/Cpp2IL.Core/Utils/AsmResolver/ContextToMethodDescriptor.cs:line 44
+   at Cpp2IL.Core.IlGenerator.GenerateInstructions(Instruction instruction, MethodAnalysisContext context, MethodDefinition method, Dictionary`2 locals, IMethodDescriptor writeLine) in /home/user/work/tools/cpp2il_src/Cpp2IL.Core/IlGenerator.cs:line 401
+   at Cpp2IL.Core.IlGenerator.GenerateIl(MethodAnalysisContext context, MethodDef…
+[0m[38;2;139;0;0m[Fail] [Program] [0m[38;2;139;0;0mDecompiling StandaloneSimulator.CourseEventParam::set_CourseEventCorner failed: System.ArgumentException: Expected 0 type arguments but 1 were given.
+   at AsmResolver.DotNet.MethodSpecification..ctor(IMethodDefOrRef method, GenericInstanceMethodSignature signature, Boolean verify)
+   at AsmResolver.DotNet.MethodSpecification..ctor(IMethodDefOrRef method, GenericInstanceMethodSignature signature)
+   at AsmResolver.DotNet.MethodExtensions.MakeGenericInstanceMethod(IMethodDefOrRef self, IEnumerable`1 arguments)
+   at Cpp2IL.Core.Utils.AsmResolver.ContextToMethodDescriptor.ToMethodDescriptor(ConcreteGenericMethodAnalysisContext context) in /home/user/work/tools/cpp2il_src/Cpp2IL.Core/Utils/AsmResolver/ContextToMethodDescriptor.cs:line 44
+   at Cpp2IL.Core.IlGenerator.GenerateInstructions(Instruction instruction, MethodAnalysisContext context, MethodDefinition method, Dictionary`2 locals, IMethodDescriptor writeLine) in /home/user/work/tools/cpp2il_src/Cpp2IL.Core/IlGenerator.cs:line 401
+   at Cpp2IL.Core.IlGenerator.GenerateIl(MethodAnalysisContext context, MethodDef…
+[0m[38;2;139;0;0m[Fail] [Program] [0m[38;2;139;0;0mDecompiling StandaloneSimulator.CourseEventParam::set_IsExistLastStraightEvent failed: System.ArgumentException: Expected 0 type arguments but 1 were given.
+   at AsmResolver.DotNet.MethodSpecification..ctor(IMethodDefOrRef method, GenericInstanceMethodSignature signature, Boolean verify)
+   at AsmResolver.DotNet.MethodSpecification..ctor(IMethodDefOrRef method, GenericInstanceMethodSignature signature)
+   at AsmResolver.DotNet.MethodExtensions.MakeGenericInstanceMethod(IMethodDefOrRef self, IEnumerable`1 arguments)
+   at Cpp2IL.Core.Utils.AsmResolver.ContextToMethodDescriptor.ToMethodDescriptor(ConcreteGenericMethodAnalysisContext context) in /home/user/work/tools/cpp2il_src/Cpp2IL.Core/Utils/AsmResolver/ContextToMethodDescriptor.cs:line 44
+   at Cpp2IL.Core.IlGenerator.GenerateInstructions(Instruction instruction, MethodAnalysisContext context, MethodDefinition method, Dictionary`2 locals, IMethodDescriptor writeLine) in /home/user/work/tools/cpp2il_src/Cpp2IL.Core/IlGenerator.cs:line 401
+   at Cpp2IL.Core.IlGenerator.GenerateIl(MethodAnalysisContext context, MethodDef…
+[0m[38;2;139;0;0m[Fail] [Program] [0m[38;2;139;0;0mDecompiling StandaloneSimulator.CourseEventParam::.ctor failed: System.ArgumentException: Expected 0 type arguments but 1 were given.
+   at AsmResolver.DotNet.MethodSpecification..ctor(IMethodDefOrRef method, GenericInstanceMethodSignature signature, Boolean verify)
+   at AsmResolver.DotNet.MethodSpecification..ctor(IMethodDefOrRef method, GenericInstanceMethodSignature signature)
+   at AsmResolver.DotNet.MethodExtensions.MakeGenericInstanceMethod(IMethodDefOrRef self, IEnumerable`1 arguments)
+   at Cpp2IL.Core.Utils.AsmResolver.ContextToMethodDescriptor.ToMethodDescriptor(ConcreteGenericMethodAnalysisContext context) in /home/user/work/tools/cpp2il_src/Cpp2IL.Core/Utils/AsmResolver/ContextToMethodDescriptor.cs:line 44
+   at Cpp2IL.Core.IlGenerator.GenerateInstructions(Instruction instruction, MethodAnalysisContext context, MethodDefinition method, Dictionary`2 locals, IMethodDescriptor writeLine) in /home/user/work/tools/cpp2il_src/Cpp2IL.Core/IlGenerator.cs:line 401
+   at Cpp2IL.Core.IlGenerator.GenerateIl(MethodAnalysisContext context, MethodDef…
+[0m[38;2;139;0;0m[Fail] [Program] [0m[38;2;139;0;0mDecompiling StandaloneSimulator.CourseEventParam::InitCourseEvent failed: System.ArgumentException: Expected 0 type arguments but 1 were given.
+   at AsmResolver.DotNet.MethodSpecification..ctor(IMethodDefOrRef method, GenericInstanceMethodSignature signature, Boolean verify)
+   at AsmResolver.DotNet.MethodSpecification..ctor(IMethodDefOrRef method, GenericInstanceMethodSignature signature)
+   at AsmResolver.DotNet.MethodExtensions.MakeGenericInstanceMethod(IMethodDefOrRef self, IEnumerable`1 arguments)
+   at Cpp2IL.Core.Utils.AsmResolver.ContextToMethodDescriptor.ToMethodDescriptor(ConcreteGenericMethodAnalysisContext context) in /home/user/work/tools/cpp2il_src/Cpp2IL.Core/Utils/AsmResolver/ContextToMethodDescriptor.cs:line 44
+   at Cpp2IL.Core.IlGenerator.GenerateInstructions(Instruction instruction, MethodAnalysisContext context, MethodDefinition method, Dictionary`2 locals, IMethodDescriptor writeLine) in /home/user/work/tools/cpp2il_src/Cpp2IL.Core/IlGenerator.cs:line 401
+   at Cpp2IL.Core.IlGenerator.GenerateIl(MethodAnalysisContext context, MethodDef…
+[0m[38;2;139;0;0m[Fail] [Program] [0m[38;2;139;0;0mDecompiling <>c::.cctor failed: System.ArgumentException: Expected 0 type arguments but 1 were given.
+   at AsmResolver.DotNet.MethodSpecification..ctor(IMethodDefOrRef method, GenericInstanceMethodSignature signature, Boolean verify)
+   at AsmResolver.DotNet.MethodSpecification..ctor(IMethodDefOrRef method, GenericInstanceMethodSignature signature)
+   at AsmResolver.DotNet.MethodExtensions.MakeGenericInstanceMethod(IMethodDefOrRef self, IEnumerable`1 arguments)
+   at Cpp2IL.Core.Utils.AsmResolver.ContextToMethodDescriptor.ToMethodDescriptor(ConcreteGenericMethodAnalysisContext context) in /home/user/work/tools/cpp2il_src/Cpp2IL.Core/Utils/AsmResolver/ContextToMethodDescriptor.cs:line 44
+   at Cpp2IL.Core.IlGenerator.GenerateInstructions(Instruction instruction, MethodAnalysisContext context, MethodDefinition method, Dictionary`2 locals, IMethodDescriptor writeLine) in /home/user/work/tools/cpp2il_src/Cpp2IL.Core/IlGenerator.cs:line 401
+   at Cpp2IL.Core.IlGenerator.GenerateIl(MethodAnalysisContext context, MethodDef…
+[0m[38;2;139;0;0m[Fail] [Program] [0m[38;2;139;0;0mDecompiling <>c::<CalcGutsOrder>b__0_0 failed: System.ArgumentException: Expected 0 type arguments but 1 were given.
+   at AsmResolver.DotNet.MethodSpecification..ctor(IMethodDefOrRef method, GenericInstanceMethodSignature signature, Boolean verify)
+   at AsmResolver.DotNet.MethodSpecification..ctor(IMethodDefOrRef method, GenericInstanceMethodSignature signature)
+   at AsmResolver.DotNet.MethodExtensions.MakeGenericInstanceMethod(IMethodDefOrRef self, IEnumerable`1 arguments)
+   at Cpp2IL.Core.Utils.AsmResolver.ContextToMethodDescriptor.ToMethodDescriptor(ConcreteGenericMethodAnalysisContext context) in /home/user/work/tools/cpp2il_src/Cpp2IL.Core/Utils/AsmResolver/ContextToMethodDescriptor.cs:line 44
+   at Cpp2IL.Core.IlGenerator.GenerateInstructions(Instruction instruction, MethodAnalysisContext context, MethodDefinition method, Dictionary`2 locals, IMethodDescriptor writeLine) in /home/user/work/tools/cpp2il_src/Cpp2IL.Core/IlGenerator.cs:line 401
+   at Cpp2IL.Core.IlGenerator.GenerateIl(MethodAnalysisContext context, MethodDef…
+[0m[38;2;139;0;0m[Fail] [Program] [0m[38;2;139;0;0mDecompiling StandaloneSimulator.RaceSimulateData::GetCurrentTimeDataFromCache failed: System.ArgumentException: Expected 0 type arguments but 1 were given.
+   at AsmResolver.DotNet.MethodSpecification..ctor(IMethodDefOrRef method, GenericInstanceMethodSignature signature, Boolean verify)
+   at AsmResolver.DotNet.MethodSpecification..ctor(IMethodDefOrRef method, GenericInstanceMethodSignature signature)
+   at AsmResolver.DotNet.MethodExtensions.MakeGenericInstanceMethod(IMethodDefOrRef self, IEnumerable`1 arguments)
+   at Cpp2IL.Core.IlGenerator.GenerateInstructions(Instruction instruction, MethodAnalysisContext context, MethodDefinition method, Dictionary`2 locals, IMethodDescriptor writeLine) in /home/user/work/tools/cpp2il_src/Cpp2IL.Core/IlGenerator.cs:line 401
+   at Cpp2IL.Core.IlGenerator.GenerateIl(MethodAnalysisContext context, MethodDefinition definition) in /home/user/work/tools/cpp2il_src/Cpp2IL.Core/IlGenerator.cs:line 143
+   at Cpp2IL.Core.OutputFormats.AsmResolverDllOutputFormatIlRecovery.FillMethodBody(MethodDefinition methodDefinition, MethodAnalysisConte…
+[0m[38;2;139;0;0m[Fail] [Program] [0m[38;2;139;0;0mDecompiling StandaloneSimulator.RaceSimulateData::GetDistanceFormCache failed: System.ArgumentException: Expected 0 type arguments but 1 were given.
+   at AsmResolver.DotNet.MethodSpecification..ctor(IMethodDefOrRef method, GenericInstanceMethodSignature signature, Boolean verify)
+   at AsmResolver.DotNet.MethodSpecification..ctor(IMethodDefOrRef method, GenericInstanceMethodSignature signature)
+   at AsmResolver.DotNet.MethodExtensions.MakeGenericInstanceMethod(IMethodDefOrRef self, IEnumerable`1 arguments)
+   at Cpp2IL.Core.IlGenerator.GenerateInstructions(Instruction instruction, MethodAnalysisContext context, MethodDefinition method, Dictionary`2 locals, IMethodDescriptor writeLine) in /home/user/work/tools/cpp2il_src/Cpp2IL.Core/IlGenerator.cs:line 401
+   at Cpp2IL.Core.IlGenerator.GenerateIl(MethodAnalysisContext context, MethodDefinition definition) in /home/user/work/tools/cpp2il_src/Cpp2IL.Core/IlGenerator.cs:line 143
+   at Cpp2IL.Core.OutputFormats.AsmResolverDllOutputFormatIlRecovery.FillMethodBody(MethodDefinition methodDefinition, MethodAnalysisConte…
+[0m[38;2;139;0;0m[Fail] [Program] [0m[38;2;139;0;0mDecompiling StandaloneSimulator.RaceSimulateData::GetLanePositionFromCache failed: System.ArgumentException: Expected 0 type arguments but 1 were given.
+   at AsmResolver.DotNet.MethodSpecification..ctor(IMethodDefOrRef method, GenericInstanceMethodSignature signature, Boolean verify)
+   at AsmResolver.DotNet.MethodSpecification..ctor(IMethodDefOrRef method, GenericInstanceMethodSignature signature)
+   at AsmResolver.DotNet.MethodExtensions.MakeGenericInstanceMethod(IMethodDefOrRef self, IEnumerable`1 arguments)
+   at Cpp2IL.Core.IlGenerator.GenerateInstructions(Instruction instruction, MethodAnalysisContext context, MethodDefinition method, Dictionary`2 locals, IMethodDescriptor writeLine) in /home/user/work/tools/cpp2il_src/Cpp2IL.Core/IlGenerator.cs:line 401
+   at Cpp2IL.Core.IlGenerator.GenerateIl(MethodAnalysisContext context, MethodDefinition definition) in /home/user/work/tools/cpp2il_src/Cpp2IL.Core/IlGenerator.cs:line 143
+   at Cpp2IL.Core.OutputFormats.AsmResolverDllOutputFormatIlRecovery.FillMethodBody(MethodDefinition methodDefinition, MethodAnalysisConte…
+[0m[38;2;139;0;0m[Fail] [Program] [0m[38;2;139;0;0mDecompiling <>c::<Serialize>b__13_0 failed: System.ArgumentException: Expected 0 type arguments but 1 were given.
+   at AsmResolver.DotNet.MethodSpecification..ctor(IMethodDefOrRef method, GenericInstanceMethodSignature signature, Boolean verify)
+   at AsmResolver.DotNet.MethodSpecification..ctor(IMethodDefOrRef method, GenericInstanceMethodSignature signature)
+   at AsmResolver.DotNet.MethodExtensions.MakeGenericInstanceMethod(IMethodDefOrRef self, IEnumerable`1 arguments)
+   at Cpp2IL.Core.IlGenerator.GenerateInstructions(Instruction instruction, MethodAnalysisContext context, MethodDefinition method, Dictionary`2 locals, IMethodDescriptor writeLine) in /home/user/work/tools/cpp2il_src/Cpp2IL.Core/IlGenerator.cs:line 401
+   at Cpp2IL.Core.IlGenerator.GenerateIl(MethodAnalysisContext context, MethodDefinition definition) in /home/user/work/tools/cpp2il_src/Cpp2IL.Core/IlGenerator.cs:line 143
+   at Cpp2IL.Core.OutputFormats.AsmResolverDllOutputFormatIlRecovery.FillMethodBody(MethodDefinition methodDefinition, MethodAnalysisConte…
+[0m[38;2;139;0;0m[Fail] [Program] [0m[38;2;139;0;0mDecompiling <>c__DisplayClass1_0::<GetLevelCoef>b__0 failed: System.ArgumentException: Expected 0 type arguments but 1 were given.
+   at AsmResolver.DotNet.MethodSpecification..ctor(IMethodDefOrRef method, GenericInstanceMethodSignature signature, Boolean verify)
+   at AsmResolver.DotNet.MethodSpecification..ctor(IMethodDefOrRef method, GenericInstanceMethodSignature signature)
+   at AsmResolver.DotNet.MethodExtensions.MakeGenericInstanceMethod(IMethodDefOrRef self, IEnumerable`1 arguments)
+   at Cpp2IL.Core.IlGenerator.GenerateInstructions(Instruction instruction, MethodAnalysisContext context, MethodDefinition method, Dictionary`2 locals, IMethodDescriptor writeLine) in /home/user/work/tools/cpp2il_src/Cpp2IL.Core/IlGenerator.cs:line 401
+   at Cpp2IL.Core.IlGenerator.GenerateIl(MethodAnalysisContext context, MethodDefinition definition) in /home/user/work/tools/cpp2il_src/Cpp2IL.Core/IlGenerator.cs:line 143
+   at Cpp2IL.Core.OutputFormats.AsmResolverDllOutputFormatIlRecovery.FillMethodBody(MethodDefinition methodDefinition, MethodAnalysisConte…
+[0m[38;2;139;0;0m[Fail] [Program] [0m[38;2;139;0;0mDecompiling StandaloneSimulator.SkillTriggerCreatorSimulate::CreateTriggerTagList failed: System.ArgumentException: Expected 0 type arguments but 1 were given.
+   at AsmResolver.DotNet.MethodSpecification..ctor(IMethodDefOrRef method, GenericInstanceMethodSignature signature, Boolean verify)
+   at AsmResolver.DotNet.MethodSpecification..ctor(IMethodDefOrRef method, GenericInstanceMethodSignature signature)
+   at AsmResolver.DotNet.MethodExtensions.MakeGenericInstanceMethod(IMethodDefOrRef self, IEnumerable`1 arguments)
+   at Cpp2IL.Core.IlGenerator.GenerateInstructions(Instruction instruction, MethodAnalysisContext context, MethodDefinition method, Dictionary`2 locals, IMethodDescriptor writeLine) in /home/user/work/tools/cpp2il_src/Cpp2IL.Core/IlGenerator.cs:line 401
+   at Cpp2IL.Core.IlGenerator.GenerateIl(MethodAnalysisContext context, MethodDefinition definition) in /home/user/work/tools/cpp2il_src/Cpp2IL.Core/IlGenerator.cs:line 143
+   at Cpp2IL.Core.OutputFormats.AsmResolverDllOutputFormatIlRecovery.FillMethodBody(MethodDefinition methodDefinition, MethodAnalysisConte…
+[0m[38;2;139;0;0m[Fail] [Program] [0m[38;2;139;0;0mDecompiling StandaloneSimulator.ScoreData::.ctor failed: System.ArgumentException: Expected 0 type arguments but 1 were given.
+   at AsmResolver.DotNet.MethodSpecification..ctor(IMethodDefOrRef method, GenericInstanceMethodSignature signature, Boolean verify)
+   at AsmResolver.DotNet.MethodSpecification..ctor(IMethodDefOrRef method, GenericInstanceMethodSignature signature)
+   at AsmResolver.DotNet.MethodExtensions.MakeGenericInstanceMethod(IMethodDefOrRef self, IEnumerable`1 arguments)
+   at Cpp2IL.Core.IlGenerator.GenerateInstructions(Instruction instruction, MethodAnalysisContext context, MethodDefinition method, Dictionary`2 locals, IMethodDescriptor writeLine) in /home/user/work/tools/cpp2il_src/Cpp2IL.Core/IlGenerator.cs:line 401
+   at Cpp2IL.Core.IlGenerator.GenerateIl(MethodAnalysisContext context, MethodDefinition definition) in /home/user/work/tools/cpp2il_src/Cpp2IL.Core/IlGenerator.cs:line 143
+   at Cpp2IL.Core.OutputFormats.AsmResolverDllOutputFormatIlRecovery.FillMethodBody(MethodDefinition methodDefinition, MethodAnalysisConte…
+[0m[38;2;139;0;0m[Fail] [Program] [0m[38;2;139;0;0mDecompiling StandaloneSimulator.ScoreData::.ctor failed: System.ArgumentException: Expected 0 type arguments but 1 were given.
+   at AsmResolver.DotNet.MethodSpecification..ctor(IMethodDefOrRef method, GenericInstanceMethodSignature signature, Boolean verify)
+   at AsmResolver.DotNet.MethodSpecification..ctor(IMethodDefOrRef method, GenericInstanceMethodSignature signature)
+   at AsmResolver.DotNet.MethodExtensions.MakeGenericInstanceMethod(IMethodDefOrRef self, IEnumerable`1 arguments)
+   at Cpp2IL.Core.IlGenerator.GenerateInstructions(Instruction instruction, MethodAnalysisContext context, MethodDefinition method, Dictionary`2 locals, IMethodDescriptor writeLine) in /home/user/work/tools/cpp2il_src/Cpp2IL.Core/IlGenerator.cs:line 401
+   at Cpp2IL.Core.IlGenerator.GenerateIl(MethodAnalysisContext context, MethodDefinition definition) in /home/user/work/tools/cpp2il_src/Cpp2IL.Core/IlGenerator.cs:line 143
+   at Cpp2IL.Core.OutputFormats.AsmResolverDllOutputFormatIlRecovery.FillMethodBody(MethodDefinition methodDefinition, MethodAnalysisConte…
+[0m[38;2;139;0;0m[Fail] [Program] [0m[38;2;139;0;0mDecompiling StandaloneSimulator.ScoreData::Add failed: System.ArgumentException: Expected 0 type arguments but 1 were given.
+   at AsmResolver.DotNet.MethodSpecification..ctor(IMethodDefOrRef method, GenericInstanceMethodSignature signature, Boolean verify)
+   at AsmResolver.DotNet.MethodSpecification..ctor(IMethodDefOrRef method, GenericInstanceMethodSignature signature)
+   at AsmResolver.DotNet.MethodExtensions.MakeGenericInstanceMethod(IMethodDefOrRef self, IEnumerable`1 arguments)
+   at Cpp2IL.Core.IlGenerator.GenerateInstructions(Instruction instruction, MethodAnalysisContext context, MethodDefinition method, Dictionary`2 locals, IMethodDescriptor writeLine) in /home/user/work/tools/cpp2il_src/Cpp2IL.Core/IlGenerator.cs:line 401
+   at Cpp2IL.Core.IlGenerator.GenerateIl(MethodAnalysisContext context, MethodDefinition definition) in /home/user/work/tools/cpp2il_src/Cpp2IL.Core/IlGenerator.cs:line 143
+   at Cpp2IL.Core.OutputFormats.AsmResolverDllOutputFormatIlRecovery.FillMethodBody(MethodDefinition methodDefinition, MethodAnalysisConte…
+[0m[38;2;139;0;0m[Fail] [Program] [0m[38;2;139;0;0mDecompiling UnityEngine.UI.ObjectPool`1::Get failed: System.ArgumentException: Expected 0 type arguments but 1 were given.
+   at AsmResolver.DotNet.MethodSpecification..ctor(IMethodDefOrRef method, GenericInstanceMethodSignature signature, Boolean verify)
+   at AsmResolver.DotNet.MethodSpecification..ctor(IMethodDefOrRef method, GenericInstanceMethodSignature signature)
+   at AsmResolver.DotNet.MethodExtensions.MakeGenericInstanceMethod(IMethodDefOrRef self, IEnumerable`1 arguments)
+   at Cpp2IL.Core.IlGenerator.GenerateInstructions(Instruction instruction, MethodAnalysisContext context, MethodDefinition method, Dictionary`2 locals, IMethodDescriptor writeLine) in /home/user/work/tools/cpp2il_src/Cpp2IL.Core/IlGenerator.cs:line 401
+   at Cpp2IL.Core.IlGenerator.GenerateIl(MethodAnalysisContext context, MethodDefinition definition) in /home/user/work/tools/cpp2il_src/Cpp2IL.Core/IlGenerator.cs:line 143
+   at Cpp2IL.Core.OutputFormats.AsmResolverDllOutputFormatIlRecovery.FillMethodBody(MethodDefinition methodDefinition, MethodAnalysisConte…
+[0m[38;2;139;0;0m[Fail] [Program] [0m[38;2;139;0;0mDecompiling Gallop.CutInPlayableAnimator::.ctor failed: System.ArgumentException: Expected 0 type arguments but 2 were given.
+   at AsmResolver.DotNet.MethodSpecification..ctor(IMethodDefOrRef method, GenericInstanceMethodSignature signature, Boolean verify)
+   at AsmResolver.DotNet.MethodSpecification..ctor(IMethodDefOrRef method, GenericInstanceMethodSignature signature)
+   at AsmResolver.DotNet.MethodExtensions.MakeGenericInstanceMethod(IMethodDefOrRef self, IEnumerable`1 arguments)
+   at Cpp2IL.Core.IlGenerator.GenerateInstructions(Instruction instruction, MethodAnalysisContext context, MethodDefinition method, Dictionary`2 locals, IMethodDescriptor writeLine) in /home/user/work/tools/cpp2il_src/Cpp2IL.Core/IlGenerator.cs:line 401
+   at Cpp2IL.Core.IlGenerator.GenerateIl(MethodAnalysisContext context, MethodDefinition definition) in /home/user/work/tools/cpp2il_src/Cpp2IL.Core/IlGenerator.cs:line 143
+   at Cpp2IL.Core.OutputFormats.AsmResolverDllOutputFormatIlRecovery.FillMethodBody(MethodDefinition methodDefinition, MethodAnalysisConte…
+[0m[38;2;139;0;0m[Fail] [Program] [0m[38;2;139;0;0mDecompiling Gallop.CutInPlayableAnimator::OnInitialize failed: System.ArgumentException: Expected 0 type arguments but 1 were given.
+   at AsmResolver.DotNet.MethodSpecification..ctor(IMethodDefOrRef method, GenericInstanceMethodSignature signature, Boolean verify)
+   at AsmResolver.DotNet.MethodSpecification..ctor(IMethodDefOrRef method, GenericInstanceMethodSignature signature)
+   at AsmResolver.DotNet.MethodExtensions.MakeGenericInstanceMethod(IMethodDefOrRef self, IEnumerable`1 arguments)
+   at Cpp2IL.Core.IlGenerator.GenerateInstructions(Instruction instruction, MethodAnalysisContext context, MethodDefinition method, Dictionary`2 locals, IMethodDescriptor writeLine) in /home/user/work/tools/cpp2il_src/Cpp2IL.Core/IlGenerator.cs:line 401
+   at Cpp2IL.Core.IlGenerator.GenerateIl(MethodAnalysisContext context, MethodDefinition definition) in /home/user/work/tools/cpp2il_src/Cpp2IL.Core/IlGenerator.cs:line 143
+   at Cpp2IL.Core.OutputFormats.AsmResolverDllOutputFormatIlRecovery.FillMethodBody(MethodDefinition methodDefinition, MethodAnalysisConte…
+[0m[38;2;139;0;0m[Fail] [Program] [0m[38;2;139;0;0mDecompiling Gallop.CutInPlayableAnimator::SetBlendTreeWeight failed: System.ArgumentException: Expected 0 type arguments but 1 were given.
+   at AsmResolver.DotNet.MethodSpecification..ctor(IMethodDefOrRef method, GenericInstanceMethodSignature signature, Boolean verify)
+   at AsmResolver.DotNet.MethodSpecification..ctor(IMethodDefOrRef method, GenericInstanceMethodSignature signature)
+   at AsmResolver.DotNet.MethodExtensions.MakeGenericInstanceMethod(IMethodDefOrRef self, IEnumerable`1 arguments)
+   at Cpp2IL.Core.IlGenerator.GenerateInstructions(Instruction instruction, MethodAnalysisContext context, MethodDefinition method, Dictionary`2 locals, IMethodDescriptor writeLine) in /home/user/work/tools/cpp2il_src/Cpp2IL.Core/IlGenerator.cs:line 401
+   at Cpp2IL.Core.IlGenerator.GenerateIl(MethodAnalysisContext context, MethodDefinition definition) in /home/user/work/tools/cpp2il_src/Cpp2IL.Core/IlGenerator.cs:line 143
+   at Cpp2IL.Core.OutputFormats.AsmResolverDllOutputFormatIlRecovery.FillMethodBody(MethodDefinition methodDefinition, MethodAnalysisConte…
+[0m[38;2;139;0;0m[Fail] [Program] [0m[38;2;139;0;0mDecompiling Gallop.CutInPlayableAnimator::Play failed: System.ArgumentException: Expected 0 type arguments but 1 were given.
+   at AsmResolver.DotNet.MethodSpecification..ctor(IMethodDefOrRef method, GenericInstanceMethodSignature signature, Boolean verify)
+   at AsmResolver.DotNet.MethodSpecification..ctor(IMethodDefOrRef method, GenericInstanceMethodSignature signature)
+   at AsmResolver.DotNet.MethodExtensions.MakeGenericInstanceMethod(IMethodDefOrRef self, IEnumerable`1 arguments)
+   at Cpp2IL.Core.IlGenerator.GenerateInstructions(Instruction instruction, MethodAnalysisContext context, MethodDefinition method, Dictionary`2 locals, IMethodDescriptor writeLine) in /home/user/work/tools/cpp2il_src/Cpp2IL.Core/IlGenerator.cs:line 401
+   at Cpp2IL.Core.IlGenerator.GenerateIl(MethodAnalysisContext context, MethodDefinition definition) in /home/user/work/tools/cpp2il_src/Cpp2IL.Core/IlGenerator.cs:line 143
+   at Cpp2IL.Core.OutputFormats.AsmResolverDllOutputFormatIlRecovery.FillMethodBody(MethodDefinition methodDefinition, MethodAnalysisConte…
+[0m[38;2;139;0;0m[Fail] [Program] [0m[38;2;139;0;0mDecompiling LayerState::.ctor failed: System.ArgumentException: Expected 0 type arguments but 1 were given.
+   at AsmResolver.DotNet.MethodSpecification..ctor(IMethodDefOrRef method, GenericInstanceMethodSignature signature, Boolean verify)
+   at AsmResolver.DotNet.MethodSpecification..ctor(IMethodDefOrRef method, GenericInstanceMethodSignature signature)
+   at AsmResolver.DotNet.MethodExtensions.MakeGenericInstanceMethod(IMethodDefOrRef self, IEnumerable`1 arguments)
+   at Cpp2IL.Core.IlGenerator.GenerateInstructions(Instruction instruction, MethodAnalysisContext context, MethodDefinition method, Dictionary`2 locals, IMethodDescriptor writeLine) in /home/user/work/tools/cpp2il_src/Cpp2IL.Core/IlGenerator.cs:line 401
+   at Cpp2IL.Core.IlGenerator.GenerateIl(MethodAnalysisContext context, MethodDefinition definition) in /home/user/work/tools/cpp2il_src/Cpp2IL.Core/IlGenerator.cs:line 143
+   at Cpp2IL.Core.OutputFormats.AsmResolverDllOutputFormatIlRecovery.FillMethodBody(MethodDefinition methodDefinition, MethodAnalysisConte…
+[0m[38;2;139;0;0m[Fail] [Program] [0m[38;2;139;0;0mDecompiling Gallop.EyeHighlightPlayableAnimator::get_CurrentNormalizePlayTimeWithLoop failed: System.ArgumentException: Expected 0 type arguments but 1 were given.
+   at AsmResolver.DotNet.MethodSpecification..ctor(IMethodDefOrRef method, GenericInstanceMethodSignature signature, Boolean verify)
+   at AsmResolver.DotNet.MethodSpecification..ctor(IMethodDefOrRef method, GenericInstanceMethodSignature signature)
+   at AsmResolver.DotNet.MethodExtensions.MakeGenericInstanceMethod(IMethodDefOrRef self, IEnumerable`1 arguments)
+   at Cpp2IL.Core.IlGenerator.GenerateInstructions(Instruction instruction, MethodAnalysisContext context, MethodDefinition method, Dictionary`2 locals, IMethodDescriptor writeLine) in /home/user/work/tools/cpp2il_src/Cpp2IL.Core/IlGenerator.cs:line 401
+   at Cpp2IL.Core.IlGenerator.GenerateIl(MethodAnalysisContext context, MethodDefinition definition) in /home/user/work/tools/cpp2il_src/Cpp2IL.Core/IlGenerator.cs:line 143
+   at Cpp2IL.Core.OutputFormats.AsmResolverDllOutputFormatIlRecovery.FillMethodBody(MethodDefinition methodDefinition, MethodAnalysisConte…
+[0m[38;2;139;0;0m[Fail] [Program] [0m[38;2;139;0;0mDecompiling Gallop.EyeHighlightPlayableAnimator::Play failed: System.ArgumentException: Expected 0 type arguments but 1 were given.
+   at AsmResolver.DotNet.MethodSpecification..ctor(IMethodDefOrRef method, GenericInstanceMethodSignature signature, Boolean verify)
+   at AsmResolver.DotNet.MethodSpecification..ctor(IMethodDefOrRef method, GenericInstanceMethodSignature signature)
+   at AsmResolver.DotNet.MethodExtensions.MakeGenericInstanceMethod(IMethodDefOrRef self, IEnumerable`1 arguments)
+   at Cpp2IL.Core.IlGenerator.GenerateInstructions(Instruction instruction, MethodAnalysisContext context, MethodDefinition method, Dictionary`2 locals, IMethodDescriptor writeLine) in /home/user/work/tools/cpp2il_src/Cpp2IL.Core/IlGenerator.cs:line 401
+   at Cpp2IL.Core.IlGenerator.GenerateIl(MethodAnalysisContext context, MethodDefinition definition) in /home/user/work/tools/cpp2il_src/Cpp2IL.Core/IlGenerator.cs:line 143
+   at Cpp2IL.Core.OutputFormats.AsmResolverDllOutputFormatIlRecovery.FillMethodBody(MethodDefinition methodDefinition, MethodAnalysisConte…
+[0m[38;2;139;0;0m[Fail] [Program] [0m[38;2;139;0;0mDecompiling Gallop.EyeHighlightPlayableAnimator::WriteDefault failed: System.ArgumentException: Expected 0 type arguments but 1 were given.
+   at AsmResolver.DotNet.MethodSpecification..ctor(IMethodDefOrRef method, GenericInstanceMethodSignature signature, Boolean verify)
+   at AsmResolver.DotNet.MethodSpecification..ctor(IMethodDefOrRef method, GenericInstanceMethodSignature signature)
+   at AsmResolver.DotNet.MethodExtensions.MakeGenericInstanceMethod(IMethodDefOrRef self, IEnumerable`1 arguments)
+   at Cpp2IL.Core.IlGenerator.GenerateInstructions(Instruction instruction, MethodAnalysisContext context, MethodDefinition method, Dictionary`2 locals, IMethodDescriptor writeLine) in /home/user/work/tools/cpp2il_src/Cpp2IL.Core/IlGenerator.cs:line 401
+   at Cpp2IL.Core.IlGenerator.GenerateIl(MethodAnalysisContext context, MethodDefinition definition) in /home/user/work/tools/cpp2il_src/Cpp2IL.Core/IlGenerator.cs:line 143
+   at Cpp2IL.Core.OutputFormats.AsmResolverDllOutputFormatIlRecovery.FillMethodBody(MethodDefinition methodDefinition, MethodAnalysisConte…
+[0m[38;2;139;0;0m[Fail] [Program] [0m[38;2;139;0;0mDecompiling Gallop.RacePlayableAnimation::get_CurrentNormalizePlayTimeWithLoop failed: System.ArgumentException: Expected 0 type arguments but 1 were given.
+   at AsmResolver.DotNet.MethodSpecification..ctor(IMethodDefOrRef method, GenericInstanceMethodSignature signature, Boolean verify)
+   at AsmResolver.DotNet.MethodSpecification..ctor(IMethodDefOrRef method, GenericInstanceMethodSignature signature)
+   at AsmResolver.DotNet.MethodExtensions.MakeGenericInstanceMethod(IMethodDefOrRef self, IEnumerable`1 arguments)
+   at Cpp2IL.Core.IlGenerator.GenerateInstructions(Instruction instruction, MethodAnalysisContext context, MethodDefinition method, Dictionary`2 locals, IMethodDescriptor writeLine) in /home/user/work/tools/cpp2il_src/Cpp2IL.Core/IlGenerator.cs:line 401
+   at Cpp2IL.Core.IlGenerator.GenerateIl(MethodAnalysisContext context, MethodDefinition definition) in /home/user/work/tools/cpp2il_src/Cpp2IL.Core/IlGenerator.cs:line 143
+   at Cpp2IL.Core.OutputFormats.AsmResolverDllOutputFormatIlRecovery.FillMethodBody(MethodDefinition methodDefinition, MethodAnalysisConte…
+[0m[38;2;139;0;0m[Fail] [Program] [0m[38;2;139;0;0mDecompiling Gallop.RacePlayableAnimation::get_CurrentRunBlendNormalizePlayTimeWithLoop failed: System.ArgumentException: Expected 0 type arguments but 1 were given.
+   at AsmResolver.DotNet.MethodSpecification..ctor(IMethodDefOrRef method, GenericInstanceMethodSignature signature, Boolean verify)
+   at AsmResolver.DotNet.MethodSpecification..ctor(IMethodDefOrRef method, GenericInstanceMethodSignature signature)
+   at AsmResolver.DotNet.MethodExtensions.MakeGenericInstanceMethod(IMethodDefOrRef self, IEnumerable`1 arguments)
+   at Cpp2IL.Core.IlGenerator.GenerateInstructions(Instruction instruction, MethodAnalysisContext context, MethodDefinition method, Dictionary`2 locals, IMethodDescriptor writeLine) in /home/user/work/tools/cpp2il_src/Cpp2IL.Core/IlGenerator.cs:line 401
+   at Cpp2IL.Core.IlGenerator.GenerateIl(MethodAnalysisContext context, MethodDefinition definition) in /home/user/work/tools/cpp2il_src/Cpp2IL.Core/IlGenerator.cs:line 143
+   at Cpp2IL.Core.OutputFormats.AsmResolverDllOutputFormatIlRecovery.FillMethodBody(MethodDefinition methodDefinition, MethodAnalysisConte…
+[0m[38;2;139;0;0m[Fail] [Program] [0m[38;2;139;0;0mDecompiling Gallop.RacePlayableAnimation::.ctor failed: System.ArgumentException: Expected 0 type arguments but 1 were given.
+   at AsmResolver.DotNet.MethodSpecification..ctor(IMethodDefOrRef method, GenericInstanceMethodSignature signature, Boolean verify)
+   at AsmResolver.DotNet.MethodSpecification..ctor(IMethodDefOrRef method, GenericInstanceMethodSignature signature)
+   at AsmResolver.DotNet.MethodExtensions.MakeGenericInstanceMethod(IMethodDefOrRef self, IEnumerable`1 arguments)
+   at Cpp2IL.Core.IlGenerator.GenerateInstructions(Instruction instruction, MethodAnalysisContext context, MethodDefinition method, Dictionary`2 locals, IMethodDescriptor writeLine) in /home/user/work/tools/cpp2il_src/Cpp2IL.Core/IlGenerator.cs:line 401
+   at Cpp2IL.Core.IlGenerator.GenerateIl(MethodAnalysisContext context, MethodDefinition definition) in /home/user/work/tools/cpp2il_src/Cpp2IL.Core/IlGenerator.cs:line 143
+   at Cpp2IL.Core.OutputFormats.AsmResolverDllOutputFormatIlRecovery.FillMethodBody(MethodDefinition methodDefinition, MethodAnalysisConte…
+[0m[38;2;139;0;0m[Fail] [Program] [0m[38;2;139;0;0mDecompiling Gallop.SimplePlayableAnimator::set_IsUseMainState failed: System.ArgumentException: Expected 0 type arguments but 1 were given.
+   at AsmResolver.DotNet.MethodSpecification..ctor(IMethodDefOrRef method, GenericInstanceMethodSignature signature, Boolean verify)
+   at AsmResolver.DotNet.MethodSpecification..ctor(IMethodDefOrRef method, GenericInstanceMethodSignature signature)
+   at AsmResolver.DotNet.MethodExtensions.MakeGenericInstanceMethod(IMethodDefOrRef self, IEnumerable`1 arguments)
+   at Cpp2IL.Core.IlGenerator.GenerateInstructions(Instruction instruction, MethodAnalysisContext context, MethodDefinition method, Dictionary`2 locals, IMethodDescriptor writeLine) in /home/user/work/tools/cpp2il_src/Cpp2IL.Core/IlGenerator.cs:line 401
+   at Cpp2IL.Core.IlGenerator.GenerateIl(MethodAnalysisContext context, MethodDefinition definition) in /home/user/work/tools/cpp2il_src/Cpp2IL.Core/IlGenerator.cs:line 143
+   at Cpp2IL.Core.OutputFormats.AsmResolverDllOutputFormatIlRecovery.FillMethodBody(MethodDefinition methodDefinition, MethodAnalysisConte…
+[0m[38;2;139;0;0m[Fail] [Program] [0m[38;2;139;0;0mDecompiling Gallop.SimplePlayableAnimator::get_CurrentState failed: System.ArgumentException: Expected 0 type arguments but 1 were given.
+   at AsmResolver.DotNet.MethodSpecification..ctor(IMethodDefOrRef method, GenericInstanceMethodSignature signature, Boolean verify)
+   at AsmResolver.DotNet.MethodSpecification..ctor(IMethodDefOrRef method, GenericInstanceMethodSignature signature)
+   at AsmResolver.DotNet.MethodExtensions.MakeGenericInstanceMethod(IMethodDefOrRef self, IEnumerable`1 arguments)
+   at Cpp2IL.Core.IlGenerator.GenerateInstructions(Instruction instruction, MethodAnalysisContext context, MethodDefinition method, Dictionary`2 locals, IMethodDescriptor writeLine) in /home/user/work/tools/cpp2il_src/Cpp2IL.Core/IlGenerator.cs:line 401
+   at Cpp2IL.Core.IlGenerator.GenerateIl(MethodAnalysisContext context, MethodDefinition definition) in /home/user/work/tools/cpp2il_src/Cpp2IL.Core/IlGenerator.cs:line 143
+   at Cpp2IL.Core.OutputFormats.AsmResolverDllOutputFormatIlRecovery.FillMethodBody(MethodDefinition methodDefinition, MethodAnalysisConte…
+[0m[38;2;139;0;0m[Fail] [Program] [0m[38;2;139;0;0mDecompiling Gallop.SimplePlayableAnimator::CrossFade failed: System.ArgumentException: Expected 0 type arguments but 1 were given.
+   at AsmResolver.DotNet.MethodSpecification..ctor(IMethodDefOrRef method, GenericInstanceMethodSignature signature, Boolean verify)
+   at AsmResolver.DotNet.MethodSpecification..ctor(IMethodDefOrRef method, GenericInstanceMethodSignature signature)
+   at AsmResolver.DotNet.MethodExtensions.MakeGenericInstanceMethod(IMethodDefOrRef self, IEnumerable`1 arguments)
+   at Cpp2IL.Core.IlGenerator.GenerateInstructions(Instruction instruction, MethodAnalysisContext context, MethodDefinition method, Dictionary`2 locals, IMethodDescriptor writeLine) in /home/user/work/tools/cpp2il_src/Cpp2IL.Core/IlGenerator.cs:line 401
+   at Cpp2IL.Core.IlGenerator.GenerateIl(MethodAnalysisContext context, MethodDefinition definition) in /home/user/work/tools/cpp2il_src/Cpp2IL.Core/IlGenerator.cs:line 143
+   at Cpp2IL.Core.OutputFormats.AsmResolverDllOutputFormatIlRecovery.FillMethodBody(MethodDefinition methodDefinition, MethodAnalysisConte…
+[0m[38;2;139;0;0m[Fail] [Program] [0m[38;2;139;0;0mDecompiling Gallop.SimplePlayableAnimator::GetClipState failed: System.ArgumentException: Expected 0 type arguments but 1 were given.
+   at AsmResolver.DotNet.MethodSpecification..ctor(IMethodDefOrRef method, GenericInstanceMethodSignature signature, Boolean verify)
+   at AsmResolver.DotNet.MethodSpecification..ctor(IMethodDefOrRef method, GenericInstanceMethodSignature signature)
+   at AsmResolver.DotNet.MethodExtensions.MakeGenericInstanceMethod(IMethodDefOrRef self, IEnumerable`1 arguments)
+   at Cpp2IL.Core.IlGenerator.GenerateInstructions(Instruction instruction, MethodAnalysisContext context, MethodDefinition method, Dictionary`2 locals, IMethodDescriptor writeLine) in /home/user/work/tools/cpp2il_src/Cpp2IL.Core/IlGenerator.cs:line 401
+   at Cpp2IL.Core.IlGenerator.GenerateIl(MethodAnalysisContext context, MethodDefinition definition) in /home/user/work/tools/cpp2il_src/Cpp2IL.Core/IlGenerator.cs:line 143
+   at Cpp2IL.Core.OutputFormats.AsmResolverDllOutputFormatIlRecovery.FillMethodBody(MethodDefinition methodDefinition, MethodAnalysisConte…
+[0m[38;2;139;0;0m[Fail] [Program] [0m[38;2;139;0;0mDecompiling LayerState::Initialize failed: System.ArgumentException: Expected 0 type arguments but 1 were given.
+   at AsmResolver.DotNet.MethodSpecification..ctor(IMethodDefOrRef method, GenericInstanceMethodSignature signature, Boolean verify)
+   at AsmResolver.DotNet.MethodSpecification..ctor(IMethodDefOrRef method, GenericInstanceMethodSignature signature)
+   at AsmResolver.DotNet.MethodExtensions.MakeGenericInstanceMethod(IMethodDefOrRef self, IEnumerable`1 arguments)
+   at Cpp2IL.Core.IlGenerator.GenerateInstructions(Instruction instruction, MethodAnalysisContext context, MethodDefinition method, Dictionary`2 locals, IMethodDescriptor writeLine) in /home/user/work/tools/cpp2il_src/Cpp2IL.Core/IlGenerator.cs:line 401
+   at Cpp2IL.Core.IlGenerator.GenerateIl(MethodAnalysisContext context, MethodDefinition definition) in /home/user/work/tools/cpp2il_src/Cpp2IL.Core/IlGenerator.cs:line 143
+   at Cpp2IL.Core.OutputFormats.AsmResolverDllOutputFormatIlRecovery.FillMethodBody(MethodDefinition methodDefinition, MethodAnalysisConte…
+[0m[38;2;139;0;0m[Fail] [Program] [0m[38;2;139;0;0mDecompiling Gallop.SinglePlayableAnimator::get_CurrentNormalizePlayTimeWithLoop failed: System.ArgumentException: Expected 0 type arguments but 1 were given.
+   at AsmResolver.DotNet.MethodSpecification..ctor(IMethodDefOrRef method, GenericInstanceMethodSignature signature, Boolean verify)
+   at AsmResolver.DotNet.MethodSpecification..ctor(IMethodDefOrRef method, GenericInstanceMethodSignature signature)
+   at AsmResolver.DotNet.MethodExtensions.MakeGenericInstanceMethod(IMethodDefOrRef self, IEnumerable`1 arguments)
+   at Cpp2IL.Core.IlGenerator.GenerateInstructions(Instruction instruction, MethodAnalysisContext context, MethodDefinition method, Dictionary`2 locals, IMethodDescriptor writeLine) in /home/user/work/tools/cpp2il_src/Cpp2IL.Core/IlGenerator.cs:line 401
+   at Cpp2IL.Core.IlGenerator.GenerateIl(MethodAnalysisContext context, MethodDefinition definition) in /home/user/work/tools/cpp2il_src/Cpp2IL.Core/IlGenerator.cs:line 143
+   at Cpp2IL.Core.OutputFormats.AsmResolverDllOutputFormatIlRecovery.FillMethodBody(MethodDefinition methodDefinition, MethodAnalysisConte…
+[0m[38;2;139;0;0m[Fail] [Program] [0m[38;2;139;0;0mDecompiling Gallop.SinglePlayableAnimator::CrossFade failed: System.ArgumentException: Expected 0 type arguments but 1 were given.
+   at AsmResolver.DotNet.MethodSpecification..ctor(IMethodDefOrRef method, GenericInstanceMethodSignature signature, Boolean verify)
+   at AsmResolver.DotNet.MethodSpecification..ctor(IMethodDefOrRef method, GenericInstanceMethodSignature signature)
+   at AsmResolver.DotNet.MethodExtensions.MakeGenericInstanceMethod(IMethodDefOrRef self, IEnumerable`1 arguments)
+   at Cpp2IL.Core.IlGenerator.GenerateInstructions(Instruction instruction, MethodAnalysisContext context, MethodDefinition method, Dictionary`2 locals, IMethodDescriptor writeLine) in /home/user/work/tools/cpp2il_src/Cpp2IL.Core/IlGenerator.cs:line 401
+   at Cpp2IL.Core.IlGenerator.GenerateIl(MethodAnalysisContext context, MethodDefinition definition) in /home/user/work/tools/cpp2il_src/Cpp2IL.Core/IlGenerator.cs:line 143
+   at Cpp2IL.Core.OutputFormats.AsmResolverDllOutputFormatIlRecovery.FillMethodBody(MethodDefinition methodDefinition, MethodAnalysisConte…
+[0m[38;2;139;0;0m[Fail] [Program] [0m[38;2;139;0;0mDecompiling Gallop.SinglePlayableAnimator::GetClipState failed: System.ArgumentException: Expected 0 type arguments but 1 were given.
+   at AsmResolver.DotNet.MethodSpecification..ctor(IMethodDefOrRef method, GenericInstanceMethodSignature signature, Boolean verify)
+   at AsmResolver.DotNet.MethodSpecification..ctor(IMethodDefOrRef method, GenericInstanceMethodSignature signature)
+   at AsmResolver.DotNet.MethodExtensions.MakeGenericInstanceMethod(IMethodDefOrRef self, IEnumerable`1 arguments)
+   at Cpp2IL.Core.IlGenerator.GenerateInstructions(Instruction instruction, MethodAnalysisContext context, MethodDefinition method, Dictionary`2 locals, IMethodDescriptor writeLine) in /home/user/work/tools/cpp2il_src/Cpp2IL.Core/IlGenerator.cs:line 401
+   at Cpp2IL.Core.IlGenerator.GenerateIl(MethodAnalysisContext context, MethodDefinition definition) in /home/user/work/tools/cpp2il_src/Cpp2IL.Core/IlGenerator.cs:line 143
+   at Cpp2IL.Core.OutputFormats.AsmResolverDllOutputFormatIlRecovery.FillMethodBody(MethodDefinition methodDefinition, MethodAnalysisConte…
+[0m[38;2;139;0;0m[Fail] [Program] [0m[38;2;139;0;0mDecompiling Gallop.AudienceImpostorsAssetLoader::set_IsRainy failed: System.ArgumentException: Expected 0 type arguments but 1 were given.
+   at AsmResolver.DotNet.MethodSpecification..ctor(IMethodDefOrRef method, GenericInstanceMethodSignature signature, Boolean verify)
+   at AsmResolver.DotNet.MethodSpecification..ctor(IMethodDefOrRef method, GenericInstanceMethodSignature signature)
+   at AsmResolver.DotNet.MethodExtensions.MakeGenericInstanceMethod(IMethodDefOrRef self, IEnumerable`1 arguments)
+   at Cpp2IL.Core.IlGenerator.GenerateInstructions(Instruction instruction, MethodAnalysisContext context, MethodDefinition method, Dictionary`2 locals, IMethodDescriptor writeLine) in /home/user/work/tools/cpp2il_src/Cpp2IL.Core/IlGenerator.cs:line 401
+   at Cpp2IL.Core.IlGenerator.GenerateIl(MethodAnalysisContext context, MethodDefinition definition) in /home/user/work/tools/cpp2il_src/Cpp2IL.Core/IlGenerator.cs:line 143
+   at Cpp2IL.Core.OutputFormats.AsmResolverDllOutputFormatIlRecovery.FillMethodBody(MethodDefinition methodDefinition, MethodAnalysisConte…
+[0m[38;2;139;0;0m[Fail] [Program] [0m[38;2;139;0;0mDecompiling Gallop.AudienceImpostorsAssetLoader::get_AudiencePrimaryRate failed: System.ArgumentException: Expected 0 type arguments but 1 were given.
+   at AsmResolver.DotNet.MethodSpecification..ctor(IMethodDefOrRef method, GenericInstanceMethodSignature signature, Boolean verify)
+   at AsmResolver.DotNet.MethodSpecification..ctor(IMethodDefOrRef method, GenericInstanceMethodSignature signature)
+   at AsmResolver.DotNet.MethodExtensions.MakeGenericInstanceMethod(IMethodDefOrRef self, IEnumerable`1 arguments)
+   at Cpp2IL.Core.IlGenerator.GenerateInstructions(Instruction instruction, MethodAnalysisContext context, MethodDefinition method, Dictionary`2 locals, IMethodDescriptor writeLine) in /home/user/work/tools/cpp2il_src/Cpp2IL.Core/IlGenerator.cs:line 401
+   at Cpp2IL.Core.IlGenerator.GenerateIl(MethodAnalysisContext context, MethodDefinition definition) in /home/user/work/tools/cpp2il_src/Cpp2IL.Core/IlGenerator.cs:line 143
+   at Cpp2IL.Core.OutputFormats.AsmResolverDllOutputFormatIlRecovery.FillMethodBody(MethodDefinition methodDefinition, MethodAnalysisConte…
+[0m[38;2;139;0;0m[Fail] [Program] [0m[38;2;139;0;0mDecompiling <>c::.ctor failed: System.ArgumentException: Expected 0 type arguments but 1 were given.
+   at AsmResolver.DotNet.MethodSpecification..ctor(IMethodDefOrRef method, GenericInstanceMethodSignature signature, Boolean verify)
+   at AsmResolver.DotNet.MethodSpecification..ctor(IMethodDefOrRef method, GenericInstanceMethodSignature signature)
+   at AsmResolver.DotNet.MethodExtensions.MakeGenericInstanceMethod(IMethodDefOrRef self, IEnumerable`1 arguments)
+   at Cpp2IL.Core.IlGenerator.GenerateInstructions(Instruction instruction, MethodAnalysisContext context, MethodDefinition method, Dictionary`2 locals, IMethodDescriptor writeLine) in /home/user/work/tools/cpp2il_src/Cpp2IL.Core/IlGenerator.cs:line 401
+   at Cpp2IL.Core.IlGenerator.GenerateIl(MethodAnalysisContext context, MethodDefinition definition) in /home/user/work/tools/cpp2il_src/Cpp2IL.Core/IlGenerator.cs:line 143
+   at Cpp2IL.Core.OutputFormats.AsmResolverDllOutputFormatIlRecovery.FillMethodBody(MethodDefinition methodDefinition, MethodAnalysisConte…
+[0m[38;2;139;0;0m[Fail] [Program] [0m[38;2;139;0;0mDecompiling <>c::<ShowRequestDotText>b__16_0 failed: System.ArgumentException: Expected 0 type arguments but 1 were given.
+   at AsmResolver.DotNet.MethodSpecification..ctor(IMethodDefOrRef method, GenericInstanceMethodSignature signature, Boolean verify)
+   at AsmResolver.DotNet.MethodSpecification..ctor(IMethodDefOrRef method, GenericInstanceMethodSignature signature)
+   at AsmResolver.DotNet.MethodExtensions.MakeGenericInstanceMethod(IMethodDefOrRef self, IEnumerable`1 arguments)
+   at Cpp2IL.Core.IlGenerator.GenerateInstructions(Instruction instruction, MethodAnalysisContext context, MethodDefinition method, Dictionary`2 locals, IMethodDescriptor writeLine) in /home/user/work/tools/cpp2il_src/Cpp2IL.Core/IlGenerator.cs:line 401
+   at Cpp2IL.Core.IlGenerator.GenerateIl(MethodAnalysisContext context, MethodDefinition definition) in /home/user/work/tools/cpp2il_src/Cpp2IL.Core/IlGenerator.cs:line 143
+   at Cpp2IL.Core.OutputFormats.AsmResolverDllOutputFormatIlRecovery.FillMethodBody(MethodDefinition methodDefinition, MethodAnalysisConte…
+[0m

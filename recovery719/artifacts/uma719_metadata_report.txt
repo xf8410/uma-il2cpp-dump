@@ -1,0 +1,136 @@
+{
+ "types": 55579,
+ "methods": 342270,
+ "fields": 265728,
+ "params": 306270,
+ "images": 99,
+ "sections": {
+  "stringLiteral": [
+   31284960,
+   0
+  ],
+  "stringLiteralData": [
+   31284960,
+   0
+  ],
+  "string": [
+   256,
+   7095283
+  ],
+  "events": [
+   31284960,
+   0
+  ],
+  "properties": [
+   31284960,
+   0
+  ],
+  "methods": [
+   7095540,
+   12321720
+  ],
+  "parameterDefaultValues": [
+   31284960,
+   0
+  ],
+  "fieldDefaultValues": [
+   31284960,
+   0
+  ],
+  "fieldAndParameterDefaultValueData": [
+   31284960,
+   0
+  ],
+  "fieldMarshaledSizes": [
+   31284960,
+   0
+  ],
+  "parameters": [
+   19417260,
+   3675240
+  ],
+  "fields": [
+   23092500,
+   3188736
+  ],
+  "genericParameters": [
+   26281236,
+   101184
+  ],
+  "genericParameterConstraints": [
+   31284960,
+   0
+  ],
+  "genericContainers": [
+   26382420,
+   16
+  ],
+  "nestedTypes": [
+   31284960,
+   0
+  ],
+  "interfaces": [
+   26382436,
+   1276
+  ],
+  "vtableMethods": [
+   31284960,
+   0
+  ],
+  "interfaceOffsets": [
+   31284960,
+   0
+  ],
+  "typeDefinitions": [
+   26383712,
+   4890952
+  ],
+  "images": [
+   31274664,
+   3960
+  ],
+  "assemblies": [
+   31278624,
+   6336
+  ],
+  "fieldRefs": [
+   31284960,
+   0
+  ],
+  "referencedAssemblies": [
+   31284960,
+   0
+  ],
+  "attributeData": [
+   31284960,
+   0
+  ],
+  "attributeDataRange": [
+   31284960,
+   0
+  ],
+  "unresolvedIndirectCallParameterTypes": [
+   31284960,
+   0
+  ],
+  "unresolvedIndirectCallParameterRanges": [
+   31284960,
+   0
+  ],
+  "windowsRuntimeTypeNames": [
+   31284960,
+   0
+  ],
+  "windowsRuntimeStrings": [
+   31284960,
+   0
+  ],
+  "exportedTypeDefinitions": [
+   31284960,
+   0
+  ]
+ },
+ "resolve_cache": 24178,
+ "resolve_fail_placeholder": 1613,
+ "maxgp": 6324
+}

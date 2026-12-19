@@ -1,0 +1,62 @@
+diff --git a/Cpp2IL.Core/Utils/GenericInstantiation.cs b/Cpp2IL.Core/Utils/GenericInstantiation.cs
+index 0bc54da..d9da1dd 100644
+--- a/Cpp2IL.Core/Utils/GenericInstantiation.cs
++++ b/Cpp2IL.Core/Utils/GenericInstantiation.cs
+@@ -14,11 +14,9 @@ internal static class GenericInstantiation
+             case GenericParameterTypeAnalysisContext genericParameterTypeAnalysisContext:
+             {
+                 var index = genericParameterTypeAnalysisContext.Index;
+-                return genericParameterTypeAnalysisContext.Type switch
+-                {
+-                    Il2CppTypeEnum.IL2CPP_TYPE_VAR => genericTypeParameters[index],
+-                    _ => genericMethodParameters[index],
+-                };
++                if (genericParameterTypeAnalysisContext.Type == Il2CppTypeEnum.IL2CPP_TYPE_VAR)
++                    return index >= 0 && index < genericTypeParameters.Count ? genericTypeParameters[index] : type;
++                return index >= 0 && index < genericMethodParameters.Count ? genericMethodParameters[index] : type;
+             }
+             case SzArrayTypeAnalysisContext szArrayTypeAnalysisContext:
+             {
+diff --git a/Cpp2IL.Plugin.StrippedCodeRegSupport/StrippedCodeRegSupportPlugin.cs b/Cpp2IL.Plugin.StrippedCodeRegSupport/StrippedCodeRegSupportPlugin.cs
+index 58c53f8..998a0c8 100644
+--- a/Cpp2IL.Plugin.StrippedCodeRegSupport/StrippedCodeRegSupportPlugin.cs
++++ b/Cpp2IL.Plugin.StrippedCodeRegSupport/StrippedCodeRegSupportPlugin.cs
+@@ -23,9 +23,36 @@ public class StrippedCodeRegSupportPlugin : Cpp2IlPlugin
+ 
+     private void OnReadFail(Il2CppBinary binary, Il2CppMetadata metadata, ref Il2CppCodeRegistration? codereg, ref Il2CppMetadataRegistration? metareg)
+     {
+-        if (codereg != null)
+-            //We already have a CodeRegistration, so we don't need to do anything.
++        var raw = binary.GetRawBinaryContent();
++        bool isElf = raw.Length > 4 && raw[0] == 0x7f && raw[1] == (byte)'E' && raw[2] == (byte)'L' && raw[3] == (byte)'F';
++        Logger.InfoNewline($"OnReadFail: isElf={isElf}, metadata typeDefs={metadata.TypeDefinitionCount}, methodDefs={metadata.MethodDefinitionCount}, images={metadata.imageDefinitions.Length}, assemblies={metadata.AssemblyDefinitions.Length}");
++        if (isElf)
++        {
++            // Patched for Umamusume Android 719 build (libil2cpp.so, metadata v31.1)
++            if (codereg == null)
++            {
++                Logger.InfoNewline("Using manual CodeRegistration 0xAC2D080 for Umamusume Android 719 ELF");
++                codereg = binary.ReadReadableAtVirtualAddress<Il2CppCodeRegistration>(0xAC2D080);
++            }
++            if (metareg == null)
++            {
++                Logger.InfoNewline("Using manual MetadataRegistration 0xAF87C10 for Umamusume Android 719 ELF");
++                metareg = binary.ReadReadableAtVirtualAddress<Il2CppMetadataRegistration>(0xAF87C10);
++            }
+             return;
++        }
++        // Patched for Umamusume PC Steam build (metadata v31.1): registrations located manually.
++        if (codereg == null)
++        {
++            Logger.InfoNewline("Using manual CodeRegistration 0x186AAD7E0 for Umamusume PC build");
++            codereg = binary.ReadReadableAtVirtualAddress<Il2CppCodeRegistration>(0x186AAD7E0);
++        }
++        if (metareg == null)
++        {
++            Logger.InfoNewline("Using manual MetadataRegistration 0x187484A00 for Umamusume PC build");
++            metareg = binary.ReadReadableAtVirtualAddress<Il2CppMetadataRegistration>(0x187484A00);
++        }
++        return;
+ 
+         //We don't have a CodeRegistration, so we need to try and find one.
+         Logger.InfoNewline("Received read failure for CodeRegistration, implying it may have been stripped. Attempting to work around...");
