@@ -1,0 +1,8 @@
+umamusume	53	<<Indexed>g__implement|0>d
+umamusume	54	<>c__DisplayClass0_0`1
+umamusume	55	TupleEnumerable
+umamusume	56	OmoteLog
+umamusume	222	StandaloneSimulator.SkillTriggerBase
+umamusume	226	StandaloneSimulator.SkillTriggerDistanceBase
+umamusume	270	StandaloneSimulator.SkillTriggerCourseDistanceType
+umamusume	440	StandaloneSimulator.SkillTriggerCreatorSimulate
