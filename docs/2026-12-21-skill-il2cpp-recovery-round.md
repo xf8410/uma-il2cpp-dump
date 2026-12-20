@@ -20,3 +20,34 @@
 - `CreateTriggerTagListForKeyword`：`SkillTriggerBase` 静态字段（Class 0xB8 static_fields + 偏移）与 `Dictionary<string, TriggerCreateFunc>`、`TriggerCreateFunc.FuncGetTagList` 委托 `invoke_impl` 间接调用尚未恢复，C# 仍有 `Unmanaged memory load`/`Indirect call` 占位。
 - `Parse2Context`/`Str2Operator`：`[LIT:...]` 字符串字面量缺失（合成 metadata 无 stringLiteral/stringLiteralData；旧 metadata 索引不匹配，运行时 `data_seg_20261208.bin` 本地缺失）。
 - 全量 99 程序集 DLL/C# 尚未生成。
+
+## 第二轮：静态触发表与委托调用恢复（t25）
+
+继续在同一切片上补齐 `CreateTriggerTagListForKeyword`：
+
+1. **静态字段合成回退**：strip metadata 省略 `SkillTriggerBase` 的静态字段时，`Il2CppClass + 0xB8 -> static_fields` 之后的偏移访问不再退化为 `Unmanaged memory load`；按目的局部类型生成合成静态 `FieldReference`，`ContextToFieldDescriptor` 同步支持无 `FieldDefinition` 的 MemberReference 回退。
+2. **泛型委托识别**：`IsDelegate` 沿泛型实例/基类型链识别 `System.Func`/`System.Action`，不再只依赖 `MulticastDelegate` 基类型。
+3. **委托 Invoke 合成**：当泛型委托类型本身没有 `Invoke` 方法元数据时，按 `Func<arg...,result>` / `Action<arg...>` 合成 `Invoke` 方法描述；`ContextToMethodDescriptor` 支持无 `MethodDefinition` 的 MemberReference 回退。
+4. **清理临时调试输出**：移除 `LocalVariables` 的 OmoteLog 分支调试和 `MetadataResolver` 的 hidden return buffer 调试日志。
+
+当前 t25 目标方法已恢复为：
+
+```csharp
+private static List<SkillTriggerTag> CreateTriggerTagListForKeyword(string text)
+{
+    if (Parse2Context(text, out var _))
+    {
+        Dictionary<string, TriggerCreateFunc> static_ = global::SkillTriggerBase.static_8;
+        if (static_.TryGetValue(null, out var value))
+        {
+            SkillTriggerBuildInfo skillTriggerBuildInfo = (SkillTriggerBuildInfo)new object();
+            skillTriggerBuildInfo.op = (SkillTriggerOperator)0;
+            Func<SkillTriggerBuildInfo, List<SkillTriggerTag>> funcGetTagList = value.FuncGetTagList;
+            return funcGetTagList(skillTriggerBuildInfo);
+        }
+    }
+    return new List<SkillTriggerTag>();
+}
+```
+
+该方法内已无 `Unmanaged memory load` / `Indirect call` 占位；剩余打磨点是 `TryGetValue` 键、`SkillTriggerBuildInfo` 构造分配和 `op` 字段取值。

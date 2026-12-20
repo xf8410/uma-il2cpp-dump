@@ -209,6 +209,76 @@ index a1ba8e3..024b89e 100644
                      // Only definitions of a register local are candidates. Stores have a memory or
                      // field destination (Destination is not a local) and are never dead.
                      if (instruction.Destination is not LocalVariable destination)
+diff --git a/Cpp2IL.Core/Analysis/DelegateInvokeRecovery.cs b/Cpp2IL.Core/Analysis/DelegateInvokeRecovery.cs
+index 1c00727..32bd136 100644
+--- a/Cpp2IL.Core/Analysis/DelegateInvokeRecovery.cs
++++ b/Cpp2IL.Core/Analysis/DelegateInvokeRecovery.cs
+@@ -1,5 +1,7 @@
++using System;
+ using System.Collections.Generic;
+ using System.Linq;
++using System.Reflection;
+ using Cpp2IL.Core.ISIL;
+ using Cpp2IL.Core.Model.Contexts;
+ using Cpp2IL.Core.Utils;
+@@ -30,7 +32,8 @@ public static class DelegateInvokeRecovery
+             if (memory.Base is not LocalVariable delegateLocal || delegateLocal.Type is not { IsDelegate: true } delegateType)
+                 continue;
+ 
+-            if (delegateType.Methods.FirstOrDefault(m => m.Name == "Invoke") is not { } invoke)
++            var invoke = delegateType.Methods.FirstOrDefault(m => m.Name == "Invoke") ?? CreateSyntheticInvoke(delegateType, method);
++            if (invoke == null)
+                 continue;
+ 
+             RewriteAsInvoke(instruction, delegateLocal, invoke);
+@@ -71,4 +74,47 @@ public static class DelegateInvokeRecovery
+ 
+         callingConventions.RemapRawArguments(call, invoke);
+     }
++
++    private static MethodAnalysisContext? CreateSyntheticInvoke(TypeAnalysisContext delegateType, MethodAnalysisContext method)
++    {
++        var genericArguments = delegateType is GenericInstanceTypeAnalysisContext genericInstance
++            ? genericInstance.GenericArguments
++            : [];
++
++        var isFunc = delegateType.Name.StartsWith("Func", StringComparison.Ordinal);
++        TypeAnalysisContext? returnType;
++        List<TypeAnalysisContext> argumentTypes;
++
++        if (isFunc)
++        {
++            if (genericArguments.Count == 0)
++                return null;
++
++            returnType = genericArguments[^1];
++            argumentTypes = genericArguments.Take(genericArguments.Count - 1).ToList();
++        }
++        else
++        {
++            returnType = method.AppContext.SystemTypes.SystemVoidType;
++            argumentTypes = genericArguments.ToList();
++        }
++
++        var invoke = new MethodAnalysisContext(null, delegateType)
++        {
++            OverrideName = "Invoke",
++            OverrideReturnType = returnType,
++            OverrideAttributes = MethodAttributes.Public | MethodAttributes.Virtual | MethodAttributes.HideBySig
++        };
++
++        for (var i = 0; i < argumentTypes.Count; i++)
++        {
++            invoke.Parameters.Add(new ParameterAnalysisContext(null, i, invoke)
++            {
++                OverrideName = $"arg{i}",
++                OverrideParameterType = argumentTypes[i]
++            });
++        }
++
++        return invoke;
++    }
+ }
 diff --git a/Cpp2IL.Core/Analysis/GenericInstanceFieldLayout.cs b/Cpp2IL.Core/Analysis/GenericInstanceFieldLayout.cs
 index da2ade9..7659e47 100644
 --- a/Cpp2IL.Core/Analysis/GenericInstanceFieldLayout.cs
@@ -382,7 +452,7 @@ index da2ade9..7659e47 100644
      }
  }
 diff --git a/Cpp2IL.Core/Analysis/LocalVariables.cs b/Cpp2IL.Core/Analysis/LocalVariables.cs
-index 0c148d2..15bf017 100644
+index 0c148d2..2b99f35 100644
 --- a/Cpp2IL.Core/Analysis/LocalVariables.cs
 +++ b/Cpp2IL.Core/Analysis/LocalVariables.cs
 @@ -1,3 +1,4 @@
@@ -527,16 +597,7 @@ index 0c148d2..15bf017 100644
      }
  
      // A type-metadata global load (Move local, typeof(T)) puts the runtime class pointer for T into
-@@ -390,6 +521,8 @@ public static class LocalVariables
- 
-         foreach (var instruction in method.ControlFlowGraph!.Instructions)
-         {
-+            if (method.DeclaringType?.Name == "OmoteLog" && method.Name == "SetEnable" && instruction.OpCode == OpCode.Move)
-+                System.Console.Error.WriteLine($"DBG SF: {instruction} | op0={instruction.Operands[0].GetType().Name} {instruction.Operands[0]} | op1={(instruction.Operands.Count>1?instruction.Operands[1].GetType().Name+" "+instruction.Operands[1]:"")}");
-             if (instruction.OpCode != OpCode.Move || instruction.Operands.Count < 2)
-                 continue;
- 
-@@ -410,6 +543,11 @@ public static class LocalVariables
+@@ -410,6 +541,11 @@ public static class LocalVariables
      }
  
      // A single propagation sweep over every move and phi. Returns whether it filled in any type.
@@ -548,7 +609,7 @@ index 0c148d2..15bf017 100644
      private static bool PropagateTypesOnce(MethodAnalysisContext method)
      {
          var changed = false;
-@@ -419,18 +557,21 @@ public static class LocalVariables
+@@ -419,18 +555,21 @@ public static class LocalVariables
              switch (instruction.OpCode)
              {
                  case OpCode.Move:
@@ -573,7 +634,7 @@ index 0c148d2..15bf017 100644
                      or OpCode.ShiftLeft or OpCode.ShiftRight:
                      changed |= PropagateIntegerResult(instruction, method);
                      break;
-@@ -469,6 +610,15 @@ public static class LocalVariables
+@@ -469,6 +608,15 @@ public static class LocalVariables
          return SetTypeIfUnknown(destination, floatType);
      }
  
@@ -589,7 +650,7 @@ index 0c148d2..15bf017 100644
      // An integer operand makes the result an integer. Excludes bool operands so flag logic stays boolean.
      private static bool PropagateIntegerResult(Instruction instruction, MethodAnalysisContext method)
      {
-@@ -510,8 +660,9 @@ public static class LocalVariables
+@@ -510,8 +658,9 @@ public static class LocalVariables
              _ => null,
          };
  
@@ -600,7 +661,7 @@ index 0c148d2..15bf017 100644
          var destination = move.Operands[0];
          var source = move.Operands[1];
  
-@@ -519,6 +670,22 @@ public static class LocalVariables
+@@ -519,6 +668,22 @@ public static class LocalVariables
          if (destination is LocalVariable destLocal && source is LocalVariable sourceLocal)
              return SetTypeIfUnknown(destLocal, sourceLocal.Type) || SetTypeIfUnknown(sourceLocal, destLocal.Type);
  
@@ -662,7 +723,7 @@ index dd78ec8..68e1fd5 100644
          // Either successor could be the init entry; the other is then the merge.
          var first = guard.Successors[0];
 diff --git a/Cpp2IL.Core/Analysis/MetadataResolver.cs b/Cpp2IL.Core/Analysis/MetadataResolver.cs
-index de03988..6c7426a 100644
+index de03988..2930830 100644
 --- a/Cpp2IL.Core/Analysis/MetadataResolver.cs
 +++ b/Cpp2IL.Core/Analysis/MetadataResolver.cs
 @@ -67,6 +67,7 @@ public static class MetadataResolver
@@ -748,7 +809,7 @@ index de03988..6c7426a 100644
                  }
                  else if (staticOwner == null && owner.GenericParameters.Count > 0)
                  {
-@@ -174,7 +198,9 @@ public static class MetadataResolver
+@@ -174,18 +198,38 @@ public static class MetadataResolver
                      // an inherited field exists on the base type but sits at the same offset in the
                      // derived layout, so the whole chain is searched
                      field = null;
@@ -759,17 +820,46 @@ index de03988..6c7426a 100644
                          field = candidateOwner.Fields.FirstOrDefault(f => f.IsStatic == (staticOwner != null)
                              && (f.Attributes & FieldAttributes.Literal) == 0 // consts have no storage but their metadata offset is 0, which would match
                              && f.BackingData?.FieldOffset == memory.Addend);
-@@ -195,6 +221,66 @@ public static class MetadataResolver
+                 }
+ 
+-                if (field == null) // TODO: Support nested fields (Field1.Field2.Field3)
+-                    continue;
++                if (field == null)
++                {
++                    // Stripped metadata can omit static fields on the runtime class (e.g. the
++                    // SkillTriggerBase trigger table). Keep the recovered static base and build a
++                    // synthetic field whose type comes from the destination local.
++                    if (staticOwner == null)
++                        continue;
++
++                    var destinationLocal = instruction.Operands.FirstOrDefault(o => o is LocalVariable) as LocalVariable;
++                    if (destinationLocal?.Type == null)
++                        continue;
++
++                    field = new FieldAnalysisContext(null, staticOwner)
++                    {
++                        OverrideName = $"static_{memory.Addend:x}",
++                        OverrideFieldType = destinationLocal.Type,
++                        OverrideOffset = (int)memory.Addend,
++                        OverrideAttributes = FieldAttributes.Static | FieldAttributes.Public
++                    };
++                }
+ 
+                 // make sure we have a full GIT for field access. open type is bad.
+                 if (genericOwner != null)
+-                    field = new ConcreteGenericFieldAnalysisContext(field, genericOwner);
++                    field = new ConcreteGenericFieldAnalysisContext(field!, genericOwner);
+ 
+                 instruction.SetOperand(i, new FieldReference(field, local, (int)memory.Addend));
+                 changed = true;
+@@ -195,6 +239,63 @@ public static class MetadataResolver
          return changed;
      }
  
 +    internal static void TryUseHiddenReturnBuffer(MethodAnalysisContext method, Instruction call, MethodAnalysisContext resolved)
 +    {
 +        var resolver = resolved.AppContext.InstructionSet.CallingConventionResolver;
-+        var dbgHb = !string.IsNullOrEmpty(System.Environment.GetEnvironmentVariable("CPP2IL_DBG_HB"));
 +        var isHidden = resolver != null && resolver.ReturnsViaHiddenBuffer(resolved);
-+        if (dbgHb)
-+            System.Console.Error.WriteLine($"DBG HB {resolved.DeclaringType.FullName}::{resolved.Name} ret={resolved.ReturnType.FullName} vt={resolved.ReturnType.IsValueType} size={TypeSizes.UnboxedSize(resolved.ReturnType, 8)} hidden={isHidden} ops={call.Operands.Count}");
 +        if (call.Operands.Count < 2 || resolver == null || !isHidden)
 +            return;
 +
@@ -826,7 +916,7 @@ index de03988..6c7426a 100644
      private static void ResolveCalls(MethodAnalysisContext method)
      {
          foreach (var block in method.ControlFlowGraph!.Blocks)
-@@ -231,7 +317,9 @@ public static class MetadataResolver
+@@ -231,7 +332,9 @@ public static class MetadataResolver
                  // type, which either throw it themselves or build it and hand it back for the caller to raise.
                  if (ThrowHelperRecovery.GetThrownException(method.AppContext, target) is { } thrown)
                  {
@@ -837,7 +927,7 @@ index de03988..6c7426a 100644
                      {
                          callInstruction.OpCode = OpCode.Newobj;
                          callInstruction.SetOperands(produced, thrown);
-@@ -263,8 +351,16 @@ public static class MetadataResolver
+@@ -263,8 +366,16 @@ public static class MetadataResolver
              if (targetMethods is not [{ } singleTargetMethod])
                  continue;
  
@@ -854,7 +944,7 @@ index de03988..6c7426a 100644
          }
  
          method.ControlFlowGraph.MergeCallBlocks();
-@@ -303,6 +399,7 @@ public static class MetadataResolver
+@@ -303,6 +414,7 @@ public static class MetadataResolver
                  var preferred = PreferredOf(candidates);
                  instruction.SetOperand(0, preferred);
                  preferred.AppContext.InstructionSet.CallingConventionResolver?.RemapRawArguments(instruction, preferred);
@@ -862,7 +952,7 @@ index de03988..6c7426a 100644
                  changed = true;
                  continue;
              }
-@@ -316,7 +413,8 @@ public static class MetadataResolver
+@@ -316,7 +428,8 @@ public static class MetadataResolver
              // Handle methods with shared bodies
              var match = default(MethodAnalysisContext);
  
@@ -872,7 +962,7 @@ index de03988..6c7426a 100644
              {
                  var matches = candidates.Where(c => !c.IsStatic && IsSameType(c.DeclaringType, type)).ToList();
  
-@@ -334,6 +432,7 @@ public static class MetadataResolver
+@@ -334,6 +447,7 @@ public static class MetadataResolver
  
              instruction.SetOperand(0, match);
              match.AppContext.InstructionSet.CallingConventionResolver?.RemapRawArguments(instruction, match);
@@ -880,7 +970,7 @@ index de03988..6c7426a 100644
              changed = true;
          }
  
-@@ -436,6 +535,7 @@ public static class MetadataResolver
+@@ -436,6 +550,7 @@ public static class MetadataResolver
  
              instruction.SetOperand(0, constructor);
              constructor.AppContext.InstructionSet.CallingConventionResolver?.RemapRawArguments(instruction, constructor);
@@ -888,7 +978,7 @@ index de03988..6c7426a 100644
              changed = true;
          }
  
-@@ -506,7 +606,6 @@ public static class MetadataResolver
+@@ -506,7 +621,6 @@ public static class MetadataResolver
              if (GetMethodInfoArgument(instruction) is not { RepresentedMethod: { } representedMethod })
                  //No MethodInfo to work with
                  continue;
@@ -896,7 +986,7 @@ index de03988..6c7426a 100644
              if (!method.AppContext.MethodsByAddress.TryGetValue(target.UnsignedValue, out var candidates))
              {
                  // Some shared generic bodies aren't in the address map at all (todo investigate?).
-@@ -526,20 +625,21 @@ public static class MetadataResolver
+@@ -526,20 +640,21 @@ public static class MetadataResolver
  
                  instruction.SetOperand(0, representedMethod);
                  representedMethod.AppContext.InstructionSet.CallingConventionResolver?.RemapRawArguments(instruction, representedMethod);
@@ -922,7 +1012,7 @@ index de03988..6c7426a 100644
              changed = true;
          }
  
-@@ -591,6 +691,7 @@ public static class MetadataResolver
+@@ -591,6 +706,7 @@ public static class MetadataResolver
              instruction.OpCode = OpCode.Call; // same operand layout as IndirectCall, and we've resolved it now
              instruction.SetOperand(0, resolved);
              resolved.AppContext.InstructionSet.CallingConventionResolver?.RemapRawArguments(instruction, resolved);
@@ -930,7 +1020,7 @@ index de03988..6c7426a 100644
  
              // the MethodInfo field is also the same method, name it, for cleanliness and so it can
              // serve as a hidden final parameter if needed
-@@ -626,7 +727,8 @@ public static class MetadataResolver
+@@ -626,7 +742,8 @@ public static class MetadataResolver
              return implementation;
  
          // an abstract method has no implementation, try to resolve it
@@ -1235,6 +1325,41 @@ index d47abce..49fa7d2 100644
  
          LocalVariables.TypeAddressedLocals(this);
  
+diff --git a/Cpp2IL.Core/Model/Contexts/TypeAnalysisContext.cs b/Cpp2IL.Core/Model/Contexts/TypeAnalysisContext.cs
+index 91b9a84..e02d015 100644
+--- a/Cpp2IL.Core/Model/Contexts/TypeAnalysisContext.cs
++++ b/Cpp2IL.Core/Model/Contexts/TypeAnalysisContext.cs
+@@ -182,7 +182,29 @@ public class TypeAnalysisContext : HasGenericParameters, ITypeInfoProvider, ISIL
+     public bool IsAbstract => (Attributes & TypeAttributes.Abstract) != default;
+     public bool IsSealed => (Attributes & TypeAttributes.Sealed) != default;
+     public bool IsStatic => IsAbstract && IsSealed;
+-    public bool IsDelegate => BaseType is not ReferencedTypeAnalysisContext and { Namespace: "System", Name: "MulticastDelegate" };
++    public bool IsDelegate => IsDelegateKind(this);
++
++    private static bool IsDelegateKind(TypeAnalysisContext? type)
++    {
++        var guard = 0;
++        while (type != null && guard++ < 16)
++        {
++            if (type is GenericInstanceTypeAnalysisContext genericInstance)
++            {
++                if (IsDelegateKind(genericInstance.GenericType) || IsDelegateKind(genericInstance.BaseType))
++                    return true;
++            }
++            else if (type.Namespace == "System" && (type.Name is "MulticastDelegate" or "Delegate"
++                || type.Name.StartsWith("Func") || type.Name.StartsWith("Action")))
++            {
++                return true;
++            }
++
++            type = type.BaseType;
++        }
++
++        return false;
++    }
+ 
+     /// <summary>
+     /// Returns the namespace of this type expressed as a folder hierarchy, with each sub-namespace becoming a sub-directory.
 diff --git a/Cpp2IL.Core/OutputFormats/AsmResolverDllOutputFormat.cs b/Cpp2IL.Core/OutputFormats/AsmResolverDllOutputFormat.cs
 index 26ad284..0395b18 100644
 --- a/Cpp2IL.Core/OutputFormats/AsmResolverDllOutputFormat.cs
@@ -1412,11 +1537,65 @@ index 44daaef..7a7cb11 100644
          if (size == 0)
              return false; // unknown size (e.g. generic), assume a register return
  
+diff --git a/Cpp2IL.Core/Utils/AsmResolver/ContextToFieldDescriptor.cs b/Cpp2IL.Core/Utils/AsmResolver/ContextToFieldDescriptor.cs
+index eb912ba..487c65a 100644
+--- a/Cpp2IL.Core/Utils/AsmResolver/ContextToFieldDescriptor.cs
++++ b/Cpp2IL.Core/Utils/AsmResolver/ContextToFieldDescriptor.cs
+@@ -18,9 +18,19 @@ public static class ContextToFieldDescriptor
+ 
+     public static IFieldDescriptor ToFieldDescriptor(this FieldAnalysisContext context)
+     {
+-        return context is ConcreteGenericFieldAnalysisContext concreteField
+-            ? concreteField.ToFieldDescriptor()
+-            : context.GetFieldDefinition();
++        if (context is ConcreteGenericFieldAnalysisContext concreteField)
++            return concreteField.ToFieldDescriptor();
++
++        var fieldDefinition = context.GetExtraData<FieldDefinition>("AsmResolverField");
++        if (fieldDefinition != null)
++            return fieldDefinition;
++
++        // Synthetic recovery field (stripped metadata): emit a member reference instead of
++        // requiring an AsmResolver FieldDefinition stored on the context.
++        return new MemberReference(
++            context.DeclaringType.ToTypeSignature().ToTypeDefOrRef(),
++            context.Name,
++            new FieldSignature(context.FieldType.ToTypeSignature()));
+     }
+ 
+     public static IFieldDescriptor ToFieldDescriptor(this ConcreteGenericFieldAnalysisContext context)
 diff --git a/Cpp2IL.Core/Utils/AsmResolver/ContextToMethodDescriptor.cs b/Cpp2IL.Core/Utils/AsmResolver/ContextToMethodDescriptor.cs
-index 8bff24f..e107fb2 100644
+index 8bff24f..4cf17d4 100644
 --- a/Cpp2IL.Core/Utils/AsmResolver/ContextToMethodDescriptor.cs
 +++ b/Cpp2IL.Core/Utils/AsmResolver/ContextToMethodDescriptor.cs
-@@ -40,6 +40,12 @@ public static class ContextToMethodDescriptor
+@@ -24,9 +24,23 @@ public static class ContextToMethodDescriptor
+ 
+     public static IMethodDescriptor ToMethodDescriptor(this MethodAnalysisContext context)
+     {
+-        return context is ConcreteGenericMethodAnalysisContext concreteMethod
+-            ? concreteMethod.ToMethodDescriptor()
+-            : context.GetMethodDefinition();
++        if (context is ConcreteGenericMethodAnalysisContext concreteMethod)
++            return concreteMethod.ToMethodDescriptor();
++
++        var methodDefinition = context.GetExtraData<MethodDefinition>("AsmResolverMethod");
++        if (methodDefinition != null)
++            return methodDefinition;
++
++        // Synthetic recovered method (e.g. a delegate Invoke lifted from an il2cpp delegate call):
++        // emit a member reference instead of requiring an AsmResolver MethodDefinition.
++        var signature = context.IsStatic
++            ? MethodSignature.CreateStatic(context.ReturnType.ToTypeSignature(), context.GenericParameters.Count, context.Parameters.Select(p => p.ToTypeSignature()))
++            : MethodSignature.CreateInstance(context.ReturnType.ToTypeSignature(), context.GenericParameters.Count, context.Parameters.Select(p => p.ToTypeSignature()));
++
++        return new MemberReference(
++            context.DeclaringType!.ToTypeSignature().ToTypeDefOrRef(),
++            context.Name,
++            signature);
+     }
+ 
+     public static IMethodDescriptor ToMethodDescriptor(this ConcreteGenericMethodAnalysisContext context)
+@@ -40,6 +54,12 @@ public static class ContextToMethodDescriptor
          if (methodGenericParameters.Count == 0)
              return memberReference;
  
