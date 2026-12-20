@@ -1,0 +1,253 @@
+# 赛马娘（JP）客户端网络协议还原
+
+> 基于服务端实现 `UmamusumeServer/server/app/jp/{transport.py, coneshell.py, server.py}`、
+> 客户端插件 `uma-curve-probe/src/net_layer.rs` 的注释与 hook 逻辑，以及归档抓包
+> （`hachimi/http/*/`、`files/umacap_http/*/`）逐条比对得出。文中所有常量与偏移
+> 都能在源码里找到对应行，不是推测。
+
+---
+
+## 目录
+
+1. [两个封装层次](#1-两个封装层次)
+2. [信封结构](#2-信封结构)
+3. [请求出站](#3-请求出站客户端做服务端反过来解)
+4. [响应入站](#4-响应入站)
+5. [tail20 / tail50 / tail16 / sid / udid](#5-tail20--tail50--tail16--sid--udid)
+6. [密码学原语](#6-密码学原语)
+7. [安全设计意图](#7-安全设计意图)
+8. [插件的切入点](#8-插件的切入点)
+9. [容易误解的地方](#9-容易误解的地方)
+10. [附：实测常量与证据](#10-附实测常量与证据)
+
+---
+
+## 1. 两个封装层次
+
+```
+HTTP 层   请求: body = base64(wire)                Content-Type: application/x-msgpack
+          响应: body = gzip(base64(wire))           Content-Encoding: gzip（当 Accept-Encoding 含 gzip）
+
+线路层    wire = [LE32 length][ec_export 32][ctr_header 36][tag 16][ct]
+```
+
+请求方向**不做 gzip**，只有响应方向做。这个不对称是常见的踩坑点 ——
+响应侧照着请求侧做（不带 gzip）会让登录一路失败。
+
+`length` 字段（LE32，位于 wire 偏移 0）等于 `len(ct) + 0x58 - 4`。
+
+---
+
+## 2. 信封结构
+
+客户端先在内存里拼出**明文信封**，再对它做密码学处理。信封首字节决定类型：
+
+```
+0xA6 session   [A6 00 00 00][pre52 52B][sid 16][udid 16][seed 32][tail50 50B][msgpack body]
+                                                                     body 从 0xAA 起
+0x74 boundary  [74 00 00 00][pre52 52B][sid 16][udid 16][seed 32][msgpack body]
+                                                                     body 从 0x78 起
+
+pre52 = 服务器 X25519 公钥 32B（大端） + tail20 20B
+```
+
+字段偏移（相对信封起点）：
+
+| 偏移 | 长度 | 含义 |
+|---|---|---|
+| `0x00` | 4 | 类型：`A6 00 00 00` 或 `74 00 00 00` |
+| `0x04` | 32 | 服务器 X25519 公钥（大端） |
+| `0x24` | 20 | **tail20**（per-build KDF 常量） |
+| `0x38` | 16 | sid |
+| `0x48` | 16 | udid |
+| `0x58` | 32 | seed（派生临时私钥用） |
+| `0x78` | 50 | **tail50**（仅 0xA6） |
+| `0x78` / `0xAA` | — | msgpack body 起点（0x74 / 0xA6） |
+
+两种信封：
+
+| | 0x74 boundary | 0xA6 session |
+|---|---|---|
+| 用途 | pre_signup / signup | 其余所有调用 |
+| 账号凭据 | 无（账号还没建） | `tail50` |
+| 代替凭据 | `udid` | `tail50` |
+| body 起点 | `0x78` | `0xAA` |
+
+---
+
+## 3. 请求出站（客户端做，服务端反过来解）
+
+```
+1. seed(env[0x58:0x78]) → PCG64 keystream → 临时私钥 k（clamp 到 254 位）
+2. ec_export = k·G            （X25519 base point 9，小端 32B）
+   sbox      = k·(服务器公钥)  （ECDH 共享秘密，32B）
+3. ctr_header 明文 = [type][0x00] + tail50[0:34]
+   ctr_header     = AES-256-CTR(key=sbox, ctr0=ec_export[0:16])    // 36 字节
+4. md5hdr = MD5(sid ‖ tail50[34:50] ‖ udid)        ← 0x74 包用 udid 代替 tail50
+5. key = MD5( spn_whiten(sbox[0:16], md5hdr, tail20[0:16])
+              ‖ sbox ‖ md5hdr ‖ tail20 )
+6. iv  = MD5(ec_export ‖ sid ‖ udid)
+7. AAD = tail20 ‖ sid ‖ udid
+8. (ct, tag) = AES-128-GCM(key, iv, msgpack_body, AAD)
+9. wire = LE32(len(ct)+0x58-4) ‖ ec_export ‖ ctr_header ‖ tag ‖ ct
+10. HTTP body = base64(wire)
+```
+
+关键点：
+
+- **每次请求换一把临时密钥**（seed 派生），`ec_export` 只在这一次出现。
+- **ctr_header 是 CTR 加密的**，key 直接用 ECDH 出来的 `sbox`（32 字节 → AES-256）。
+- **tail50[0:34] 明文回显在 ctr_header 里**，服务端靠它定位/校验会话。
+- **tail20 只在上行参与** key 派生和 AAD，回包不用它。
+
+---
+
+## 4. 响应入站
+
+```
+1. gzip 解压（如有）→ base64 解码 → wire
+2. out_size = wire[0:4]   (LE32；0 = 未压缩)
+3. iv = wire[4:20],  tag = wire[20:36],  ct = wire[36:]
+4. key = MD5(sbox ‖ sid ‖ tail16)      tail16 = tail50[34:50]，0x74 用 udid
+5. AAD = sid ‖ tail16
+6. pt = AES-128-GCM_open(key, iv, ct, tag, AAD)
+7. out_size > 0 → LZ4 解压
+8. pt 即 msgpack payload
+```
+
+**响应 key 不含 tail20** —— 与请求 key 不对称。因此 `tail20` 只保护上行请求。
+
+`out_size` 语义：0 表示未压缩；非 0 时是 LZ4 解压后的原始长度。真实服务端只在
+body 超过 512 字节时压缩（实测最大裸包 504 B、最小压缩包 526 B）。
+
+---
+
+## 5. tail20 / tail50 / tail16 / sid / udid
+
+| 名称 | 长度 | 性质 | 参与什么 |
+|---|---|---|---|
+| **tail20** | 20 B | **per-build 常量**，不传输，随客户端版本轮换 | 请求 key 派生 + 请求 AAD（`pre52[32:52]`） |
+| **tail50** | 50 B | **账号级 auth_key**，服务端 signup 时签发 | `[0:34]` 明文回显在 ctr_header；`[34:50]` = tail16 参与 md5hdr 和响应 key |
+| **tail16** | 16 B | tail50 的后半段 | md5hdr（session）、响应 key/AAD |
+| **udid** | 16 B | 设备 ID | 0x74 包时代替 tail50；session 包也参与 md5hdr/iv |
+| **sid** | 16 B | 请求头 `SID` | md5hdr / iv / key / AAD |
+
+**sid 生成**
+
+```python
+SALT = b"r!I@mt8e5i="
+# 会话首个 sid
+make_sid = MD5(str(viewer_id) + udid_str + SALT)
+# 之后每次拿上一个响应里的 data_headers.sid
+next_sid = MD5(prev_resp_sid + SALT)
+```
+
+**viewer_id** 走请求头 `ViewerID`，服务端用它查会话记录。
+
+---
+
+## 6. 密码学原语
+
+| 原语 | 实现 | 用途 |
+|---|---|---|
+| `x25519_ladder` | RFC 7748 Montgomery ladder | ECDH（临时私钥 × 服务器公钥） |
+| `ephemeral_scalar` | seed → PCG64 keystream → clamp | 派生每请求临时私钥 |
+| `ctr_crypt` | AES-256-CTR，key=sbox，ctr0=ec_export[0:16] | 加密 36 字节 ctr_header |
+| `spn_whiten` | 16 轮 RC4/SPN 置换 | 把 sbox/md5hdr/tail20 混成一个 16 B 中间值喂给 key |
+| `gcm_seal` / `gcm_open` | AES-128-GCM，**16 字节 IV** | body 的加密与认证 |
+| `derive_key` | MD5(sbox ‖ sid ‖ tail16) | 响应 key |
+
+`spn_whiten` 让最终 key 同时依赖四类东西：线路上的临时公钥、请求头 sid、
+账号凭据（tail50 后半）、build 暗号（tail20）。少一样就 tag 失败。
+
+---
+
+## 7. 安全设计意图
+
+1. **前向保密**：每请求一对临时 X25519 密钥，`ec_export` 一次性。单次泄露不影响历史流量。
+2. **三层叠加**：CTR（头部）+ GCM（body）+ MD5 派生（多输入），各层用不同数据，攻击面被摊开。
+3. **tail20 当 build 暗号**：版本对不上 → GCM tag 直接失败。旧客户端/中间人重放过不去。
+4. **tail50 绑账号 + 设备**：服务端拿 ctr_header 里回显的 `tail50[0:34]` 与库中记录比对，
+   换设备/换号当场失败，而不是等到回包解不开才发现。
+
+这是「协议自校验」的思路：每一层都在自己的位置报错，而不是让错误伪装成一个合法的空响应。
+
+---
+
+## 8. 插件的切入点
+
+插件**不碰任何密码学算法**，只改「封给谁」：
+
+```
+hook LZ4_compress_default_ext   → 拿到明文信封
+                                → 改 pre52[0:32]：Cygames 公钥 → 自建服公钥
+                                → 读 body 落盘
+hook LZ4_decompress_safe_ext    → 拿到解密后的明文响应，落盘
+```
+
+客户端照常用自己的密钥体系封包，只是 ECDH 对象从 Cygames 换成了自建服。
+服务端用自建服私钥就能算出同一个 sbox，后续所有派生照旧。
+
+**这也是为什么 `server_key()` 必须是「封包时用的那把公钥」**，换错等于 ECDH 对不上，
+表现是服务端 `WrongKey`（ctr_header 解出的首字节不是 `01`/`00`）。
+
+---
+
+## 9. 容易误解的地方
+
+**LZ4 在请求方向不是必经压缩。**
+
+- 项目里全局只有响应侧 `lz4.compress`（`>512 B` 才压，`out_size` 记原长）。
+- 请求 body 到服务端是**裸 msgpack**，`open_request` 直接 `msgpack.unpackb`。
+- 游戏确实会调 `LZ4_compress_default_ext`，但小包不采用压缩结果。
+
+插件 hook 它的真正价值是**能拿到明文信封并改公钥**，不是「截压缩」。
+
+**0xA6 / 0x74 由线路自己声明，不看端点名。** 服务端解密 ctr_header 后看首字节
+（`0x01`→0xA6，`0x00`→0x74），不能靠 URL 猜。搞错的表现是「每个回包都失败，
+看起来像服务端策略拒绝」。
+
+---
+
+## 10. 附：实测常量与证据
+
+**Cygames 真实服务器公钥**（2.28.5 至今未变，取自每次抓包的 `pre52[0:32]`）
+
+```
+5aebf09dcc92bbb819c891356a114a3e98e62cc7fa9e1fe0a3cd06537ea5f388
+```
+
+**已知 tail20**（按版本，最新在前）
+
+```
+2.33.2 桌面   2e0826bc4cd8ca10575758e92d2cbc41b8ba3b39
+Android       89588b860c230fa3bef65b770a5b46c71e09f172
+iOS           fed5204454857f24ba09fad010e2c988c5684b90
+2.31.0        964f11a0cc8024c558877ef091bedc8337df0a6b
+2.30.5        84ab20d67f3ca2b3f72a573718f21e341739e2ec
+2.30.0        4f5aeedd2b55b29f6a072b59fc01ed2604e17d5d
+```
+
+**JP salt**
+
+```
+r!I@mt8e5i=
+```
+
+**自校验**
+
+`coneshell.py` 的 `seal_0a6` / `seal_074` 能逐字节复现真实客户端报文：
+
+- 0xA6：8/8
+- 0x74：27/27
+- 响应方向重新封包：9,703/9,703 与真实 Cygames 回包一致
+
+**来源文件**
+
+| 内容 | 文件 |
+|---|---|
+| 请求解密 / 响应封包 | `UmamusumeServer/server/app/jp/transport.py` |
+| 底层原语、客户端封包 | `UmamusumeServer/server/app/jp/coneshell.py` |
+| 会话 / tail20 候选 | `UmamusumeServer/server/app/jp/sessions.py`、`arming.py` |
+| 请求处理主流程 | `UmamusumeServer/server/app/jp/server.py:215-260` |
+| 客户端 hook 逻辑 | `uma-curve-probe/src/net_layer.rs`、`uma-curve-android/src/net_layer.rs` |
