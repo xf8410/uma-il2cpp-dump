@@ -37,14 +37,13 @@ public class Cryptographer
 		int num2 = default;
 		num2.m_value = num2.m_value;
 		string text = "";
-		object arg = default;
 		string text3;
 		bool flag;
 		do
 		{
 			int num3 = Random();
 			num2 = num3;
-			Cpp2ILHelpers.NoteDecompilerIssue("Method not found @46E5B74");
+			object arg = num2;
 			string text2 = $"{arg}";
 			text3 = text + text2;
 			num--;
@@ -58,23 +57,17 @@ public class Cryptographer
 
 	public static string GenerateKeyString()
 	{
-		//IL_000d: Expected I, but got Obj
-		//IL_001d: Expected Obj, but got I
 		int num = 32;
 		int num2 = default;
 		num2.m_value = num2.m_value;
-		object arg = default;
 		string text2;
 		bool flag;
 		do
 		{
 			Random random = cRandom;
-			nint num3 = (nint)random;
-			Cpp2ILHelpers.NoteDecompilerIssue("Unmanaged memory load: [v121 @ X8_v7 (Il2CppClass<System.Random>)+1A0]");
-			object obj = 0;
-			int num4 = random.Next(0, 65535);
-			num2 = num4;
-			Cpp2ILHelpers.NoteDecompilerIssue("Method not found @46E5B74");
+			int num3 = random.Next(0, 65535);
+			num2 = num3;
+			object arg = num2;
 			string text = $"{arg:x}";
 			text2 = "" + text;
 			num--;
@@ -96,72 +89,68 @@ public class Cryptographer
 		int num = default;
 		((char*)(&num))->m_value = '\0';
 		int stringLength = dat._stringLength;
-		Cpp2ILHelpers.NoteDecompilerIssue("Method not found @46E5B74");
-		object arg = default;
+		int num2 = default;
+		object arg = num2;
 		string encodeBuf = $"{arg:x4}";
 		_encodeBuf = encodeBuf;
 		int stringLength2 = dat._stringLength;
 		bool flag = stringLength2 < 1;
-		int value = default;
-		value.m_value = value.m_value;
+		int num3 = default;
+		num3.m_value = num3.m_value;
 		((char*)(&num))->m_value = ((char*)(&num))->m_value;
-		int value2 = default;
-		value2.m_value = value2.m_value;
-		int value3 = default;
-		value3.m_value = stringLength;
+		int num4 = default;
+		num4.m_value = num4.m_value;
+		num2.m_value = stringLength;
 		if (!flag)
 		{
-			value.m_value = value.m_value;
+			num3.m_value = num3.m_value;
 			((char*)(&num))->m_value = ((char*)(&num))->m_value;
-			value2.m_value = value2.m_value;
-			value3.m_value = stringLength;
-			int num2 = 0;
-			object arg2 = default;
-			object arg3 = default;
-			object arg4 = default;
+			num4.m_value = num4.m_value;
+			num2.m_value = stringLength;
+			int num5 = 0;
 			bool flag2;
 			do
 			{
-				char value4 = dat.get_Chars(num2);
+				char value = dat.get_Chars(num5);
 				string encodeBuf2 = _encodeBuf;
-				int num3 = Random();
-				value3 = num3;
-				Cpp2ILHelpers.NoteDecompilerIssue("Method not found @46E5B74");
+				int num6 = Random();
+				num2 = num6;
+				object arg2 = num2;
 				string text = $"{arg2,1:x}";
 				string encodeBuf3 = encodeBuf2 + text;
 				_encodeBuf = encodeBuf3;
 				string encodeBuf4 = _encodeBuf;
-				int num4 = Random();
-				value2 = num4;
-				Cpp2ILHelpers.NoteDecompilerIssue("Method not found @46E5B74");
+				int num7 = Random();
+				num4 = num7;
+				object arg3 = num4;
 				string text2 = $"{arg3,1:x}";
 				string encodeBuf5 = encodeBuf4 + text2;
 				_encodeBuf = encodeBuf5;
 				string encodeBuf6 = _encodeBuf;
-				int num5 = Convert.ToInt32(value4);
-				char value5 = (char)(num5 + 10);
-				((char*)(&num))->m_value = value5;
+				int num8 = Convert.ToInt32(value);
+				char value2 = (char)(num8 + 10);
+				((char*)(&num))->m_value = value2;
 				string text3 = ((char*)(&num))->ToString();
 				string encodeBuf7 = encodeBuf6 + text3;
 				_encodeBuf = encodeBuf7;
 				string encodeBuf8 = _encodeBuf;
-				int num6 = Random();
-				value = num6;
-				Cpp2ILHelpers.NoteDecompilerIssue("Method not found @46E5B74");
+				int num9 = Random();
+				num3 = num9;
+				object arg4 = num3;
 				string text4 = $"{arg4,1:x}";
 				string encodeBuf9 = encodeBuf8 + text4;
-				num2++;
+				num5++;
 				_encodeBuf = encodeBuf9;
 				int stringLength3 = dat._stringLength;
-				flag2 = num2 < stringLength3;
-				value.m_value = value;
+				flag2 = num5 < stringLength3;
+				num3.m_value = num3;
 				((char*)(&num))->m_value = ((char*)(&num))->m_value;
-				value2.m_value = value2;
-				value3.m_value = value3;
-				value.m_value = value;
+				num4.m_value = num4;
+				num2.m_value = num2;
+				num3.m_value = num3;
 				((char*)(&num))->m_value = ((char*)(&num))->m_value;
-				value2.m_value = value2;
-				value3.m_value = value3;
+				num4.m_value = num4;
+				num2.m_value = num2;
 			}
 			while (flag2);
 		}
@@ -170,10 +159,10 @@ public class Cryptographer
 		string encodeBuf11 = encodeBuf10 + text5;
 		_encodeBuf = encodeBuf11;
 		string encodeBuf12 = _encodeBuf;
-		value.m_value = value.m_value;
+		num3.m_value = num3.m_value;
 		num.m_value = ((char*)(&num))->m_value;
-		value2.m_value = value2.m_value;
-		value3.m_value = value3.m_value;
+		num4.m_value = num4.m_value;
+		num2.m_value = num2.m_value;
 		return encodeBuf12;
 	}
 
@@ -274,14 +263,13 @@ public class Cryptographer
 			if (num >= 1)
 			{
 				int num2 = 0;
-				object arg = default;
 				string text2;
 				int num3;
 				do
 				{
 					byte b = array[num2];
 					byte b2 = b;
-					Cpp2ILHelpers.NoteDecompilerIssue("Method not found @46E5B74");
+					object arg = b2;
 					string text = $"{arg:x2}";
 					text2 = "" + text;
 					num3 = array.Length;
@@ -356,16 +344,3 @@ public class Cryptographer
 		Random random = new Random();
 		cRandom = random;
 	}
-}
-
-using CodeStage.AntiCheat.ObscuredTypes;
-using Gallop;
-
-internal class SerialCodeReward
-{
-	public ObscuredString CampaignName;
-
-	public DisplayRewardInfo[] DisplayRewardInfoArray;
-}
-
-using System;

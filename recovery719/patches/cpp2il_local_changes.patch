@@ -3229,7 +3229,7 @@ index dd78ec8..68e1fd5 100644
          // Either successor could be the init entry; the other is then the merge.
          var first = guard.Successors[0];
 diff --git a/Cpp2IL.Core/Analysis/MetadataResolver.cs b/Cpp2IL.Core/Analysis/MetadataResolver.cs
-index de03988..10848a5 100644
+index de03988..95d2a16 100644
 --- a/Cpp2IL.Core/Analysis/MetadataResolver.cs
 +++ b/Cpp2IL.Core/Analysis/MetadataResolver.cs
 @@ -67,6 +67,7 @@ public static class MetadataResolver
@@ -3546,7 +3546,20 @@ index de03988..10848a5 100644
      private static void ResolveCalls(MethodAnalysisContext method)
      {
          foreach (var block in method.ControlFlowGraph!.Blocks)
-@@ -227,11 +436,21 @@ public static class MetadataResolver
+@@ -208,6 +417,12 @@ public static class MetadataResolver
+ 
+             var target = dest.UnsignedValue;
+ 
++            if (NativeMethodAliasRecovery.TryResolveKeyFunction(target, out var aliasedKeyFunction))
++            {
++                callInstruction.SetOperand(0, new StringLiteral(aliasedKeyFunction));
++                continue;
++            }
++
+             var keyFunctionAddresses = method.AppContext.GetOrCreateKeyFunctionAddresses();
+ 
+             if (keyFunctionAddresses.IsKeyFunctionAddress(target))
+@@ -227,11 +442,21 @@ public static class MetadataResolver
              //Non-key function call. Try to find a single match
              if (!method.AppContext.MethodsByAddress.TryGetValue(target, out var targetMethods))
              {
@@ -3569,7 +3582,7 @@ index de03988..10848a5 100644
                      {
                          callInstruction.OpCode = OpCode.Newobj;
                          callInstruction.SetOperands(produced, thrown);
-@@ -240,11 +459,18 @@ public static class MetadataResolver
+@@ -240,11 +465,18 @@ public static class MetadataResolver
                      {
                          callInstruction.OpCode = OpCode.Throw;
                          callInstruction.SetOperands(thrown);
@@ -3588,7 +3601,7 @@ index de03988..10848a5 100644
                  // Otherwise it may be one of the raisers, which throw the exception they are given
                  var raisedIndex = callInstruction.OpCode == OpCode.CallVoid ? 1 : 2;
  
-@@ -254,6 +480,7 @@ public static class MetadataResolver
+@@ -254,6 +486,7 @@ public static class MetadataResolver
  
                      callInstruction.OpCode = OpCode.Throw;
                      callInstruction.SetOperands(raised);
@@ -3596,7 +3609,7 @@ index de03988..10848a5 100644
                  }
  
                  continue;
-@@ -263,8 +490,16 @@ public static class MetadataResolver
+@@ -263,8 +496,16 @@ public static class MetadataResolver
              if (targetMethods is not [{ } singleTargetMethod])
                  continue;
  
@@ -3613,7 +3626,7 @@ index de03988..10848a5 100644
          }
  
          method.ControlFlowGraph.MergeCallBlocks();
-@@ -303,6 +538,7 @@ public static class MetadataResolver
+@@ -303,6 +544,7 @@ public static class MetadataResolver
                  var preferred = PreferredOf(candidates);
                  instruction.SetOperand(0, preferred);
                  preferred.AppContext.InstructionSet.CallingConventionResolver?.RemapRawArguments(instruction, preferred);
@@ -3621,7 +3634,7 @@ index de03988..10848a5 100644
                  changed = true;
                  continue;
              }
-@@ -316,7 +552,8 @@ public static class MetadataResolver
+@@ -316,7 +558,8 @@ public static class MetadataResolver
              // Handle methods with shared bodies
              var match = default(MethodAnalysisContext);
  
@@ -3631,7 +3644,7 @@ index de03988..10848a5 100644
              {
                  var matches = candidates.Where(c => !c.IsStatic && IsSameType(c.DeclaringType, type)).ToList();
  
-@@ -334,6 +571,7 @@ public static class MetadataResolver
+@@ -334,6 +577,7 @@ public static class MetadataResolver
  
              instruction.SetOperand(0, match);
              match.AppContext.InstructionSet.CallingConventionResolver?.RemapRawArguments(instruction, match);
@@ -3639,7 +3652,7 @@ index de03988..10848a5 100644
              changed = true;
          }
  
-@@ -436,6 +674,7 @@ public static class MetadataResolver
+@@ -436,6 +680,7 @@ public static class MetadataResolver
  
              instruction.SetOperand(0, constructor);
              constructor.AppContext.InstructionSet.CallingConventionResolver?.RemapRawArguments(instruction, constructor);
@@ -3647,7 +3660,7 @@ index de03988..10848a5 100644
              changed = true;
          }
  
-@@ -494,7 +733,9 @@ public static class MetadataResolver
+@@ -494,7 +739,9 @@ public static class MetadataResolver
      {
          var changed = false;
  
@@ -3658,7 +3671,7 @@ index de03988..10848a5 100644
          {
              if (!instruction.IsCall)
                  continue;
-@@ -506,7 +747,6 @@ public static class MetadataResolver
+@@ -506,7 +753,6 @@ public static class MetadataResolver
              if (GetMethodInfoArgument(instruction) is not { RepresentedMethod: { } representedMethod })
                  //No MethodInfo to work with
                  continue;
@@ -3666,7 +3679,7 @@ index de03988..10848a5 100644
              if (!method.AppContext.MethodsByAddress.TryGetValue(target.UnsignedValue, out var candidates))
              {
                  // Some shared generic bodies aren't in the address map at all (todo investigate?).
-@@ -524,28 +764,132 @@ public static class MetadataResolver
+@@ -524,28 +770,132 @@ public static class MetadataResolver
                      || AsMethodInfo(instruction.Operands[hiddenParamIndex]) == null)
                      continue;
  
@@ -3803,7 +3816,7 @@ index de03988..10848a5 100644
      // Offset of Il2CppClass::vtable, VirtualInvokeData entries of {methodPtr, MethodInfo*}.
      // TODO this is almost certainly not correct on every version
      private const long VTableOffset64 = 0x138;
-@@ -591,6 +935,7 @@ public static class MetadataResolver
+@@ -591,6 +941,7 @@ public static class MetadataResolver
              instruction.OpCode = OpCode.Call; // same operand layout as IndirectCall, and we've resolved it now
              instruction.SetOperand(0, resolved);
              resolved.AppContext.InstructionSet.CallingConventionResolver?.RemapRawArguments(instruction, resolved);
@@ -3811,7 +3824,7 @@ index de03988..10848a5 100644
  
              // the MethodInfo field is also the same method, name it, for cleanliness and so it can
              // serve as a hidden final parameter if needed
-@@ -626,7 +971,8 @@ public static class MetadataResolver
+@@ -626,7 +977,8 @@ public static class MetadataResolver
              return implementation;
  
          // an abstract method has no implementation, try to resolve it
@@ -3823,10 +3836,10 @@ index de03988..10848a5 100644
                  return declaration;
 diff --git a/Cpp2IL.Core/Analysis/NativeMethodAliasRecovery.cs b/Cpp2IL.Core/Analysis/NativeMethodAliasRecovery.cs
 new file mode 100644
-index 0000000..7fed9b7
+index 0000000..34c584a
 --- /dev/null
 +++ b/Cpp2IL.Core/Analysis/NativeMethodAliasRecovery.cs
-@@ -0,0 +1,59 @@
+@@ -0,0 +1,92 @@
 +using System;
 +using System.Collections.Generic;
 +using System.Linq;
@@ -3851,8 +3864,17 @@ index 0000000..7fed9b7
 +        [0x8E0AB4CUL] = "System.Numerics.Vector3::Lerp",
 +    };
 +
-+    private static readonly Dictionary<ulong, string> Aliases = LoadAliases();
++    // Runtime helpers that are simple branch thunks in this binary (e.g. il2cpp_codegen_box ->
++    // Object::Box) and are not present in KeyFunctionAddresses because the export is stripped.
++    private static readonly Dictionary<ulong, string> BuiltInKeyFunctionAliases = new()
++    {
++        // 0x46E5B74: b 0x46D7220 (IL2CPP runtime boxing helper: Call result, typeof(T), &value)
++        [0x46E5B74UL] = "il2cpp_value_box",
++    };
 +
++    private static readonly Dictionary<ulong, string> KeyFunctionAliases = LoadKeyFunctionAliases();
++
++    private static readonly Dictionary<ulong, string> Aliases = LoadAliases();
 +    private static Dictionary<ulong, string> LoadAliases()
 +    {
 +        var result = new Dictionary<ulong, string>(BuiltInAliases);
@@ -3870,6 +3892,30 @@ index 0000000..7fed9b7
 +        }
 +
 +        return result;
++    }
++
++    private static Dictionary<ulong, string> LoadKeyFunctionAliases()
++    {
++        var result = new Dictionary<ulong, string>(BuiltInKeyFunctionAliases);
++        var env = Environment.GetEnvironmentVariable("CPP2IL_KEY_FUNCTION_ALIASES");
++        if (string.IsNullOrWhiteSpace(env))
++            return result;
++
++        foreach (var entry in env.Split(new[] { ';' }, StringSplitOptions.RemoveEmptyEntries))
++        {
++            var eq = entry.IndexOf('=');
++            if (eq <= 0 || !ulong.TryParse(entry.Substring(0, eq).Trim(), out var address))
++                continue;
++
++            result[address] = entry.Substring(eq + 1).Trim();
++        }
++
++        return result;
++    }
++
++    public static bool TryResolveKeyFunction(ulong target, out string keyFunction)
++    {
++        return KeyFunctionAliases.TryGetValue(target, out keyFunction!);
 +    }
 +
 +    public static MethodAnalysisContext? TryResolve(ApplicationAnalysisContext context, ulong target)

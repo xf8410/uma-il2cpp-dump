@@ -15,3 +15,12 @@
 
 - 这是 719 `libil2cpp.so` 的真实方法体反推片段，不是完整可编译源文件；`Encode/Decode/MakeMd5/ComputeHash` 的结构可读，但 `Random()`、字符串插值辅助调用仍需继续修 Cpp2IL 的运行时 thunk/栈结构体恢复。
 - 网络协议层（AES-256-CBC + msgpack）的会话 key/iv 由客户端 `GenerateKeyString/GenerateIvString` 生成并用 `Gallop.Cryptographer` 的 Encode/Decode 包装；不要把该片段直接当作已验证的收包格式实现。
+
+## 追加：运行时 boxing thunk 恢复
+
+`Cryptographer.GenerateIvString/GenerateKeyString/Encode` 中反复出现的 `Method not found @46E5B74` 已定位为 IL2CPP 运行时 boxing thunk（`0x46E5B74: b 0x46D7220`，调用形态 `Call result, typeof(T), &value`），但该地址没有出现在 `KeyFunctionAddresses` 导出映射里。已在 `NativeMethodAliasRecovery` 增加 `CPP2IL_KEY_FUNCTION_ALIASES` 与内置映射 `0x46E5B74 -> il2cpp_value_box`，`MetadataResolver.ResolveCalls` 在解析 key function 前先做 thunk 别名转换；复用 `KeyFunctionRecovery.RewriteBox` 后：
+
+- `GenerateIvString` 里的 `int num3 = Random(); object arg = num2; string text2 = $"{arg}";` 已恢复为显式装箱（不再是 `object arg = default` + `Method not found`）。
+- `GenerateKeyString` / `Encode` 中的 `$"{arg:x}"` / `$"{arg:x4}"` / `$"{arg,1:x}"` 的全部 boxing 调用均已恢复，`Cryptographer` 片段不再有 `Method not found @46E5B74`。
+- `Cryptographer.Random()` 仍有 `System.Random` 未托管内存加载/间接跳转，`Decode` 的 `char` 栈字段化仍有 1 处 `Unmanaged memory load`，以及 `m_value` 自赋值残留；`Encode/Decode/MakeMd5/ComputeHash/GenerateKeyString` 已可读。
+- 800 方法技能切片回归：`768 / 773` 成功，`NoteDecompilerIssue = 0`，与 rt66 源码逐字节一致；5 个既有固定点跳过方法不变。
