@@ -1,0 +1,7 @@
+interface:
+  display_name: "赛马娘解密工具链"
+  short_description: "Cygames 赛马娘网络协议、master.mdb、AssetBundle 与 IL2CPP 解密工具索引"
+  default_prompt: "使用 $umamusume-decrypt-toolkit 帮我完成……"
+
+policy:
+  allow_implicit_invocation: true
