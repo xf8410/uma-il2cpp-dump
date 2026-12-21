@@ -16,14 +16,18 @@
 ## P1. 接口分派慢路径：`@46C9C04` 与 `[Il2CppClass+0x12E/+0xB0]`（最高优先级）
 
 - **现状**：rt54 的 73 个 issue 里，8 个 `Method not found @46C9C04`、约 38 个 `Il2CppClass<T>+12E/+B0` 慢路径读取，集中在 `UnCompress`（15）、`CreatePool`（13）、`Compress`（10）、`GetPosition`（7）。
-- **已确认事实**：
+- **已确认事实（2026-12-21 19:43 更新，见 `recovery719/workbench/` 最新日志）**：
   - `@46C9C04` 是接口 `GetInterfaceInvokeData` 慢路径 helper；
   - `Il2CppClassUsefulOffsets` 目前注释 `interfaceOffsets=0xB0`、`vtable=0x138`、`interface_offsets_count=0x12A`，但实际指令出现 `+0x12E`（版本布局/偏移是否差异未核实）；
-  - `UnCompress` 形状：`[klass+12E]`、`[klass+B0]` 扫描循环、`Call 46C9C04(node, typeof(IDisposable), 0)`、后续 `[v514+8]`；`InterfaceDispatchRecovery.MatchLookup` 当前要求 `invokeData` 为 `OpCode.Phi`，匹配不到该形状。
+  - `UnCompress` 形状：`[klass+12E]`、`[klass+B0]` 扫描循环、`Call 46C9C04(node, typeof(IDisposable), 0)`、后续 `[v514+8]`；
+  - **最新 trace 更正**：6 个 `IDisposable.Dispose` 慢路径都被 `MatchLookup` 识别并改写为 `CallVoid IDisposable.Dispose ...`，不是“MatchLookup 要求 Phi 形状而匹配不到”。真正卡点是 `TryExciseLookup` 的 `merge phis not dead`（改写后的 `v517` 等 load 流入下游跨块 Phi）；
+  - trace 中的 3 条 `targetLoad mismatch ([v184+348]/[v183+378]/[v279+3D8])` 是 `GZipStream.Read` / `MemoryStream.Write` / `MemoryStream.ToArray` 的直接虚表调用，不在接口慢路径上；
+  - Cpp2IL `MetadataResolver` / `KeyFunctionRecovery` 把 `Call` 改成 `OpCode.Throw` 后没有断开 fallthrough 后继边，`MergeCallBlocks` 还会把后继 `Jump` 合并成 `Throw; Jump`，使 noreturn 路径继续传播寄存器/Phi，是 `merge phis not dead` 的候选根因。
 - **目标文件/证据**：
   - `Cpp2IL.Core/Analysis/InterfaceDispatchRecovery.cs`
-  - `test_dbg_unc/cpp.log`（UnCompress ISIL）
-  - `sel_rt_skill.txt`、`uma_method_map.tsv`（index 112728 `UnCompress`，112727 `Compress`，112655 `CreatePool`，附近 `GetPosition`）
+  - `test_dbg_unc/cpp.log`（UnCompress ISIL；已归档 `recovery719/workbench/logs/2026-12-21-uncompress.isil.log`）
+  - `test_dbg_unc2/err.log`（最新 IDISP trace；已归档 `recovery719/workbench/logs/2026-12-21-uncompress.idisp-trace.err.log`）
+  - `sel_rt_skill.txt`、`uma_method_map.tsv`（index 112728 `UnCompress`，112727 `Compress`，112655 `CreatePool`，附近 `GetPosition`；已归档 `recovery719/workbench/uma_method_map.tsv.gz`）
 - **验收**：`@46C9C04` 8→0；`UnCompress` 15→尽量为 0；rt54 总 issue 数下降且无旧方法回归；给出对照 ISIL 说明。
 
 ## P2. `CreateDrawInMaskMaterials` / `ReceViewLegendReplay` / `UpdateDelayPlay` / `Sample` 字段与静态常量

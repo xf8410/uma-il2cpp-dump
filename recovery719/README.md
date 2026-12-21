@@ -33,6 +33,9 @@
 - `out/umamusume.runtime_skill_slice.rt54.cs`：最新技能运行时切片，73 个 issue
 - `out/umamusume.skill_slice.t48.cs`：技能触发解析切片 t48
 - `out/umamusume.standalone_simulator.t48.cs`：StandaloneSimulator 切片 t48
+- `workbench/`：2026-12-21 主恢复线工作资源快照（UnCompress 全阶段 ISIL、IDISP trace、方法索引、原始 metadata/`.data`/中间表、补丁源码与已构建工具 tarball、环境与复现命令）
+- `artifacts/libil2cpp_original_719.so.gz`：719 原始 `libil2cpp.so` 压缩包（sha256 `e6ca38d1...`）
+- `out/umamusume.runtime_skill_slice.rt54.dll`：rt54 切片生成的 .NET DLL
 
 ## 复现步骤（简版）
 
