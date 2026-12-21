@@ -80,3 +80,30 @@ metadata 只给签名、token、字段偏移、RVA；方法体才给分支、常
 - https://github.com/djkaty/Il2CppInspector
 - https://github.com/vfsfitvnm/frida-il2cpp-bridge
 - https://www.unknowncheats.me/forum/other-mmorpg-and-strategy/716977-umamusume-pretty-derby-global-server-network-traffic-reversal-post4505828.html
+
+---
+
+## 补充（续查外部仓库）
+
+### `notunixian/HtMetadataDecrypt`（C++，MIT，确认命中赛马娘）
+
+README 明确写着已在 **Umamusume: Pretty Derby (Steam, Global)** 上测试；作者同时提示日服“uses something special”。
+
+源码给出的保护点是 **MethodDefinition.token 低 24 位可逆混淆**，不是整文件 XOR：
+
+- v31 `methodDef` 大小 `0x24`，token 在 `+0x18`；v27–30 为 `0x20`，token 在 `+0x14`；
+- key = 输入文件前 128 字节的 CRC32；
+- `max_token = max(token & 0xFFFFFF)`，`range = max_token - 1`，`modifier = 2*range - 1`，`seed = (range >> 2) + (key % (range >> 1))`；
+- 除 `max_token` 外，每个 token 低 24 位做 5 轮 `if bit0: cur = modifier - cur; shifted = cur>>1; if shifted>=range: shifted=modifier-shifted; cur = shifted - seed`，高 8 位保留不变。
+
+我用同一算法检查了本仓 719 原始 metadata：`uma719_original_metadata.dat` 为 v31、335,901 个方法，token 从 `0x06000001` 连续递增（高 8 位全是 `0x06`，335,900 个相邻比较中 335,807 个递增），**已经是明文顺序 token，不需要也不能套用 CrackProof token 修复**；国服/国际服的方案也不能直接套。对应复现脚本放在 `synth/crackproof_token_repair.py`（含 `--check`）。
+
+### 同作者 / 相邻仓库
+
+- `notunixian/crackproof-unpacker`：未完成的静态 HyperTech CrackProof 解包器；目前能解到文件解密器之前的所有阶段，灵感来自 `skyan/DecryptCrackProofExe64`；不做方法体恢复。
+- `peakbluealbum/uma-jp-macos-findings`：JP 与 Global Steam depot 文件级对比。JP 带内核驱动 `installer/usrdrv017864.sys`，可执行文件含 `CrackProof` 字符串；Global depot 没有 `.sys` 也没有 `CrackProof` 字符串，解释了为何 Global 能在 Proton 跑而 JP 不行，也说明“Steam Global/JP”的保护层不能混为一谈。
+- `C-rrptd/umajpps`：JP 私服 + Frida 运行时 dump 工程（`client/frida_il2cpp_dump.js`、`frida_dump_cs.js`、`decoded/classes.json`、`enums.json`、`endpoint_map.json`）。停在符号/协议/运行时层，没有方法体还原。
+
+### 对 f577e85 报告的校正
+
+rt51 的实证表明，Cpp2IL 自修改链路不是只能给“近似、不靠谱”的 C#：`SkillEffectPool.CreateEffectCache` 已恢复出完整循环、字段写入和数组 store，并清掉所有未管理访问；但接口慢路径（`@46C9C04`）、结构体字段类型传播仍需继续修。Ghidra 静态反汇编和 Frida 运行时 oracle 仍应作为验证层，而不是替代 C# 方法体恢复层。
