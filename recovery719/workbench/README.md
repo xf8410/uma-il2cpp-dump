@@ -72,6 +72,7 @@ DOTNET_ROOT=/home/user/.dotnet PATH=/home/user/.dotnet:$PATH \
 
 ## 4. 边界说明
 
+- 2026-12-21 20:00 更新：已加入 Throw 终止边修复后的 `UnCompress` trace（`logs/2026-12-21-uncompress.idisp-trace-after-throwfix.err.log`）与 `CreatePool` 修复前后 trace；`tools/` 下源码/二进制压缩包已同步到最新补丁。
 - 原始 `uma719_patched.so.gz`、合成 metadata、补丁、脚本和切片源码仍在 `recovery719/artifacts`、`patches`、`scripts`、`out`。
 - 本次未上传当时迭代产生的旧 metadata 备份（`*.bak` / `v1` / `v2` / `v3_old`）和多份 Cpp2IL 临时输出目录（每个约 23 MB）；它们可由上述输入重新生成，且不影响当前基线。
 - 本目录中的日志和二进制压缩包用于复现/审查，不替代仓库中已有的最终源码文本。

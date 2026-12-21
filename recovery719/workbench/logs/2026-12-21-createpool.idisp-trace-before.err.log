@@ -1,0 +1,2948 @@
+[Progress] starting 1 methods (slice of 208096, only=umamusume)
+[Progress] filling 1 methods (only=umamusume)
+=== ISIL after-locals: Gallop.SkillEffectPool::CreatePool ===
+-- block Entry first=empty preds=[] succs=[0002]
+-- block Exit first=FFFFFFFF preds=[015C,0161] succs=[]
+  [FFFFFFFF] -1 Phi v344 @ X11_v20, v224 @ X11_v1, v345 @ X11_v4
+  [FFFFFFFF] -1 Phi v346 @ X30_v2, v280 @ X30_v1, v1 @ X30
+  [FFFFFFFF] -1 Phi v347 @ X3_v10, v225 @ X3_v1, v348 @ X3_v3
+  [FFFFFFFF] -1 Phi v349 @ X28_v10, v278 @ X28_v2, v350 @ X28_v4
+  [FFFFFFFF] -1 Phi v351 @ X27_v12, v279 @ X27_v2, v352 @ X27_v4
+  [FFFFFFFF] -1 Phi v353 @ X24_v13, v274 @ X24_v2, v354 @ X24_v4
+  [FFFFFFFF] -1 Phi v355 @ X26_v9, v276 @ X26_v2, v356 @ X26_v4
+  [FFFFFFFF] -1 Phi v357 @ SHIFTED_v16, v230 @ SHIFTED_v1, v358 @ SHIFTED_v4
+  [FFFFFFFF] -1 Phi v359 @ X2_v19, v232 @ X2_v1, v360 @ X2_v4
+  [FFFFFFFF] -1 Phi v361 @ TEMPCOND_v30, v234 @ TEMPCOND_v1, v362 @ TEMPCOND_v6
+  [FFFFFFFF] -1 Phi v363 @ V_v32, v235 @ V_v1, v364 @ V_v5
+  [FFFFFFFF] -1 Phi v365 @ TEMP4_v32, v237 @ TEMP4_v1, v366 @ TEMP4_v5
+  [FFFFFFFF] -1 Phi v367 @ TEMP3_v32, v239 @ TEMP3_v1, v368 @ TEMP3_v5
+  [FFFFFFFF] -1 Phi v369 @ TEMP2_v32, v241 @ TEMP2_v1, v370 @ TEMP2_v5
+  [FFFFFFFF] -1 Phi v371 @ Z_v32, v243 @ Z_v1, v372 @ Z_v5
+  [FFFFFFFF] -1 Phi v373 @ N_v32, v245 @ N_v1, v374 @ N_v5
+  [FFFFFFFF] -1 Phi v375 @ TEMP1_v32, v247 @ TEMP1_v1, v376 @ TEMP1_v5
+  [FFFFFFFF] -1 Phi v377 @ C_v45, v249 @ C_v1, v378 @ C_v6
+  [FFFFFFFF] -1 Phi v379 @ X10_v26, v251 @ X10_v1, v380 @ X10_v4
+  [FFFFFFFF] -1 Phi v381 @ X9_v29, v252 @ X9_v1, v382 @ X9_v5
+  [FFFFFFFF] -1 Phi v383 @ X25_v6, v277 @ X25_v2, v72 @ X25_v5
+  [FFFFFFFF] -1 Phi v384 @ X1_v25, v269 @ X1_v3, v385 @ X1_v8
+  [FFFFFFFF] -1 Phi v386 @ X0_v46, v268 @ X0_v5, v387 @ X0_v13
+  [FFFFFFFF] -1 Phi v388 @ TEMP_v26, v258 @ TEMP_v5, v389 @ TEMP_v8
+  [FFFFFFFF] -1 Phi v390 @ X19_v3, v271 @ X19_v2, v30 @ X19_v1
+  [FFFFFFFF] -1 Phi v391 @ X21_v10, v273 @ X21_v3, v392 @ X21_v5
+  [FFFFFFFF] -1 Phi v393 @ X8_v34, v262 @ X8_v3, v394 @ X8_v8
+  [FFFFFFFF] -1 Phi v395 @ X20_v5, v270 @ X20_v4, v62 @ X20_v3
+  [FFFFFFFF] -1 Phi v396 @ X23_v14, v275 @ X23_v4, v397 @ X23_v6
+  [FFFFFFFF] -1 Phi v398 @ X22_v12, v272 @ X22_v3, v399 @ X22_v5
+-- block TwoWay first=0002 preds=[empty] succs=[0019,FFFFFFFF]
+  [0002] 2 Move v0 @ stack_-60_v1, v1 @ X30
+  [0003] 3 Move v2 @ stack_-50_v1, v3 @ X28
+  [0004] 4 Move v4 @ stack_-48_v1, v5 @ X27
+  [0005] 5 Move v6 @ stack_-40_v1, v7 @ X26
+  [0006] 6 Move v8 @ stack_-38_v1, v9 @ X25
+  [0007] 7 Move v10 @ stack_-30_v1, v11 @ X24
+  [0008] 8 Move v12 @ stack_-28_v1, v13 @ X23
+  [0009] 9 Move v14 @ stack_-20_v1, v15 @ X22
+  [000A] 10 Move v16 @ stack_-18_v1, v17 @ X21
+  [000B] 11 Move v18 @ stack_-10_v1, v19 @ X20
+  [000C] 12 Move v20 @ stack_-8_v1, v21 @ X19
+  [000D] 13 Move v22 @ X22_v1, 243650560
+  [000E] 14 Move v23 @ X23_v1, 187330560
+  [000F] 15 Move v24 @ X20_v1, 187330560
+  [0010] 16 Move v25 @ X8_v1, [E85DB43]
+  [0011] 17 Move v26 @ X23_v2, [B2A7750]
+  [0012] 18 Move v27 @ X20_v2, [B2A7758]
+  [0013] 19 Move v28 @ X21_v1, horseAccessor @ X1
+  [0014] 20 Move v30 @ X19_v1, this @ X0
+  [0015] 21 And v32 @ TEMP_v1, v25 @ X8_v1, 1
+  [0016] 22 CheckEqual v33 @ TEMP_v2, v32 @ TEMP_v1, 0
+  [0017] 23 Not v34 @ TEMP_v3, v33 @ TEMP_v2
+  [0018] 24 ConditionalJump @b55, v34 @ TEMP_v3
+-- block Call first=0019 preds=[0002] succs=[001C]
+  [0019] 25 Move v35 @ X0_v47, 187330560
+  [001A] 26 Move v36 @ X0_v48, [B2A7760]
+  [001B] 27 Call 46E5A3C, v37 @ X0_v49, v36 @ X0_v48, horseAccessor @ X1, methodInfo @ X2, v39 @ X3, v40 @ X4, v41 @ X5, v42 @ X6, v43 @ X7, v44 @ V0, v45 @ V1, v46 @ V2, v47 @ V3, v48 @ V4, v49 @ V5, v50 @ V6, v51 @ V7
+-- block Call first=001C preds=[0019] succs=[001F]
+  [001C] 28 Move v58 @ X0_v50, 186810368
+  [001D] 29 Move v59 @ X0_v51, [B2286E8]
+  [001E] 30 Call 46E5A3C, v60 @ X0_v52, v59 @ X0_v51, horseAccessor @ X1, methodInfo @ X2, v39 @ X3, v40 @ X4, v41 @ X5, v42 @ X6, v43 @ X7, v44 @ V0, v45 @ V1, v46 @ V2, v47 @ V3, v48 @ V4, v49 @ V5, v50 @ V6, v51 @ V7
+-- block Call first=001F preds=[001C] succs=[0022]
+  [001F] 31 Move v63 @ X0_v53, 187297792
+  [0020] 32 Move v64 @ X0_v54, [B29F590]
+  [0021] 33 Call 46E5A3C, v65 @ X0_v55, v64 @ X0_v54, horseAccessor @ X1, methodInfo @ X2, v39 @ X3, v40 @ X4, v41 @ X5, v42 @ X6, v43 @ X7, v44 @ V0, v45 @ V1, v46 @ V2, v47 @ V3, v48 @ V4, v49 @ V5, v50 @ V6, v51 @ V7
+-- block Call first=0022 preds=[001F] succs=[0025]
+  [0022] 34 Move v67 @ X0_v56, 187330560
+  [0023] 35 Move v68 @ X0_v57, [B2A7758]
+  [0024] 36 Call 46E5A3C, v69 @ X0_v58, v68 @ X0_v57, horseAccessor @ X1, methodInfo @ X2, v39 @ X3, v40 @ X4, v41 @ X5, v42 @ X6, v43 @ X7, v44 @ V0, v45 @ V1, v46 @ V2, v47 @ V3, v48 @ V4, v49 @ V5, v50 @ V6, v51 @ V7
+-- block Call first=0025 preds=[0022] succs=[0028]
+  [0025] 37 Move v192 @ X0_v59, 187330560
+  [0026] 38 Move v193 @ X0_v60, [B2A7768]
+  [0027] 39 Call 46E5A3C, v194 @ X0_v61, v193 @ X0_v60, horseAccessor @ X1, methodInfo @ X2, v39 @ X3, v40 @ X4, v41 @ X5, v42 @ X6, v43 @ X7, v44 @ V0, v45 @ V1, v46 @ V2, v47 @ V3, v48 @ V4, v49 @ V5, v50 @ V6, v51 @ V7
+-- block Call first=0028 preds=[0025] succs=[002B]
+  [0028] 40 Move v281 @ X0_v62, 187330560
+  [0029] 41 Move v282 @ X0_v63, [B2A7770]
+  [002A] 42 Call 46E5A3C, v283 @ X0_v64, v282 @ X0_v63, horseAccessor @ X1, methodInfo @ X2, v39 @ X3, v40 @ X4, v41 @ X5, v42 @ X6, v43 @ X7, v44 @ V0, v45 @ V1, v46 @ V2, v47 @ V3, v48 @ V4, v49 @ V5, v50 @ V6, v51 @ V7
+-- block Call first=002B preds=[0028] succs=[002E]
+  [002B] 43 Move v305 @ X0_v65, 187330560
+  [002C] 44 Move v306 @ X0_v66, [B2A7750]
+  [002D] 45 Call 46E5A3C, v53 @ X0_v67, v306 @ X0_v66, horseAccessor @ X1, methodInfo @ X2, v39 @ X3, v40 @ X4, v41 @ X5, v42 @ X6, v43 @ X7, v44 @ V0, v45 @ V1, v46 @ V2, v47 @ V3, v48 @ V4, v49 @ V5, v50 @ V6, v51 @ V7
+-- block Fall first=002E preds=[002B] succs=[FFFFFFFF]
+  [002E] 46 Move v55 @ X8_v35, 1
+  [002F] 47 Move [E85DB43], v55 @ X8_v35
+-- block Call first=0032 preds=[FFFFFFFF] succs=[0035]
+  [0032] 50 Move v61 @ X1_v1, [v27 @ X20_v2]
+  [0033] 51 Move v62 @ X20_v3, v57 @ X0_v3
+  [0034] 52 CallVoid 597E528, v57 @ X0_v3, v61 @ X1_v1
+-- block TwoWay first=0035 preds=[0032] succs=[0037,FFFFFFFF]
+  [0035] 53 CheckEqual v66 @ TEMP_v4, v28 @ X21_v1, 0
+  [0036] 54 ConditionalJump @b48, v66 @ TEMP_v4
+-- block TwoWay first=0037 preds=[0035] succs=[003E,FFFFFFFF]
+  [0037] 55 Move v70 @ X25_v4, 187297792
+  [0038] 56 Move v71 @ X8_v5, [v28 @ X21_v1]
+  [0039] 57 Move v72 @ X25_v5, [B29F590]
+  [003A] 58 Move v73 @ X9_v3, [v71 @ X8_v5+12E]
+  [003B] 59 Move v74 @ X1_v5, [v72 @ X25_v5]
+  [003C] 60 CheckEqual v75 @ TEMP_v7, v73 @ X9_v3, 0
+  [003D] 61 ConditionalJump @b16, v75 @ TEMP_v7
+-- block Fall first=003E preds=[0037] succs=[FFFFFFFF]
+  [003E] 62 Move v195 @ X10_v22, [v71 @ X8_v5+B0]
+  [003F] 63 Add v196 @ X10_v23, v195 @ X10_v22, 8
+-- block TwoWay first=004B preds=[FFFFFFFF] succs=[FFFFFFFF,FFFFFFFF]
+  [004B] 75 Subtract v220 @ X9_v28, v295 @ X9_v25, 1
+  [004C] 76 CheckLess v307 @ C_v43, v220 @ X9_v28, 1
+  [004D] 77 Not v216 @ C_v44, v307 @ C_v43
+  [004E] 78 Subtract v214 @ TEMP1_v31, v220 @ X9_v28, 1
+  [004F] 79 CheckLess v212 @ N_v31, v214 @ TEMP1_v31, 0
+  [0050] 80 CheckEqual v210 @ Z_v31, v214 @ TEMP1_v31, 0
+  [0051] 81 Xor v208 @ TEMP2_v31, v220 @ X9_v28, 1
+  [0052] 82 Xor v206 @ TEMP3_v31, v220 @ X9_v28, v214 @ TEMP1_v31
+  [0053] 83 And v204 @ TEMP4_v31, v208 @ TEMP2_v31, v206 @ TEMP3_v31
+  [0054] 84 CheckLess v202 @ V_v31, v204 @ TEMP4_v31, 0
+  [0055] 85 Add v218 @ X10_v25, v294 @ X10_v24, 16
+  [0056] 86 Not v200 @ TEMPCOND_v29, v210 @ Z_v31
+  [0057] 87 ConditionalJump @b56, v200 @ TEMPCOND_v29
+-- block Call first=FFFFFFFF preds=[004B,0037] succs=[005B]
+  [FFFFFFFF] -1 Phi v197 @ X11_v17, v198 @ X11_v19, v78 @ X11
+  [FFFFFFFF] -1 Phi v199 @ TEMPCOND_v27, v200 @ TEMPCOND_v29, v108 @ TEMPCOND
+  [FFFFFFFF] -1 Phi v201 @ V_v28, v202 @ V_v31, v113 @ V
+  [FFFFFFFF] -1 Phi v203 @ TEMP4_v28, v204 @ TEMP4_v31, v118 @ TEMP4
+  [FFFFFFFF] -1 Phi v205 @ TEMP3_v28, v206 @ TEMP3_v31, v123 @ TEMP3
+  [FFFFFFFF] -1 Phi v207 @ TEMP2_v28, v208 @ TEMP2_v31, v128 @ TEMP2
+  [FFFFFFFF] -1 Phi v209 @ Z_v28, v210 @ Z_v31, v133 @ Z
+  [FFFFFFFF] -1 Phi v211 @ N_v28, v212 @ N_v31, v138 @ N
+  [FFFFFFFF] -1 Phi v213 @ TEMP1_v28, v214 @ TEMP1_v31, v143 @ TEMP1
+  [FFFFFFFF] -1 Phi v215 @ C_v39, v216 @ C_v44, v148 @ C
+  [FFFFFFFF] -1 Phi v217 @ X10_v21, v218 @ X10_v25, v153 @ X10
+  [FFFFFFFF] -1 Phi v219 @ X9_v24, v220 @ X9_v28, v73 @ X9_v3
+  [0058] 88 Move v221 @ X2_v18, 20
+  [0059] 89 Move v222 @ X0_v43, v28 @ X21_v1
+  [005A] 90 Call 46C9C04, v223 @ X0_v44, v222 @ X0_v43, v74 @ X1_v5, v221 @ X2_v18, v39 @ X3, v40 @ X4, v41 @ X5, v42 @ X6, v43 @ X7, v44 @ V0, v45 @ V1, v46 @ V2, v47 @ V3, v48 @ V4, v49 @ V5, v50 @ V6, v51 @ V7
+-- block OneWay first=005B preds=[FFFFFFFF] succs=[FFFFFFFF]
+  [005B] 91 Jump @b57
+-- block Fall first=005C preds=[FFFFFFFF] succs=[FFFFFFFF]
+  [005C] 92 Move v308 @ X9_v26, [v294 @ X10_v24]
+  [005D] 93 Add v309 @ X9_v27, v308 @ X9_v26, 20
+  [005E] 94 ShiftLeft v310 @ SHIFTED_v15, v309 @ X9_v27, 4
+  [005F] 95 Add v311 @ X8_v33, v71 @ X8_v5, v310 @ SHIFTED_v15
+  [0060] 96 Add v312 @ X0_v45, v311 @ X8_v33, 312
+-- block Fall first=0071 preds=[FFFFFFFF] succs=[FFFFFFFF]
+  [0071] 113 Move v400 @ X26_v7, 186810368
+  [0072] 114 Move v96 @ X26_v8, [B2286E8]
+  [0073] 115 Move v189 @ X22_v11, v332 @ X0_v10
+  [0074] 116 Move v401 @ X23_v11, 0
+-- block Fall first=007A preds=[FFFFFFFF] succs=[FFFFFFFF]
+  [007A] 122 Move v451 @ X10_v17, [v445 @ X8_v20+B0]
+  [007B] 123 Add v452 @ X10_v18, v451 @ X10_v17, 8
+-- block TwoWay first=0087 preds=[FFFFFFFF] succs=[FFFFFFFF,FFFFFFFF]
+  [0087] 135 Subtract v476 @ X9_v23, v491 @ X9_v20, 1
+  [0088] 136 CheckLess v504 @ C_v37, v476 @ X9_v23, 1
+  [0089] 137 Not v472 @ C_v38, v504 @ C_v37
+  [008A] 138 Subtract v470 @ TEMP1_v27, v476 @ X9_v23, 1
+  [008B] 139 CheckLess v468 @ N_v27, v470 @ TEMP1_v27, 0
+  [008C] 140 CheckEqual v466 @ Z_v27, v470 @ TEMP1_v27, 0
+  [008D] 141 Xor v464 @ TEMP2_v27, v476 @ X9_v23, 1
+  [008E] 142 Xor v462 @ TEMP3_v27, v476 @ X9_v23, v470 @ TEMP1_v27
+  [008F] 143 And v460 @ TEMP4_v27, v464 @ TEMP2_v27, v462 @ TEMP3_v27
+  [0090] 144 CheckLess v458 @ V_v27, v460 @ TEMP4_v27, 0
+  [0091] 145 Add v474 @ X10_v20, v490 @ X10_v19, 16
+  [0092] 146 Not v456 @ TEMPCOND_v26, v466 @ Z_v27
+  [0093] 147 ConditionalJump @b58, v456 @ TEMPCOND_v26
+-- block Call first=FFFFFFFF preds=[0087,FFFFFFFF] succs=[0097]
+  [FFFFFFFF] -1 Phi v453 @ X11_v14, v454 @ X11_v16, v426 @ X11_v7
+  [FFFFFFFF] -1 Phi v455 @ TEMPCOND_v24, v456 @ TEMPCOND_v26, v430 @ TEMPCOND_v11
+  [FFFFFFFF] -1 Phi v457 @ V_v24, v458 @ V_v27, v431 @ V_v11
+  [FFFFFFFF] -1 Phi v459 @ TEMP4_v24, v460 @ TEMP4_v27, v432 @ TEMP4_v11
+  [FFFFFFFF] -1 Phi v461 @ TEMP3_v24, v462 @ TEMP3_v27, v433 @ TEMP3_v11
+  [FFFFFFFF] -1 Phi v463 @ TEMP2_v24, v464 @ TEMP2_v27, v434 @ TEMP2_v11
+  [FFFFFFFF] -1 Phi v465 @ Z_v24, v466 @ Z_v27, v435 @ Z_v11
+  [FFFFFFFF] -1 Phi v467 @ N_v24, v468 @ N_v27, v436 @ N_v11
+  [FFFFFFFF] -1 Phi v469 @ TEMP1_v24, v470 @ TEMP1_v27, v437 @ TEMP1_v11
+  [FFFFFFFF] -1 Phi v471 @ C_v33, v472 @ C_v38, v438 @ C_v14
+  [FFFFFFFF] -1 Phi v473 @ X10_v16, v474 @ X10_v20, v439 @ X10_v7
+  [FFFFFFFF] -1 Phi v475 @ X9_v19, v476 @ X9_v23, v447 @ X9_v9
+  [0094] 148 Move v477 @ X2_v17, 9
+  [0095] 149 Move v478 @ X0_v40, v28 @ X21_v1
+  [0096] 150 Call 46C9C04, v479 @ X0_v41, v478 @ X0_v40, v446 @ X1_v18, v477 @ X2_v17, v82 @ X3_v6, v40 @ X4, v41 @ X5, v42 @ X6, v43 @ X7, v44 @ V0, v45 @ V1, v46 @ V2, v47 @ V3, v48 @ V4, v49 @ V5, v50 @ V6, v51 @ V7
+-- block OneWay first=0097 preds=[FFFFFFFF] succs=[FFFFFFFF]
+  [0097] 151 Jump @b59
+-- block Fall first=0098 preds=[FFFFFFFF] succs=[FFFFFFFF]
+  [0098] 152 Move v505 @ X9_v21, [v490 @ X10_v19]
+  [0099] 153 Add v506 @ X9_v22, v505 @ X9_v21, 9
+  [009A] 154 ShiftLeft v507 @ SHIFTED_v14, v506 @ X9_v22, 4
+  [009B] 155 Add v508 @ X8_v32, v445 @ X8_v20, v507 @ SHIFTED_v14
+  [009C] 156 Add v509 @ X0_v42, v508 @ X8_v32, 312
+-- block TwoWay first=00A4 preds=[FFFFFFFF] succs=[00AA,FFFFFFFF]
+  [00A4] 164 Move v543 @ X8_v24, [v530 @ X0_v30]
+  [00A5] 165 Move v544 @ X1_v21, [v96 @ X26_v8]
+  [00A6] 166 Move v93 @ X24_v11, v530 @ X0_v30
+  [00A7] 167 Move v545 @ X9_v12, [v543 @ X8_v24+12E]
+  [00A8] 168 CheckEqual v546 @ TEMP_v23, v545 @ X9_v12, 0
+  [00A9] 169 ConditionalJump @b28, v546 @ TEMP_v23
+-- block Fall first=00AA preds=[00A4] succs=[FFFFFFFF]
+  [00AA] 170 Move v586 @ X10_v12, [v543 @ X8_v24+B0]
+  [00AB] 171 Add v587 @ X10_v13, v586 @ X10_v12, 8
+-- block TwoWay first=00B7 preds=[FFFFFFFF] succs=[FFFFFFFF,FFFFFFFF]
+  [00B7] 183 Subtract v611 @ X9_v18, v629 @ X9_v15, 1
+  [00B8] 184 CheckLess v640 @ C_v31, v611 @ X9_v18, 1
+  [00B9] 185 Not v607 @ C_v32, v640 @ C_v31
+  [00BA] 186 Subtract v605 @ TEMP1_v23, v611 @ X9_v18, 1
+  [00BB] 187 CheckLess v603 @ N_v23, v605 @ TEMP1_v23, 0
+  [00BC] 188 CheckEqual v601 @ Z_v23, v605 @ TEMP1_v23, 0
+  [00BD] 189 Xor v599 @ TEMP2_v23, v611 @ X9_v18, 1
+  [00BE] 190 Xor v597 @ TEMP3_v23, v611 @ X9_v18, v605 @ TEMP1_v23
+  [00BF] 191 And v595 @ TEMP4_v23, v599 @ TEMP2_v23, v597 @ TEMP3_v23
+  [00C0] 192 CheckLess v593 @ V_v23, v595 @ TEMP4_v23, 0
+  [00C1] 193 Add v609 @ X10_v15, v628 @ X10_v14, 16
+  [00C2] 194 Not v591 @ TEMPCOND_v23, v601 @ Z_v23
+  [00C3] 195 ConditionalJump @b60, v591 @ TEMPCOND_v23
+-- block Call first=FFFFFFFF preds=[00B7,00A4] succs=[00C7]
+  [FFFFFFFF] -1 Phi v588 @ X11_v11, v589 @ X11_v13, v510 @ X11_v8
+  [FFFFFFFF] -1 Phi v590 @ TEMPCOND_v21, v591 @ TEMPCOND_v23, v513 @ TEMPCOND_v12
+  [FFFFFFFF] -1 Phi v592 @ V_v20, v593 @ V_v23, v514 @ V_v12
+  [FFFFFFFF] -1 Phi v594 @ TEMP4_v20, v595 @ TEMP4_v23, v515 @ TEMP4_v12
+  [FFFFFFFF] -1 Phi v596 @ TEMP3_v20, v597 @ TEMP3_v23, v516 @ TEMP3_v12
+  [FFFFFFFF] -1 Phi v598 @ TEMP2_v20, v599 @ TEMP2_v23, v517 @ TEMP2_v12
+  [FFFFFFFF] -1 Phi v600 @ Z_v20, v601 @ Z_v23, v518 @ Z_v12
+  [FFFFFFFF] -1 Phi v602 @ N_v20, v603 @ N_v23, v519 @ N_v12
+  [FFFFFFFF] -1 Phi v604 @ TEMP1_v20, v605 @ TEMP1_v23, v520 @ TEMP1_v12
+  [FFFFFFFF] -1 Phi v606 @ C_v27, v607 @ C_v32, v521 @ C_v15
+  [FFFFFFFF] -1 Phi v608 @ X10_v11, v609 @ X10_v15, v522 @ X10_v8
+  [FFFFFFFF] -1 Phi v610 @ X9_v14, v611 @ X9_v18, v545 @ X9_v12
+  [00C4] 196 Move v612 @ X2_v16, 160
+  [00C5] 197 Move v613 @ X0_v37, v93 @ X24_v11
+  [00C6] 198 Call 46C9C04, v614 @ X0_v38, v613 @ X0_v37, v544 @ X1_v21, v612 @ X2_v16, v82 @ X3_v6, v40 @ X4, v41 @ X5, v42 @ X6, v43 @ X7, v44 @ V0, v45 @ V1, v46 @ V2, v47 @ V3, v48 @ V4, v49 @ V5, v50 @ V6, v51 @ V7
+-- block OneWay first=00C7 preds=[FFFFFFFF] succs=[FFFFFFFF]
+  [00C7] 199 Jump @b61
+-- block Fall first=00C8 preds=[FFFFFFFF] succs=[FFFFFFFF]
+  [00C8] 200 Move v641 @ X9_v16, [v628 @ X10_v14]
+  [00C9] 201 Add v642 @ X9_v17, v641 @ X9_v16, 160
+  [00CA] 202 ShiftLeft v643 @ SHIFTED_v13, v642 @ X9_v17, 4
+  [00CB] 203 Add v644 @ X8_v31, v543 @ X8_v24, v643 @ SHIFTED_v13
+  [00CC] 204 Add v645 @ X0_v39, v644 @ X8_v31, 312
+-- block TwoWay first=00D3 preds=[FFFFFFFF] succs=[00D6,FFFFFFFF]
+  [00D3] 211 Move v91 @ X24_v12, [v167 @ X0_v34+20]
+  [00D4] 212 CheckEqual v172 @ TEMP_v25, v91 @ X24_v12, 0
+  [00D5] 213 ConditionalJump @b48, v172 @ TEMP_v25
+-- block TwoWay first=00D6 preds=[00D3] succs=[00E3,FFFFFFFF]
+  [00D6] 214 Move v581 @ X8_v27, [v91 @ X24_v12+18]
+  [00D7] 215 CheckLess v701 @ C_v20, v581 @ X8_v27, 1
+  [00D8] 216 Not v577 @ C_v21, v701 @ C_v20
+  [00D9] 217 Subtract v574 @ TEMP1_v16, v581 @ X8_v27, 1
+  [00DA] 218 CheckLess v571 @ N_v16, v574 @ TEMP1_v16, 0
+  [00DB] 219 CheckEqual v568 @ Z_v16, v574 @ TEMP1_v16, 0
+  [00DC] 220 Xor v565 @ TEMP2_v16, v581 @ X8_v27, 1
+  [00DD] 221 Xor v562 @ TEMP3_v16, v581 @ X8_v27, v574 @ TEMP1_v16
+  [00DE] 222 And v559 @ TEMP4_v16, v565 @ TEMP2_v16, v562 @ TEMP3_v16
+  [00DF] 223 CheckLess v556 @ V_v16, v559 @ TEMP4_v16, 0
+  [00E0] 224 CheckEqual v702 @ TEMPCOND_v16, v571 @ N_v16, v556 @ V_v16
+  [00E1] 225 Not v553 @ TEMPCOND_v17, v702 @ TEMPCOND_v16
+  [00E2] 226 ConditionalJump @b36, v553 @ TEMPCOND_v17
+-- block Fall first=00E3 preds=[00D6] succs=[FFFFFFFF]
+  [00E3] 227 Move v706 @ X27_v9, 0
+  [00E4] 228 And v707 @ X8_v28, v581 @ X8_v27, 4294967295
+  [00E5] 229 Add v548 @ X28_v9, v91 @ X24_v12, 32
+-- block Call first=00F0 preds=[FFFFFFFF] succs=[00F5]
+  [00F0] 240 Move v550 @ X2_v15, [v548 @ X28_v9+v664 @ X27_v10*8]
+  [00F1] 241 Move v579 @ X0_v36, v30 @ X19_v1
+  [00F2] 242 Move v578 @ X1_v24, v62 @ X20_v3
+  [00F3] 243 Move v547 @ X3_v9, v28 @ X21_v1
+  [00F4] 244 CallVoid 8DFDA4C, v579 @ X0_v36, v578 @ X1_v24, v550 @ X2_v15, v547 @ X3_v9, v40 @ X4
+-- block TwoWay first=00F5 preds=[00F0] succs=[FFFFFFFF,FFFFFFFF]
+  [00F5] 245 Move v580 @ X8_v30, [v91 @ X24_v12+18]
+  [00F6] 246 Add v549 @ X27_v11, v664 @ X27_v10, 1
+  [00F7] 247 CheckLess v717 @ C_v25, v549 @ X27_v11, v580 @ X8_v30
+  [00F8] 248 Not v576 @ C_v26, v717 @ C_v25
+  [00F9] 249 Subtract v573 @ TEMP1_v19, v549 @ X27_v11, v580 @ X8_v30
+  [00FA] 250 CheckLess v570 @ N_v19, v573 @ TEMP1_v19, 0
+  [00FB] 251 CheckEqual v567 @ Z_v19, v573 @ TEMP1_v19, 0
+  [00FC] 252 Xor v564 @ TEMP2_v19, v549 @ X27_v11, v580 @ X8_v30
+  [00FD] 253 Xor v561 @ TEMP3_v19, v549 @ X27_v11, v573 @ TEMP1_v19
+  [00FE] 254 And v558 @ TEMP4_v19, v564 @ TEMP2_v19, v561 @ TEMP3_v19
+  [00FF] 255 CheckLess v555 @ V_v19, v558 @ TEMP4_v19, 0
+  [0100] 256 CheckEqual v718 @ TEMPCOND_v19, v570 @ N_v19, v555 @ V_v19
+  [0101] 257 Not v552 @ TEMPCOND_v20, v718 @ TEMPCOND_v19
+  [0102] 258 ConditionalJump @b62, v552 @ TEMPCOND_v20
+-- block TwoWay first=FFFFFFFF preds=[00F5,00D6,FFFFFFFF] succs=[FFFFFFFF,FFFFFFFF]
+  [FFFFFFFF] -1 Phi v402 @ X11_v9, v79 @ X11_v10, v79 @ X11_v10, v510 @ X11_v8
+  [FFFFFFFF] -1 Phi v403 @ X3_v7, v547 @ X3_v9, v82 @ X3_v6, v82 @ X3_v6
+  [FFFFFFFF] -1 Phi v404 @ X28_v8, v548 @ X28_v9, v85 @ X28_v7, v85 @ X28_v7
+  [FFFFFFFF] -1 Phi v405 @ X27_v8, v549 @ X27_v11, v88 @ X27_v7, v88 @ X27_v7
+  [FFFFFFFF] -1 Phi v406 @ X24_v10, v91 @ X24_v12, v91 @ X24_v12, v427 @ X24_v9
+  [FFFFFFFF] -1 Phi v407 @ SHIFTED_v11, v100 @ SHIFTED_v12, v100 @ SHIFTED_v12, v511 @ SHIFTED_v10
+  [FFFFFFFF] -1 Phi v408 @ X2_v12, v550 @ X2_v15, v104 @ X2_v13, v527 @ X2_v11
+  [FFFFFFFF] -1 Phi v551 @ TEMPCOND_v13, v552 @ TEMPCOND_v20, v553 @ TEMPCOND_v17, v513 @ TEMPCOND_v12
+  [FFFFFFFF] -1 Phi v554 @ V_v13, v555 @ V_v19, v556 @ V_v16, v514 @ V_v12
+  [FFFFFFFF] -1 Phi v557 @ TEMP4_v13, v558 @ TEMP4_v19, v559 @ TEMP4_v16, v515 @ TEMP4_v12
+  [FFFFFFFF] -1 Phi v560 @ TEMP3_v13, v561 @ TEMP3_v19, v562 @ TEMP3_v16, v516 @ TEMP3_v12
+  [FFFFFFFF] -1 Phi v563 @ TEMP2_v13, v564 @ TEMP2_v19, v565 @ TEMP2_v16, v517 @ TEMP2_v12
+  [FFFFFFFF] -1 Phi v566 @ Z_v13, v567 @ Z_v19, v568 @ Z_v16, v518 @ Z_v12
+  [FFFFFFFF] -1 Phi v569 @ N_v13, v570 @ N_v19, v571 @ N_v16, v519 @ N_v12
+  [FFFFFFFF] -1 Phi v572 @ TEMP1_v13, v573 @ TEMP1_v19, v574 @ TEMP1_v16, v520 @ TEMP1_v12
+  [FFFFFFFF] -1 Phi v575 @ C_v16, v576 @ C_v26, v577 @ C_v21, v521 @ C_v15
+  [FFFFFFFF] -1 Phi v418 @ X10_v9, v154 @ X10_v10, v154 @ X10_v10, v522 @ X10_v8
+  [FFFFFFFF] -1 Phi v419 @ X9_v11, v158 @ X9_v13, v158 @ X9_v13, v523 @ X9_v10
+  [FFFFFFFF] -1 Phi v420 @ X1_v20, v578 @ X1_v24, v162 @ X1_v22, v529 @ X1_v19
+  [FFFFFFFF] -1 Phi v421 @ X0_v31, v579 @ X0_v36, v167 @ X0_v34, v530 @ X0_v30
+  [FFFFFFFF] -1 Phi v423 @ TEMP_v22, v172 @ TEMP_v25, v172 @ TEMP_v25, v531 @ TEMP_v21
+  [FFFFFFFF] -1 Phi v424 @ X8_v23, v580 @ X8_v30, v581 @ X8_v27, v526 @ X8_v22
+  [0103] 259 Add v425 @ X23_v13, v185 @ X23_v12, 1
+  [0104] 260 CheckLess v582 @ C_v17, v425 @ X23_v13, v189 @ X22_v11
+  [0105] 261 Not v417 @ C_v18, v582 @ C_v17
+  [0106] 262 Subtract v416 @ TEMP1_v14, v425 @ X23_v13, v189 @ X22_v11
+  [0107] 263 CheckLess v415 @ N_v14, v416 @ TEMP1_v14, 0
+  [0108] 264 CheckEqual v414 @ Z_v14, v416 @ TEMP1_v14, 0
+  [0109] 265 Xor v413 @ TEMP2_v14, v425 @ X23_v13, v189 @ X22_v11
+  [010A] 266 Xor v412 @ TEMP3_v14, v425 @ X23_v13, v416 @ TEMP1_v14
+  [010B] 267 And v411 @ TEMP4_v14, v413 @ TEMP2_v14, v412 @ TEMP3_v14
+  [010C] 268 CheckLess v410 @ V_v14, v411 @ TEMP4_v14, 0
+  [010D] 269 Not v409 @ TEMPCOND_v14, v414 @ Z_v14
+  [010E] 270 ConditionalJump @b63, v409 @ TEMPCOND_v14
+-- block TwoWay first=FFFFFFFF preds=[FFFFFFFF,FFFFFFFF] succs=[0111,FFFFFFFF]
+  [FFFFFFFF] -1 Phi v77 @ X11_v6, v402 @ X11_v9, v313 @ X11_v3
+  [FFFFFFFF] -1 Phi v81 @ X3_v5, v403 @ X3_v7, v39 @ X3
+  [FFFFFFFF] -1 Phi v84 @ X28_v6, v404 @ X28_v8, v3 @ X28
+  [FFFFFFFF] -1 Phi v87 @ X27_v6, v405 @ X27_v8, v5 @ X27
+  [FFFFFFFF] -1 Phi v92 @ X24_v6, v406 @ X24_v10, v11 @ X24
+  [FFFFFFFF] -1 Phi v95 @ X26_v6, v96 @ X26_v8, v7 @ X26
+  [FFFFFFFF] -1 Phi v101 @ SHIFTED_v6, v407 @ SHIFTED_v11, v314 @ SHIFTED_v3
+  [FFFFFFFF] -1 Phi v105 @ X2_v6, v408 @ X2_v12, v315 @ X2_v3
+  [FFFFFFFF] -1 Phi v110 @ TEMPCOND_v8, v409 @ TEMPCOND_v14, v343 @ TEMPCOND_v5
+  [FFFFFFFF] -1 Phi v115 @ V_v7, v410 @ V_v14, v341 @ V_v4
+  [FFFFFFFF] -1 Phi v120 @ TEMP4_v7, v411 @ TEMP4_v14, v340 @ TEMP4_v4
+  [FFFFFFFF] -1 Phi v125 @ TEMP3_v7, v412 @ TEMP3_v14, v339 @ TEMP3_v4
+  [FFFFFFFF] -1 Phi v130 @ TEMP2_v7, v413 @ TEMP2_v14, v338 @ TEMP2_v4
+  [FFFFFFFF] -1 Phi v135 @ Z_v7, v414 @ Z_v14, v337 @ Z_v4
+  [FFFFFFFF] -1 Phi v140 @ N_v7, v415 @ N_v14, v336 @ N_v4
+  [FFFFFFFF] -1 Phi v145 @ TEMP1_v7, v416 @ TEMP1_v14, v335 @ TEMP1_v4
+  [FFFFFFFF] -1 Phi v150 @ C_v8, v417 @ C_v18, v334 @ C_v5
+  [FFFFFFFF] -1 Phi v152 @ X10_v6, v418 @ X10_v9, v325 @ X10_v3
+  [FFFFFFFF] -1 Phi v156 @ X9_v7, v419 @ X9_v11, v326 @ X9_v4
+  [FFFFFFFF] -1 Phi v163 @ X1_v10, v420 @ X1_v20, v330 @ X1_v6
+  [FFFFFFFF] -1 Phi v168 @ X0_v16, v421 @ X0_v31, v332 @ X0_v10
+  [FFFFFFFF] -1 Phi v422 @ TEMP_v10, v423 @ TEMP_v22, v75 @ TEMP_v7
+  [FFFFFFFF] -1 Phi v181 @ X8_v10, v424 @ X8_v23, v329 @ X8_v7
+  [FFFFFFFF] -1 Phi v186 @ X23_v8, v425 @ X23_v13, v26 @ X23_v2
+  [FFFFFFFF] -1 Phi v190 @ X22_v7, v189 @ X22_v11, v22 @ X22_v1
+  [010F] 271 CheckEqual v173 @ TEMP_v11, v62 @ X20_v3, 0
+  [0110] 272 ConditionalJump @b48, v173 @ TEMP_v11
+-- block Call first=0111 preds=[FFFFFFFF] succs=[0116]
+  [0111] 273 Move v449 @ X8_v11, 187330560
+  [0112] 274 Move v182 @ X8_v12, [B2A7760]
+  [0113] 275 Move v164 @ X1_v11, [v62 @ X20_v3+18]
+  [0114] 276 Move v450 @ X0_v17, [v182 @ X8_v12]
+  [0115] 277 Call 46E5ADC, v169 @ X0_v18, v450 @ X0_v17, v164 @ X1_v11, v105 @ X2_v6, v81 @ X3_v5, v40 @ X4, v41 @ X5, v42 @ X6, v43 @ X7, v44 @ V0, v45 @ V1, v46 @ V2, v47 @ V3, v48 @ V4, v49 @ V5, v50 @ V6, v51 @ V7
+-- block TwoWay first=0116 preds=[0111] succs=[0119,FFFFFFFF]
+  [0116] 278 Move [v30 @ X19_v1+10], v169 @ X0_v18
+  [0117] 279 CheckEqual v174 @ TEMP_v12, v169 @ X0_v18, 0
+  [0118] 280 ConditionalJump @b48, v174 @ TEMP_v12
+-- block Fall first=0119 preds=[0116] succs=[FFFFFFFF]
+  [0119] 281 Move v501 @ X24_v7, 187330560
+  [011A] 282 Move v90 @ X24_v8, [B2A7770]
+  [011B] 283 Move v502 @ X21_v7, v169 @ X0_v18
+  [011C] 284 Move v503 @ X22_v8, 0
+-- block Call first=0129 preds=[FFFFFFFF] succs=[012D]
+  [0129] 297 Move v103 @ X2_v8, [v90 @ X24_v8]
+  [012A] 298 Move v583 @ X0_v20, v62 @ X20_v3
+  [012B] 299 Move v584 @ X1_v13, v267 @ X22_v9
+  [012C] 300 Call 597EA30, v585 @ X0_v21, v583 @ X0_v20, v584 @ X1_v13, v103 @ X2_v8
+-- block Call first=012D preds=[0129] succs=[0130]
+  [012D] 301 Move v615 @ X1_v14, v585 @ X0_v21
+  [012E] 302 Move v616 @ X0_v22, v30 @ X19_v1
+  [012F] 303 Call 8DFDB04, v617 @ X0_v23, v616 @ X0_v22, v615 @ X1_v14, v103 @ X2_v8
+-- block TwoWay first=0130 preds=[012D] succs=[0133,FFFFFFFF]
+  [0130] 304 Move v184 @ X23_v10, v617 @ X0_v23
+  [0131] 305 CheckEqual v639 @ TEMP_v14, v617 @ X0_v23, 0
+  [0132] 306 ConditionalJump @b46, v639 @ TEMP_v14
+-- block Call first=0133 preds=[0130] succs=[0137]
+  [0133] 307 Move v649 @ X8_v18, [v261 @ X21_v8]
+  [0134] 308 Move v650 @ X0_v25, v184 @ X23_v10
+  [0135] 309 Move v651 @ X1_v16, [v649 @ X8_v18+40]
+  [0136] 310 Call 46E5B70, v652 @ X0_v26, v650 @ X0_v25, v651 @ X1_v16, v103 @ X2_v8, v81 @ X3_v5, v40 @ X4, v41 @ X5, v42 @ X6, v43 @ X7, v44 @ V0, v45 @ V1, v46 @ V2, v47 @ V3, v48 @ V4, v49 @ V5, v50 @ V6, v51 @ V7
+-- block TwoWay first=0137 preds=[0133] succs=[FFFFFFFF,FFFFFFFF]
+  [0137] 311 CheckEqual v654 @ TEMP_v18, v652 @ X0_v26, 0
+  [0138] 312 ConditionalJump @b52, v654 @ TEMP_v18
+-- block TwoWay first=FFFFFFFF preds=[0137,0130] succs=[0144,FFFFFFFF]
+  [FFFFFFFF] -1 Phi v161 @ X1_v15, v651 @ X1_v16, v615 @ X1_v14
+  [FFFFFFFF] -1 Phi v166 @ X0_v24, v652 @ X0_v26, v617 @ X0_v23
+  [FFFFFFFF] -1 Phi v653 @ TEMP_v15, v654 @ TEMP_v18, v639 @ TEMP_v14
+  [FFFFFFFF] -1 Phi v655 @ X8_v15, v649 @ X8_v18, v263 @ X8_v14
+  [0139] 313 Move v656 @ X8_v16, [v261 @ X21_v8+18]
+  [013A] 314 CheckLess v657 @ C_v12, v267 @ X22_v9, v656 @ X8_v16
+  [013B] 315 Not v147 @ C_v13, v657 @ C_v12
+  [013C] 316 Subtract v142 @ TEMP1_v10, v267 @ X22_v9, v656 @ X8_v16
+  [013D] 317 CheckLess v137 @ N_v10, v142 @ TEMP1_v10, 0
+  [013E] 318 CheckEqual v132 @ Z_v10, v142 @ TEMP1_v10, 0
+  [013F] 319 Xor v127 @ TEMP2_v10, v267 @ X22_v9, v656 @ X8_v16
+  [0140] 320 Xor v122 @ TEMP3_v10, v267 @ X22_v9, v142 @ TEMP1_v10
+  [0141] 321 And v117 @ TEMP4_v10, v127 @ TEMP2_v10, v122 @ TEMP3_v10
+  [0142] 322 CheckLess v112 @ V_v10, v117 @ TEMP4_v10, 0
+  [0143] 323 ConditionalJump @b51, v147 @ C_v13
+-- block TwoWay first=0144 preds=[FFFFFFFF] succs=[FFFFFFFF,FFFFFFFF]
+  [0144] 324 ShiftLeft v98 @ SHIFTED_v8, v267 @ X22_v9, 3
+  [0145] 325 Add v179 @ X8_v17, v261 @ X21_v8, v98 @ SHIFTED_v8
+  [0146] 326 Move [v179 @ X8_v17+20], v184 @ X23_v10
+  [0147] 327 Move v177 @ X21_v9, [v30 @ X19_v1+10]
+  [0148] 328 Add v188 @ X22_v10, v267 @ X22_v9, 1
+  [0149] 329 CheckEqual v658 @ TEMP_v16, v177 @ X21_v9, 0
+  [014A] 330 Not v171 @ TEMP_v17, v658 @ TEMP_v16
+  [014B] 331 ConditionalJump @b64, v171 @ TEMP_v17
+-- block Call first=FFFFFFFF preds=[0144,0035,00D3,FFFFFFFF,0116,FFFFFFFF] succs=[FFFFFFFF]
+  [FFFFFFFF] -1 Phi v76 @ X11_v2, v77 @ X11_v6, v78 @ X11, v79 @ X11_v10, v77 @ X11_v6, v77 @ X11_v6, v79 @ X11_v10
+  [FFFFFFFF] -1 Phi v80 @ X3_v2, v81 @ X3_v5, v39 @ X3, v82 @ X3_v6, v81 @ X3_v5, v81 @ X3_v5, v82 @ X3_v6
+  [FFFFFFFF] -1 Phi v83 @ X28_v3, v84 @ X28_v6, v3 @ X28, v85 @ X28_v7, v84 @ X28_v6, v84 @ X28_v6, v85 @ X28_v7
+  [FFFFFFFF] -1 Phi v86 @ X27_v3, v87 @ X27_v6, v5 @ X27, v88 @ X27_v7, v87 @ X27_v6, v87 @ X27_v6, v88 @ X27_v7
+  [FFFFFFFF] -1 Phi v89 @ X24_v3, v90 @ X24_v8, v11 @ X24, v91 @ X24_v12, v92 @ X24_v6, v92 @ X24_v6, v93 @ X24_v11
+  [FFFFFFFF] -1 Phi v94 @ X26_v3, v95 @ X26_v6, v7 @ X26, v96 @ X26_v8, v95 @ X26_v6, v95 @ X26_v6, v96 @ X26_v8
+  [FFFFFFFF] -1 Phi v97 @ SHIFTED_v2, v98 @ SHIFTED_v8, v99 @ SHIFTED, v100 @ SHIFTED_v12, v101 @ SHIFTED_v6, v101 @ SHIFTED_v6, v100 @ SHIFTED_v12
+  [FFFFFFFF] -1 Phi v102 @ X2_v2, v103 @ X2_v8, methodInfo @ X2, v104 @ X2_v13, v105 @ X2_v6, v105 @ X2_v6, v104 @ X2_v13
+  [FFFFFFFF] -1 Phi v106 @ TEMPCOND_v2, v107 @ TEMPCOND_v10, v108 @ TEMPCOND, v109 @ TEMPCOND_v15, v110 @ TEMPCOND_v8, v110 @ TEMPCOND_v8, v109 @ TEMPCOND_v15
+  [FFFFFFFF] -1 Phi v111 @ V_v2, v112 @ V_v10, v113 @ V, v114 @ V_v15, v115 @ V_v7, v115 @ V_v7, v114 @ V_v15
+  [FFFFFFFF] -1 Phi v116 @ TEMP4_v2, v117 @ TEMP4_v10, v118 @ TEMP4, v119 @ TEMP4_v15, v120 @ TEMP4_v7, v120 @ TEMP4_v7, v119 @ TEMP4_v15
+  [FFFFFFFF] -1 Phi v121 @ TEMP3_v2, v122 @ TEMP3_v10, v123 @ TEMP3, v124 @ TEMP3_v15, v125 @ TEMP3_v7, v125 @ TEMP3_v7, v124 @ TEMP3_v15
+  [FFFFFFFF] -1 Phi v126 @ TEMP2_v2, v127 @ TEMP2_v10, v128 @ TEMP2, v129 @ TEMP2_v15, v130 @ TEMP2_v7, v130 @ TEMP2_v7, v129 @ TEMP2_v15
+  [FFFFFFFF] -1 Phi v131 @ Z_v2, v132 @ Z_v10, v133 @ Z, v134 @ Z_v15, v135 @ Z_v7, v135 @ Z_v7, v134 @ Z_v15
+  [FFFFFFFF] -1 Phi v136 @ N_v2, v137 @ N_v10, v138 @ N, v139 @ N_v15, v140 @ N_v7, v140 @ N_v7, v139 @ N_v15
+  [FFFFFFFF] -1 Phi v141 @ TEMP1_v2, v142 @ TEMP1_v10, v143 @ TEMP1, v144 @ TEMP1_v15, v145 @ TEMP1_v7, v145 @ TEMP1_v7, v144 @ TEMP1_v15
+  [FFFFFFFF] -1 Phi v146 @ C_v2, v147 @ C_v13, v148 @ C, v149 @ C_v19, v150 @ C_v8, v150 @ C_v8, v149 @ C_v19
+  [FFFFFFFF] -1 Phi v151 @ X10_v2, v152 @ X10_v6, v153 @ X10, v154 @ X10_v10, v152 @ X10_v6, v152 @ X10_v6, v154 @ X10_v10
+  [FFFFFFFF] -1 Phi v155 @ X9_v2, v156 @ X9_v7, v157 @ X9, v158 @ X9_v13, v156 @ X9_v7, v156 @ X9_v7, v158 @ X9_v13
+  [FFFFFFFF] -1 Phi v159 @ X25_v3, v72 @ X25_v5, v9 @ X25, v72 @ X25_v5, v72 @ X25_v5, v72 @ X25_v5, v72 @ X25_v5
+  [FFFFFFFF] -1 Phi v160 @ X1_v4, v161 @ X1_v15, v61 @ X1_v1, v162 @ X1_v22, v163 @ X1_v10, v164 @ X1_v11, v162 @ X1_v22
+  [FFFFFFFF] -1 Phi v165 @ X0_v6, v166 @ X0_v24, v57 @ X0_v3, v167 @ X0_v34, v168 @ X0_v16, v169 @ X0_v18, v167 @ X0_v34
+  [FFFFFFFF] -1 Phi v170 @ TEMP_v6, v171 @ TEMP_v17, v66 @ TEMP_v4, v172 @ TEMP_v25, v173 @ TEMP_v11, v174 @ TEMP_v12, v175 @ TEMP_v24
+  [FFFFFFFF] -1 Phi v176 @ X21_v4, v177 @ X21_v9, v28 @ X21_v1, v28 @ X21_v1, v28 @ X21_v1, v28 @ X21_v1, v28 @ X21_v1
+  [FFFFFFFF] -1 Phi v178 @ X8_v4, v179 @ X8_v17, v54 @ X8_v2, v180 @ X8_v26, v181 @ X8_v10, v182 @ X8_v12, v180 @ X8_v26
+  [FFFFFFFF] -1 Phi v183 @ X23_v5, v184 @ X23_v10, v26 @ X23_v2, v185 @ X23_v12, v186 @ X23_v8, v186 @ X23_v8, v185 @ X23_v12
+  [FFFFFFFF] -1 Phi v187 @ X22_v4, v188 @ X22_v10, v22 @ X22_v1, v189 @ X22_v11, v190 @ X22_v7, v190 @ X22_v7, v189 @ X22_v11
+  [014C] 332 Call 46E5C84, v191 @ X0_v7, v165 @ X0_v6, v160 @ X1_v4, v102 @ X2_v2, v80 @ X3_v2, v40 @ X4, v41 @ X5, v42 @ X6, v43 @ X7, v44 @ V0, v45 @ V1, v46 @ V2, v47 @ V3, v48 @ V4, v49 @ V5, v50 @ V6, v51 @ V7
+-- block Call first=FFFFFFFF preds=[FFFFFFFF,FFFFFFFF] succs=[015C]
+  [FFFFFFFF] -1 Phi v224 @ X11_v1, v76 @ X11_v2, v77 @ X11_v6
+  [FFFFFFFF] -1 Phi v225 @ X3_v1, v80 @ X3_v2, v81 @ X3_v5
+  [FFFFFFFF] -1 Phi v226 @ X28_v1, v83 @ X28_v3, v84 @ X28_v6
+  [FFFFFFFF] -1 Phi v227 @ X27_v1, v86 @ X27_v3, v87 @ X27_v6
+  [FFFFFFFF] -1 Phi v228 @ X24_v1, v89 @ X24_v3, v90 @ X24_v8
+  [FFFFFFFF] -1 Phi v229 @ X26_v1, v94 @ X26_v3, v95 @ X26_v6
+  [FFFFFFFF] -1 Phi v230 @ SHIFTED_v1, v97 @ SHIFTED_v2, v231 @ SHIFTED_v7
+  [FFFFFFFF] -1 Phi v232 @ X2_v1, v102 @ X2_v2, v233 @ X2_v7
+  [FFFFFFFF] -1 Phi v234 @ TEMPCOND_v1, v106 @ TEMPCOND_v2, v107 @ TEMPCOND_v10
+  [FFFFFFFF] -1 Phi v235 @ V_v1, v111 @ V_v2, v236 @ V_v9
+  [FFFFFFFF] -1 Phi v237 @ TEMP4_v1, v116 @ TEMP4_v2, v238 @ TEMP4_v9
+  [FFFFFFFF] -1 Phi v239 @ TEMP3_v1, v121 @ TEMP3_v2, v240 @ TEMP3_v9
+  [FFFFFFFF] -1 Phi v241 @ TEMP2_v1, v126 @ TEMP2_v2, v242 @ TEMP2_v9
+  [FFFFFFFF] -1 Phi v243 @ Z_v1, v131 @ Z_v2, v244 @ Z_v9
+  [FFFFFFFF] -1 Phi v245 @ N_v1, v136 @ N_v2, v246 @ N_v9
+  [FFFFFFFF] -1 Phi v247 @ TEMP1_v1, v141 @ TEMP1_v2, v248 @ TEMP1_v9
+  [FFFFFFFF] -1 Phi v249 @ C_v1, v146 @ C_v2, v250 @ C_v11
+  [FFFFFFFF] -1 Phi v251 @ X10_v1, v151 @ X10_v2, v152 @ X10_v6
+  [FFFFFFFF] -1 Phi v252 @ X9_v1, v155 @ X9_v2, v156 @ X9_v7
+  [FFFFFFFF] -1 Phi v253 @ X25_v1, v159 @ X25_v3, v72 @ X25_v5
+  [FFFFFFFF] -1 Phi v254 @ X1_v2, v160 @ X1_v4, v255 @ X1_v12
+  [FFFFFFFF] -1 Phi v256 @ X0_v4, v191 @ X0_v7, v257 @ X0_v19
+  [FFFFFFFF] -1 Phi v258 @ TEMP_v5, v170 @ TEMP_v6, v259 @ TEMP_v13
+  [FFFFFFFF] -1 Phi v260 @ X21_v2, v176 @ X21_v4, v261 @ X21_v8
+  [FFFFFFFF] -1 Phi v262 @ X8_v3, v178 @ X8_v4, v263 @ X8_v14
+  [FFFFFFFF] -1 Phi v264 @ X23_v3, v183 @ X23_v5, v265 @ X23_v9
+  [FFFFFFFF] -1 Phi v266 @ X22_v2, v187 @ X22_v4, v267 @ X22_v9
+  [014D] 333 Move v268 @ X0_v5, v30 @ X19_v1
+  [014E] 334 Move v269 @ X1_v3, v62 @ X20_v3
+  [014F] 335 Move v270 @ X20_v4, v18 @ stack_-10_v1
+  [0150] 336 Move v271 @ X19_v2, v20 @ stack_-8_v1
+  [0151] 337 Move v272 @ X22_v3, v14 @ stack_-20_v1
+  [0152] 338 Move v273 @ X21_v3, v16 @ stack_-18_v1
+  [0153] 339 Move v274 @ X24_v2, v10 @ stack_-30_v1
+  [0154] 340 Move v275 @ X23_v4, v12 @ stack_-28_v1
+  [0155] 341 Move v276 @ X26_v2, v6 @ stack_-40_v1
+  [0156] 342 Move v277 @ X25_v2, v8 @ stack_-38_v1
+  [0157] 343 Move v278 @ X28_v2, v2 @ stack_-50_v1
+  [0158] 344 Move v279 @ X27_v2, v4 @ stack_-48_v1
+  [0159] 345 Move v280 @ X30_v1, v0 @ stack_-60_v1
+  [015B] 347 CallVoid 8DFDD04, v268 @ X0_v5, v269 @ X1_v3, v232 @ X2_v1
+-- block Return first=015C preds=[FFFFFFFF] succs=[FFFFFFFF]
+  [015C] 348 Return
+-- block Call first=FFFFFFFF preds=[FFFFFFFF,FFFFFFFF] succs=[FFFFFFFF]
+  [FFFFFFFF] -1 Phi v659 @ X11_v5, v79 @ X11_v10, v77 @ X11_v6
+  [FFFFFFFF] -1 Phi v660 @ X3_v4, v661 @ X3_v8, v81 @ X3_v5
+  [FFFFFFFF] -1 Phi v662 @ X28_v5, v548 @ X28_v9, v84 @ X28_v6
+  [FFFFFFFF] -1 Phi v663 @ X27_v5, v664 @ X27_v10, v87 @ X27_v6
+  [FFFFFFFF] -1 Phi v665 @ X24_v5, v91 @ X24_v12, v90 @ X24_v8
+  [FFFFFFFF] -1 Phi v666 @ X26_v5, v96 @ X26_v8, v95 @ X26_v6
+  [FFFFFFFF] -1 Phi v667 @ SHIFTED_v5, v100 @ SHIFTED_v12, v231 @ SHIFTED_v7
+  [FFFFFFFF] -1 Phi v668 @ X2_v5, v669 @ X2_v14, v103 @ X2_v8
+  [FFFFFFFF] -1 Phi v670 @ TEMPCOND_v7, v671 @ TEMPCOND_v18, v107 @ TEMPCOND_v10
+  [FFFFFFFF] -1 Phi v672 @ V_v6, v673 @ V_v18, v112 @ V_v10
+  [FFFFFFFF] -1 Phi v674 @ TEMP4_v6, v675 @ TEMP4_v18, v117 @ TEMP4_v10
+  [FFFFFFFF] -1 Phi v676 @ TEMP3_v6, v677 @ TEMP3_v18, v122 @ TEMP3_v10
+  [FFFFFFFF] -1 Phi v678 @ TEMP2_v6, v679 @ TEMP2_v18, v127 @ TEMP2_v10
+  [FFFFFFFF] -1 Phi v680 @ Z_v6, v681 @ Z_v18, v132 @ Z_v10
+  [FFFFFFFF] -1 Phi v682 @ N_v6, v683 @ N_v18, v137 @ N_v10
+  [FFFFFFFF] -1 Phi v684 @ TEMP1_v6, v685 @ TEMP1_v18, v142 @ TEMP1_v10
+  [FFFFFFFF] -1 Phi v686 @ C_v7, v687 @ C_v24, v147 @ C_v13
+  [FFFFFFFF] -1 Phi v688 @ X10_v5, v154 @ X10_v10, v152 @ X10_v6
+  [FFFFFFFF] -1 Phi v689 @ X9_v6, v158 @ X9_v13, v156 @ X9_v7
+  [FFFFFFFF] -1 Phi v690 @ X1_v9, v691 @ X1_v23, v161 @ X1_v15
+  [FFFFFFFF] -1 Phi v692 @ X0_v14, v693 @ X0_v35, v166 @ X0_v24
+  [FFFFFFFF] -1 Phi v694 @ TEMP_v9, v172 @ TEMP_v25, v653 @ TEMP_v15
+  [FFFFFFFF] -1 Phi v695 @ X21_v6, v28 @ X21_v1, v261 @ X21_v8
+  [FFFFFFFF] -1 Phi v696 @ X8_v9, v697 @ X8_v29, v656 @ X8_v16
+  [FFFFFFFF] -1 Phi v698 @ X23_v7, v185 @ X23_v12, v184 @ X23_v10
+  [FFFFFFFF] -1 Phi v699 @ X22_v6, v189 @ X22_v11, v267 @ X22_v9
+  [015D] 349 Call 46E5C8C, v700 @ X0_v15, v692 @ X0_v14, v690 @ X1_v9, v668 @ X2_v5, v660 @ X3_v4, v40 @ X4, v41 @ X5, v42 @ X6, v43 @ X7, v44 @ V0, v45 @ V1, v46 @ V2, v47 @ V3, v48 @ V4, v49 @ V5, v50 @ V6, v51 @ V7
+-- block Call first=FFFFFFFF preds=[FFFFFFFF,0137] succs=[015F]
+  [FFFFFFFF] -1 Phi v345 @ X11_v4, v659 @ X11_v5, v77 @ X11_v6
+  [FFFFFFFF] -1 Phi v348 @ X3_v3, v660 @ X3_v4, v81 @ X3_v5
+  [FFFFFFFF] -1 Phi v350 @ X28_v4, v662 @ X28_v5, v84 @ X28_v6
+  [FFFFFFFF] -1 Phi v352 @ X27_v4, v663 @ X27_v5, v87 @ X27_v6
+  [FFFFFFFF] -1 Phi v354 @ X24_v4, v665 @ X24_v5, v90 @ X24_v8
+  [FFFFFFFF] -1 Phi v356 @ X26_v4, v666 @ X26_v5, v95 @ X26_v6
+  [FFFFFFFF] -1 Phi v358 @ SHIFTED_v4, v667 @ SHIFTED_v5, v231 @ SHIFTED_v7
+  [FFFFFFFF] -1 Phi v360 @ X2_v4, v668 @ X2_v5, v103 @ X2_v8
+  [FFFFFFFF] -1 Phi v362 @ TEMPCOND_v6, v670 @ TEMPCOND_v7, v107 @ TEMPCOND_v10
+  [FFFFFFFF] -1 Phi v364 @ V_v5, v672 @ V_v6, v236 @ V_v9
+  [FFFFFFFF] -1 Phi v366 @ TEMP4_v5, v674 @ TEMP4_v6, v238 @ TEMP4_v9
+  [FFFFFFFF] -1 Phi v368 @ TEMP3_v5, v676 @ TEMP3_v6, v240 @ TEMP3_v9
+  [FFFFFFFF] -1 Phi v370 @ TEMP2_v5, v678 @ TEMP2_v6, v242 @ TEMP2_v9
+  [FFFFFFFF] -1 Phi v372 @ Z_v5, v680 @ Z_v6, v244 @ Z_v9
+  [FFFFFFFF] -1 Phi v374 @ N_v5, v682 @ N_v6, v246 @ N_v9
+  [FFFFFFFF] -1 Phi v376 @ TEMP1_v5, v684 @ TEMP1_v6, v248 @ TEMP1_v9
+  [FFFFFFFF] -1 Phi v378 @ C_v6, v686 @ C_v7, v250 @ C_v11
+  [FFFFFFFF] -1 Phi v380 @ X10_v4, v688 @ X10_v5, v152 @ X10_v6
+  [FFFFFFFF] -1 Phi v382 @ X9_v5, v689 @ X9_v6, v156 @ X9_v7
+  [FFFFFFFF] -1 Phi v703 @ X1_v7, v690 @ X1_v9, v651 @ X1_v16
+  [FFFFFFFF] -1 Phi v704 @ X0_v11, v700 @ X0_v15, v652 @ X0_v26
+  [FFFFFFFF] -1 Phi v389 @ TEMP_v8, v694 @ TEMP_v9, v654 @ TEMP_v18
+  [FFFFFFFF] -1 Phi v392 @ X21_v5, v695 @ X21_v6, v261 @ X21_v8
+  [FFFFFFFF] -1 Phi v394 @ X8_v8, v696 @ X8_v9, v649 @ X8_v18
+  [FFFFFFFF] -1 Phi v397 @ X23_v6, v698 @ X23_v7, v184 @ X23_v10
+  [FFFFFFFF] -1 Phi v399 @ X22_v5, v699 @ X22_v6, v267 @ X22_v9
+  [015E] 350 Call 46E5CA8, v705 @ X0_v12, v704 @ X0_v11, v703 @ X1_v7, v360 @ X2_v4, v348 @ X3_v3, v40 @ X4, v41 @ X5, v42 @ X6, v43 @ X7, v44 @ V0, v45 @ V1, v46 @ V2, v47 @ V3, v48 @ V4, v49 @ V5, v50 @ V6, v51 @ V7
+-- block Call first=015F preds=[FFFFFFFF] succs=[0161]
+  [015F] 351 Move v385 @ X1_v8, 0
+  [0160] 352 Call 46E5B5C, v387 @ X0_v13, v705 @ X0_v12, v385 @ X1_v8, v360 @ X2_v4, v348 @ X3_v3, v40 @ X4, v41 @ X5, v42 @ X6, v43 @ X7, v44 @ V0, v45 @ V1, v46 @ V2, v47 @ V3, v48 @ V4, v49 @ V5, v50 @ V6, v51 @ V7
+-- block Return first=0161 preds=[015F] succs=[FFFFFFFF]
+  [0161] 353 Return
+-- block Call first=FFFFFFFF preds=[002E,0002] succs=[0032]
+  [FFFFFFFF] -1 Phi v52 @ X0_v1, v53 @ X0_v67, this @ X0
+  [FFFFFFFF] -1 Phi v54 @ X8_v2, v55 @ X8_v35, v25 @ X8_v1
+  [0030] 48 Move v56 @ X0_v2, [v26 @ X23_v2]
+  [0031] 49 Call 46E5C80, v57 @ X0_v3, v56 @ X0_v2, horseAccessor @ X1, methodInfo @ X2, v39 @ X3, v40 @ X4, v41 @ X5, v42 @ X6, v43 @ X7, v44 @ V0, v45 @ V1, v46 @ V2, v47 @ V3, v48 @ V4, v49 @ V5, v50 @ V6, v51 @ V7
+-- block TwoWay first=FFFFFFFF preds=[003E,004B] succs=[004B,005C]
+  [FFFFFFFF] -1 Phi v284 @ X11_v18, v78 @ X11, v198 @ X11_v19
+  [FFFFFFFF] -1 Phi v285 @ TEMPCOND_v28, v108 @ TEMPCOND, v200 @ TEMPCOND_v29
+  [FFFFFFFF] -1 Phi v286 @ V_v29, v113 @ V, v202 @ V_v31
+  [FFFFFFFF] -1 Phi v287 @ TEMP4_v29, v118 @ TEMP4, v204 @ TEMP4_v31
+  [FFFFFFFF] -1 Phi v288 @ TEMP3_v29, v123 @ TEMP3, v206 @ TEMP3_v31
+  [FFFFFFFF] -1 Phi v289 @ TEMP2_v29, v128 @ TEMP2, v208 @ TEMP2_v31
+  [FFFFFFFF] -1 Phi v290 @ Z_v29, v133 @ Z, v210 @ Z_v31
+  [FFFFFFFF] -1 Phi v291 @ N_v29, v138 @ N, v212 @ N_v31
+  [FFFFFFFF] -1 Phi v292 @ TEMP1_v29, v143 @ TEMP1, v214 @ TEMP1_v31
+  [FFFFFFFF] -1 Phi v293 @ C_v40, v148 @ C, v216 @ C_v44
+  [FFFFFFFF] -1 Phi v294 @ X10_v24, v196 @ X10_v23, v218 @ X10_v25
+  [FFFFFFFF] -1 Phi v295 @ X9_v25, v73 @ X9_v3, v220 @ X9_v28
+  [0040] 64 Move v198 @ X11_v19, [v294 @ X10_v24-8]
+  [0041] 65 CheckLess v296 @ C_v41, v198 @ X11_v19, v74 @ X1_v5
+  [0042] 66 Not v297 @ C_v42, v296 @ C_v41
+  [0043] 67 Subtract v298 @ TEMP1_v30, v198 @ X11_v19, v74 @ X1_v5
+  [0044] 68 CheckLess v299 @ N_v30, v298 @ TEMP1_v30, 0
+  [0045] 69 CheckEqual v300 @ Z_v30, v298 @ TEMP1_v30, 0
+  [0046] 70 Xor v301 @ TEMP2_v30, v198 @ X11_v19, v74 @ X1_v5
+  [0047] 71 Xor v302 @ TEMP3_v30, v198 @ X11_v19, v298 @ TEMP1_v30
+  [0048] 72 And v303 @ TEMP4_v30, v301 @ TEMP2_v30, v302 @ TEMP3_v30
+  [0049] 73 CheckLess v304 @ V_v30, v303 @ TEMP4_v30, 0
+  [004A] 74 ConditionalJump @b18, v300 @ Z_v30
+-- block TwoWay first=FFFFFFFF preds=[005C,005B] succs=[0071,FFFFFFFF]
+  [FFFFFFFF] -1 Phi v313 @ X11_v3, v198 @ X11_v19, v197 @ X11_v17
+  [FFFFFFFF] -1 Phi v314 @ SHIFTED_v3, v310 @ SHIFTED_v15, v99 @ SHIFTED
+  [FFFFFFFF] -1 Phi v315 @ X2_v3, methodInfo @ X2, v221 @ X2_v18
+  [FFFFFFFF] -1 Phi v316 @ TEMPCOND_v3, v285 @ TEMPCOND_v28, v199 @ TEMPCOND_v27
+  [FFFFFFFF] -1 Phi v317 @ V_v3, v304 @ V_v30, v201 @ V_v28
+  [FFFFFFFF] -1 Phi v318 @ TEMP4_v3, v303 @ TEMP4_v30, v203 @ TEMP4_v28
+  [FFFFFFFF] -1 Phi v319 @ TEMP3_v3, v302 @ TEMP3_v30, v205 @ TEMP3_v28
+  [FFFFFFFF] -1 Phi v320 @ TEMP2_v3, v301 @ TEMP2_v30, v207 @ TEMP2_v28
+  [FFFFFFFF] -1 Phi v321 @ Z_v3, v300 @ Z_v30, v209 @ Z_v28
+  [FFFFFFFF] -1 Phi v322 @ N_v3, v299 @ N_v30, v211 @ N_v28
+  [FFFFFFFF] -1 Phi v323 @ TEMP1_v3, v298 @ TEMP1_v30, v213 @ TEMP1_v28
+  [FFFFFFFF] -1 Phi v324 @ C_v3, v297 @ C_v42, v215 @ C_v39
+  [FFFFFFFF] -1 Phi v325 @ X10_v3, v294 @ X10_v24, v217 @ X10_v21
+  [FFFFFFFF] -1 Phi v326 @ X9_v4, v309 @ X9_v27, v219 @ X9_v24
+  [FFFFFFFF] -1 Phi v327 @ X0_v8, v312 @ X0_v45, v223 @ X0_v44
+  [FFFFFFFF] -1 Phi v328 @ X8_v6, v311 @ X8_v33, v71 @ X8_v5
+  [0061] 97 Move v329 @ X8_v7, [v327 @ X0_v8]
+  [0062] 98 Move v330 @ X1_v6, [v327 @ X0_v8+8]
+  [0063] 99 Move v331 @ X0_v9, v28 @ X21_v1
+  [0064] 100 IndirectCall v329 @ X8_v7, v332 @ X0_v10, v331 @ X0_v9, v330 @ X1_v6, v315 @ X2_v3, v39 @ X3, v40 @ X4, v41 @ X5, v42 @ X6, v43 @ X7, v44 @ V0, v45 @ V1, v46 @ V2, v47 @ V3, v48 @ V4, v49 @ V5, v50 @ V6, v51 @ V7
+  [0065] 101 CheckLess v333 @ C_v4, v332 @ X0_v10, 1
+  [0066] 102 Not v334 @ C_v5, v333 @ C_v4
+  [0067] 103 Subtract v335 @ TEMP1_v4, v332 @ X0_v10, 1
+  [0068] 104 CheckLess v336 @ N_v4, v335 @ TEMP1_v4, 0
+  [0069] 105 CheckEqual v337 @ Z_v4, v335 @ TEMP1_v4, 0
+  [006A] 106 Xor v338 @ TEMP2_v4, v332 @ X0_v10, 1
+  [006B] 107 Xor v339 @ TEMP3_v4, v332 @ X0_v10, v335 @ TEMP1_v4
+  [006C] 108 And v340 @ TEMP4_v4, v338 @ TEMP2_v4, v339 @ TEMP3_v4
+  [006D] 109 CheckLess v341 @ V_v4, v340 @ TEMP4_v4, 0
+  [006E] 110 CheckEqual v342 @ TEMPCOND_v4, v336 @ N_v4, v341 @ V_v4
+  [006F] 111 Not v343 @ TEMPCOND_v5, v342 @ TEMPCOND_v4
+  [0070] 112 ConditionalJump @b37, v343 @ TEMPCOND_v5
+-- block TwoWay first=FFFFFFFF preds=[007A,0087] succs=[0087,0098]
+  [FFFFFFFF] -1 Phi v480 @ X11_v15, v426 @ X11_v7, v454 @ X11_v16
+  [FFFFFFFF] -1 Phi v481 @ TEMPCOND_v25, v430 @ TEMPCOND_v11, v456 @ TEMPCOND_v26
+  [FFFFFFFF] -1 Phi v482 @ V_v25, v431 @ V_v11, v458 @ V_v27
+  [FFFFFFFF] -1 Phi v483 @ TEMP4_v25, v432 @ TEMP4_v11, v460 @ TEMP4_v27
+  [FFFFFFFF] -1 Phi v484 @ TEMP3_v25, v433 @ TEMP3_v11, v462 @ TEMP3_v27
+  [FFFFFFFF] -1 Phi v485 @ TEMP2_v25, v434 @ TEMP2_v11, v464 @ TEMP2_v27
+  [FFFFFFFF] -1 Phi v486 @ Z_v25, v435 @ Z_v11, v466 @ Z_v27
+  [FFFFFFFF] -1 Phi v487 @ N_v25, v436 @ N_v11, v468 @ N_v27
+  [FFFFFFFF] -1 Phi v488 @ TEMP1_v25, v437 @ TEMP1_v11, v470 @ TEMP1_v27
+  [FFFFFFFF] -1 Phi v489 @ C_v34, v438 @ C_v14, v472 @ C_v38
+  [FFFFFFFF] -1 Phi v490 @ X10_v19, v452 @ X10_v18, v474 @ X10_v20
+  [FFFFFFFF] -1 Phi v491 @ X9_v20, v447 @ X9_v9, v476 @ X9_v23
+  [007C] 124 Move v454 @ X11_v16, [v490 @ X10_v19-8]
+  [007D] 125 CheckLess v492 @ C_v35, v454 @ X11_v16, v446 @ X1_v18
+  [007E] 126 Not v493 @ C_v36, v492 @ C_v35
+  [007F] 127 Subtract v494 @ TEMP1_v26, v454 @ X11_v16, v446 @ X1_v18
+  [0080] 128 CheckLess v495 @ N_v26, v494 @ TEMP1_v26, 0
+  [0081] 129 CheckEqual v496 @ Z_v26, v494 @ TEMP1_v26, 0
+  [0082] 130 Xor v497 @ TEMP2_v26, v454 @ X11_v16, v446 @ X1_v18
+  [0083] 131 Xor v498 @ TEMP3_v26, v454 @ X11_v16, v494 @ TEMP1_v26
+  [0084] 132 And v499 @ TEMP4_v26, v497 @ TEMP2_v26, v498 @ TEMP3_v26
+  [0085] 133 CheckLess v500 @ V_v26, v499 @ TEMP4_v26, 0
+  [0086] 134 ConditionalJump @b24, v496 @ Z_v26
+-- block TwoWay first=FFFFFFFF preds=[0098,0097] succs=[00A4,FFFFFFFF]
+  [FFFFFFFF] -1 Phi v510 @ X11_v8, v454 @ X11_v16, v453 @ X11_v14
+  [FFFFFFFF] -1 Phi v511 @ SHIFTED_v10, v507 @ SHIFTED_v14, v428 @ SHIFTED_v9
+  [FFFFFFFF] -1 Phi v512 @ X2_v10, v429 @ X2_v9, v477 @ X2_v17
+  [FFFFFFFF] -1 Phi v513 @ TEMPCOND_v12, v481 @ TEMPCOND_v25, v455 @ TEMPCOND_v24
+  [FFFFFFFF] -1 Phi v514 @ V_v12, v500 @ V_v26, v457 @ V_v24
+  [FFFFFFFF] -1 Phi v515 @ TEMP4_v12, v499 @ TEMP4_v26, v459 @ TEMP4_v24
+  [FFFFFFFF] -1 Phi v516 @ TEMP3_v12, v498 @ TEMP3_v26, v461 @ TEMP3_v24
+  [FFFFFFFF] -1 Phi v517 @ TEMP2_v12, v497 @ TEMP2_v26, v463 @ TEMP2_v24
+  [FFFFFFFF] -1 Phi v518 @ Z_v12, v496 @ Z_v26, v465 @ Z_v24
+  [FFFFFFFF] -1 Phi v519 @ N_v12, v495 @ N_v26, v467 @ N_v24
+  [FFFFFFFF] -1 Phi v520 @ TEMP1_v12, v494 @ TEMP1_v26, v469 @ TEMP1_v24
+  [FFFFFFFF] -1 Phi v521 @ C_v15, v493 @ C_v36, v471 @ C_v33
+  [FFFFFFFF] -1 Phi v522 @ X10_v8, v490 @ X10_v19, v473 @ X10_v16
+  [FFFFFFFF] -1 Phi v523 @ X9_v10, v506 @ X9_v22, v475 @ X9_v19
+  [FFFFFFFF] -1 Phi v524 @ X0_v28, v509 @ X0_v42, v479 @ X0_v41
+  [FFFFFFFF] -1 Phi v525 @ X8_v21, v508 @ X8_v32, v445 @ X8_v20
+  [009D] 157 Move v526 @ X8_v22, [v524 @ X0_v28]
+  [009E] 158 Move v527 @ X2_v11, [v524 @ X0_v28+8]
+  [009F] 159 Move v528 @ X0_v29, v28 @ X21_v1
+  [00A0] 160 Move v529 @ X1_v19, v185 @ X23_v12
+  [00A1] 161 IndirectCall v526 @ X8_v22, v530 @ X0_v30, v528 @ X0_v29, v529 @ X1_v19, v527 @ X2_v11, v82 @ X3_v6, v40 @ X4, v41 @ X5, v42 @ X6, v43 @ X7, v44 @ V0, v45 @ V1, v46 @ V2, v47 @ V3, v48 @ V4, v49 @ V5, v50 @ V6, v51 @ V7
+  [00A2] 162 CheckEqual v531 @ TEMP_v21, v530 @ X0_v30, 0
+  [00A3] 163 ConditionalJump @b36, v531 @ TEMP_v21
+-- block TwoWay first=FFFFFFFF preds=[00AA,00B7] succs=[00B7,00C8]
+  [FFFFFFFF] -1 Phi v618 @ X11_v12, v510 @ X11_v8, v589 @ X11_v13
+  [FFFFFFFF] -1 Phi v619 @ TEMPCOND_v22, v513 @ TEMPCOND_v12, v591 @ TEMPCOND_v23
+  [FFFFFFFF] -1 Phi v620 @ V_v21, v514 @ V_v12, v593 @ V_v23
+  [FFFFFFFF] -1 Phi v621 @ TEMP4_v21, v515 @ TEMP4_v12, v595 @ TEMP4_v23
+  [FFFFFFFF] -1 Phi v622 @ TEMP3_v21, v516 @ TEMP3_v12, v597 @ TEMP3_v23
+  [FFFFFFFF] -1 Phi v623 @ TEMP2_v21, v517 @ TEMP2_v12, v599 @ TEMP2_v23
+  [FFFFFFFF] -1 Phi v624 @ Z_v21, v518 @ Z_v12, v601 @ Z_v23
+  [FFFFFFFF] -1 Phi v625 @ N_v21, v519 @ N_v12, v603 @ N_v23
+  [FFFFFFFF] -1 Phi v626 @ TEMP1_v21, v520 @ TEMP1_v12, v605 @ TEMP1_v23
+  [FFFFFFFF] -1 Phi v627 @ C_v28, v521 @ C_v15, v607 @ C_v32
+  [FFFFFFFF] -1 Phi v628 @ X10_v14, v587 @ X10_v13, v609 @ X10_v15
+  [FFFFFFFF] -1 Phi v629 @ X9_v15, v545 @ X9_v12, v611 @ X9_v18
+  [00AC] 172 Move v589 @ X11_v13, [v628 @ X10_v14-8]
+  [00AD] 173 CheckLess v630 @ C_v29, v589 @ X11_v13, v544 @ X1_v21
+  [00AE] 174 Not v631 @ C_v30, v630 @ C_v29
+  [00AF] 175 Subtract v632 @ TEMP1_v22, v589 @ X11_v13, v544 @ X1_v21
+  [00B0] 176 CheckLess v633 @ N_v22, v632 @ TEMP1_v22, 0
+  [00B1] 177 CheckEqual v634 @ Z_v22, v632 @ TEMP1_v22, 0
+  [00B2] 178 Xor v635 @ TEMP2_v22, v589 @ X11_v13, v544 @ X1_v21
+  [00B3] 179 Xor v636 @ TEMP3_v22, v589 @ X11_v13, v632 @ TEMP1_v22
+  [00B4] 180 And v637 @ TEMP4_v22, v635 @ TEMP2_v22, v636 @ TEMP3_v22
+  [00B5] 181 CheckLess v638 @ V_v22, v637 @ TEMP4_v22, 0
+  [00B6] 182 ConditionalJump @b30, v634 @ Z_v22
+-- block TwoWay first=FFFFFFFF preds=[00C8,00C7] succs=[00D3,FFFFFFFF]
+  [FFFFFFFF] -1 Phi v79 @ X11_v10, v589 @ X11_v13, v588 @ X11_v11
+  [FFFFFFFF] -1 Phi v100 @ SHIFTED_v12, v643 @ SHIFTED_v13, v511 @ SHIFTED_v10
+  [FFFFFFFF] -1 Phi v104 @ X2_v13, v527 @ X2_v11, v612 @ X2_v16
+  [FFFFFFFF] -1 Phi v109 @ TEMPCOND_v15, v619 @ TEMPCOND_v22, v590 @ TEMPCOND_v21
+  [FFFFFFFF] -1 Phi v114 @ V_v15, v638 @ V_v22, v592 @ V_v20
+  [FFFFFFFF] -1 Phi v119 @ TEMP4_v15, v637 @ TEMP4_v22, v594 @ TEMP4_v20
+  [FFFFFFFF] -1 Phi v124 @ TEMP3_v15, v636 @ TEMP3_v22, v596 @ TEMP3_v20
+  [FFFFFFFF] -1 Phi v129 @ TEMP2_v15, v635 @ TEMP2_v22, v598 @ TEMP2_v20
+  [FFFFFFFF] -1 Phi v134 @ Z_v15, v634 @ Z_v22, v600 @ Z_v20
+  [FFFFFFFF] -1 Phi v139 @ N_v15, v633 @ N_v22, v602 @ N_v20
+  [FFFFFFFF] -1 Phi v144 @ TEMP1_v15, v632 @ TEMP1_v22, v604 @ TEMP1_v20
+  [FFFFFFFF] -1 Phi v149 @ C_v19, v631 @ C_v30, v606 @ C_v27
+  [FFFFFFFF] -1 Phi v154 @ X10_v10, v628 @ X10_v14, v608 @ X10_v11
+  [FFFFFFFF] -1 Phi v158 @ X9_v13, v642 @ X9_v17, v610 @ X9_v14
+  [FFFFFFFF] -1 Phi v646 @ X0_v32, v645 @ X0_v39, v614 @ X0_v38
+  [FFFFFFFF] -1 Phi v647 @ X8_v25, v644 @ X8_v31, v543 @ X8_v24
+  [00CD] 205 Move v180 @ X8_v26, [v646 @ X0_v32]
+  [00CE] 206 Move v162 @ X1_v22, [v646 @ X0_v32+8]
+  [00CF] 207 Move v648 @ X0_v33, v93 @ X24_v11
+  [00D0] 208 IndirectCall v180 @ X8_v26, v167 @ X0_v34, v648 @ X0_v33, v162 @ X1_v22, v104 @ X2_v13, v82 @ X3_v6, v40 @ X4, v41 @ X5, v42 @ X6, v43 @ X7, v44 @ V0, v45 @ V1, v46 @ V2, v47 @ V3, v48 @ V4, v49 @ V5, v50 @ V6, v51 @ V7
+  [00D1] 209 CheckEqual v175 @ TEMP_v24, v167 @ X0_v34, 0
+  [00D2] 210 ConditionalJump @b48, v175 @ TEMP_v24
+-- block TwoWay first=FFFFFFFF preds=[00E3,00F5] succs=[00F0,FFFFFFFF]
+  [FFFFFFFF] -1 Phi v661 @ X3_v8, v82 @ X3_v6, v547 @ X3_v9
+  [FFFFFFFF] -1 Phi v664 @ X27_v10, v706 @ X27_v9, v549 @ X27_v11
+  [FFFFFFFF] -1 Phi v669 @ X2_v14, v104 @ X2_v13, v550 @ X2_v15
+  [FFFFFFFF] -1 Phi v671 @ TEMPCOND_v18, v553 @ TEMPCOND_v17, v552 @ TEMPCOND_v20
+  [FFFFFFFF] -1 Phi v708 @ V_v17, v556 @ V_v16, v555 @ V_v19
+  [FFFFFFFF] -1 Phi v709 @ TEMP4_v17, v559 @ TEMP4_v16, v558 @ TEMP4_v19
+  [FFFFFFFF] -1 Phi v710 @ TEMP3_v17, v562 @ TEMP3_v16, v561 @ TEMP3_v19
+  [FFFFFFFF] -1 Phi v711 @ TEMP2_v17, v565 @ TEMP2_v16, v564 @ TEMP2_v19
+  [FFFFFFFF] -1 Phi v712 @ Z_v17, v568 @ Z_v16, v567 @ Z_v19
+  [FFFFFFFF] -1 Phi v713 @ N_v17, v571 @ N_v16, v570 @ N_v19
+  [FFFFFFFF] -1 Phi v714 @ TEMP1_v17, v574 @ TEMP1_v16, v573 @ TEMP1_v19
+  [FFFFFFFF] -1 Phi v715 @ C_v22, v577 @ C_v21, v576 @ C_v26
+  [FFFFFFFF] -1 Phi v691 @ X1_v23, v162 @ X1_v22, v578 @ X1_v24
+  [FFFFFFFF] -1 Phi v693 @ X0_v35, v167 @ X0_v34, v579 @ X0_v36
+  [FFFFFFFF] -1 Phi v697 @ X8_v29, v707 @ X8_v28, v580 @ X8_v30
+  [00E6] 230 CheckLess v716 @ C_v23, v664 @ X27_v10, v697 @ X8_v29
+  [00E7] 231 Not v687 @ C_v24, v716 @ C_v23
+  [00E8] 232 Subtract v685 @ TEMP1_v18, v664 @ X27_v10, v697 @ X8_v29
+  [00E9] 233 CheckLess v683 @ N_v18, v685 @ TEMP1_v18, 0
+  [00EA] 234 CheckEqual v681 @ Z_v18, v685 @ TEMP1_v18, 0
+  [00EB] 235 Xor v679 @ TEMP2_v18, v664 @ X27_v10, v697 @ X8_v29
+  [00EC] 236 Xor v677 @ TEMP3_v18, v664 @ X27_v10, v685 @ TEMP1_v18
+  [00ED] 237 And v675 @ TEMP4_v18, v679 @ TEMP2_v18, v677 @ TEMP3_v18
+  [00EE] 238 CheckLess v673 @ V_v18, v675 @ TEMP4_v18, 0
+  [00EF] 239 ConditionalJump @b51, v687 @ C_v24
+-- block TwoWay first=FFFFFFFF preds=[0071,FFFFFFFF] succs=[007A,FFFFFFFF]
+  [FFFFFFFF] -1 Phi v426 @ X11_v7, v313 @ X11_v3, v402 @ X11_v9
+  [FFFFFFFF] -1 Phi v82 @ X3_v6, v39 @ X3, v403 @ X3_v7
+  [FFFFFFFF] -1 Phi v85 @ X28_v7, v3 @ X28, v404 @ X28_v8
+  [FFFFFFFF] -1 Phi v88 @ X27_v7, v5 @ X27, v405 @ X27_v8
+  [FFFFFFFF] -1 Phi v427 @ X24_v9, v11 @ X24, v406 @ X24_v10
+  [FFFFFFFF] -1 Phi v428 @ SHIFTED_v9, v314 @ SHIFTED_v3, v407 @ SHIFTED_v11
+  [FFFFFFFF] -1 Phi v429 @ X2_v9, v315 @ X2_v3, v408 @ X2_v12
+  [FFFFFFFF] -1 Phi v430 @ TEMPCOND_v11, v343 @ TEMPCOND_v5, v409 @ TEMPCOND_v14
+  [FFFFFFFF] -1 Phi v431 @ V_v11, v341 @ V_v4, v410 @ V_v14
+  [FFFFFFFF] -1 Phi v432 @ TEMP4_v11, v340 @ TEMP4_v4, v411 @ TEMP4_v14
+  [FFFFFFFF] -1 Phi v433 @ TEMP3_v11, v339 @ TEMP3_v4, v412 @ TEMP3_v14
+  [FFFFFFFF] -1 Phi v434 @ TEMP2_v11, v338 @ TEMP2_v4, v413 @ TEMP2_v14
+  [FFFFFFFF] -1 Phi v435 @ Z_v11, v337 @ Z_v4, v414 @ Z_v14
+  [FFFFFFFF] -1 Phi v436 @ N_v11, v336 @ N_v4, v415 @ N_v14
+  [FFFFFFFF] -1 Phi v437 @ TEMP1_v11, v335 @ TEMP1_v4, v416 @ TEMP1_v14
+  [FFFFFFFF] -1 Phi v438 @ C_v14, v334 @ C_v5, v417 @ C_v18
+  [FFFFFFFF] -1 Phi v439 @ X10_v7, v325 @ X10_v3, v418 @ X10_v9
+  [FFFFFFFF] -1 Phi v440 @ X9_v8, v326 @ X9_v4, v419 @ X9_v11
+  [FFFFFFFF] -1 Phi v441 @ X1_v17, v330 @ X1_v6, v420 @ X1_v20
+  [FFFFFFFF] -1 Phi v442 @ X0_v27, v332 @ X0_v10, v421 @ X0_v31
+  [FFFFFFFF] -1 Phi v443 @ TEMP_v19, v75 @ TEMP_v7, v423 @ TEMP_v22
+  [FFFFFFFF] -1 Phi v444 @ X8_v19, v329 @ X8_v7, v424 @ X8_v23
+  [FFFFFFFF] -1 Phi v185 @ X23_v12, v401 @ X23_v11, v425 @ X23_v13
+  [0075] 117 Move v445 @ X8_v20, [v28 @ X21_v1]
+  [0076] 118 Move v446 @ X1_v18, [v72 @ X25_v5]
+  [0077] 119 Move v447 @ X9_v9, [v445 @ X8_v20+12E]
+  [0078] 120 CheckEqual v448 @ TEMP_v20, v447 @ X9_v9, 0
+  [0079] 121 ConditionalJump @b22, v448 @ TEMP_v20
+-- block TwoWay first=FFFFFFFF preds=[0119,0144] succs=[0129,FFFFFFFF]
+  [FFFFFFFF] -1 Phi v231 @ SHIFTED_v7, v101 @ SHIFTED_v6, v98 @ SHIFTED_v8
+  [FFFFFFFF] -1 Phi v233 @ X2_v7, v105 @ X2_v6, v103 @ X2_v8
+  [FFFFFFFF] -1 Phi v532 @ TEMPCOND_v9, v110 @ TEMPCOND_v8, v107 @ TEMPCOND_v10
+  [FFFFFFFF] -1 Phi v533 @ V_v8, v115 @ V_v7, v112 @ V_v10
+  [FFFFFFFF] -1 Phi v534 @ TEMP4_v8, v120 @ TEMP4_v7, v117 @ TEMP4_v10
+  [FFFFFFFF] -1 Phi v535 @ TEMP3_v8, v125 @ TEMP3_v7, v122 @ TEMP3_v10
+  [FFFFFFFF] -1 Phi v536 @ TEMP2_v8, v130 @ TEMP2_v7, v127 @ TEMP2_v10
+  [FFFFFFFF] -1 Phi v537 @ Z_v8, v135 @ Z_v7, v132 @ Z_v10
+  [FFFFFFFF] -1 Phi v538 @ N_v8, v140 @ N_v7, v137 @ N_v10
+  [FFFFFFFF] -1 Phi v539 @ TEMP1_v8, v145 @ TEMP1_v7, v142 @ TEMP1_v10
+  [FFFFFFFF] -1 Phi v540 @ C_v9, v150 @ C_v8, v147 @ C_v13
+  [FFFFFFFF] -1 Phi v255 @ X1_v12, v164 @ X1_v11, v161 @ X1_v15
+  [FFFFFFFF] -1 Phi v257 @ X0_v19, v169 @ X0_v18, v166 @ X0_v24
+  [FFFFFFFF] -1 Phi v259 @ TEMP_v13, v174 @ TEMP_v12, v171 @ TEMP_v17
+  [FFFFFFFF] -1 Phi v261 @ X21_v8, v502 @ X21_v7, v177 @ X21_v9
+  [FFFFFFFF] -1 Phi v541 @ X8_v13, v182 @ X8_v12, v179 @ X8_v17
+  [FFFFFFFF] -1 Phi v265 @ X23_v9, v186 @ X23_v8, v184 @ X23_v10
+  [FFFFFFFF] -1 Phi v267 @ X22_v9, v503 @ X22_v8, v188 @ X22_v10
+  [011D] 285 Move v263 @ X8_v14, [v261 @ X21_v8+18]
+  [011E] 286 CheckLess v542 @ C_v10, v267 @ X22_v9, v263 @ X8_v14
+  [011F] 287 Not v250 @ C_v11, v542 @ C_v10
+  [0120] 288 Subtract v248 @ TEMP1_v9, v267 @ X22_v9, v263 @ X8_v14
+  [0121] 289 CheckLess v246 @ N_v9, v248 @ TEMP1_v9, 0
+  [0122] 290 CheckEqual v244 @ Z_v9, v248 @ TEMP1_v9, 0
+  [0123] 291 Xor v242 @ TEMP2_v9, v267 @ X22_v9, v263 @ X8_v14
+  [0124] 292 Xor v240 @ TEMP3_v9, v267 @ X22_v9, v248 @ TEMP1_v9
+  [0125] 293 And v238 @ TEMP4_v9, v242 @ TEMP2_v9, v240 @ TEMP3_v9
+  [0126] 294 CheckLess v236 @ V_v9, v238 @ TEMP4_v9, 0
+  [0127] 295 CheckEqual v107 @ TEMPCOND_v10, v246 @ N_v9, v236 @ V_v9
+  [0128] 296 ConditionalJump @b49, v107 @ TEMPCOND_v10
+=== ISIL after-resolve: Gallop.SkillEffectPool::CreatePool ===
+-- block Entry first=empty preds=[] succs=[0002]
+-- block Fall first=FFFFFFFF preds=[FFFFFFFF,0161] succs=[]
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+-- block TwoWay first=0002 preds=[empty] succs=[0019,FFFFFFFF]
+  [0002] 2 Nop
+  [0003] 3 Nop
+  [0004] 4 Nop
+  [0005] 5 Nop
+  [0006] 6 Nop
+  [0007] 7 Nop
+  [0008] 8 Nop
+  [0009] 9 Nop
+  [000A] 10 Nop
+  [000B] 11 Nop
+  [000C] 12 Nop
+  [000D] 13 Nop
+  [000E] 14 Nop
+  [000F] 15 Nop
+  [0010] 16 Move v25 @ X8_v1, [E85DB43]
+  [0011] 17 Move v26 @ X23_v2, typeof(System.Collections.Generic.List`1<EffectCacheMakeWork>)
+  [0012] 18 Move v27 @ X20_v2, methodof(System.Collections.Generic.List`1<EffectCacheMakeWork>::.ctor)
+  [0013] 19 Move v28 @ X21_v1, horseAccessor @ X1
+  [0014] 20 Move v30 @ X19_v1, this @ X0
+  [0015] 21 And v32 @ TEMP_v1, v25 @ X8_v1, 1
+  [0016] 22 CheckEqual v33 @ TEMP_v2, v32 @ TEMP_v1, 0
+  [0017] 23 Not v34 @ TEMP_v3, v33 @ TEMP_v2
+  [0018] 24 ConditionalJump @b55, v34 @ TEMP_v3
+-- block Call first=0019 preds=[0002] succs=[001F]
+  [0019] 25 Nop
+  [001A] 26 Move v36 @ X0_v48, typeof(EffectCache[])
+  [001B] 27 Call "il2cpp_codegen_initialize_runtime_metadata", v37 @ X0_v49, v36 @ X0_v48, horseAccessor @ X1, methodInfo @ X2, v39 @ X3, v40 @ X4, v41 @ X5, v42 @ X6, v43 @ X7, v44 @ V0, v45 @ V1, v46 @ V2, v47 @ V3, v48 @ V4, v49 @ V5, v50 @ V6, v51 @ V7
+  [001C] 28 Nop
+  [001D] 29 Move v59 @ X0_v51, typeof(Gallop.IHorseRaceInfo)
+  [001E] 30 Call "il2cpp_codegen_initialize_runtime_metadata", v60 @ X0_v52, v59 @ X0_v51, horseAccessor @ X1, methodInfo @ X2, v39 @ X3, v40 @ X4, v41 @ X5, v42 @ X6, v43 @ X7, v44 @ V0, v45 @ V1, v46 @ V2, v47 @ V3, v48 @ V4, v49 @ V5, v50 @ V6, v51 @ V7
+-- block Call first=001F preds=[0019] succs=[0025]
+  [001F] 31 Nop
+  [0020] 32 Move v64 @ X0_v54, typeof(Gallop.IRaceHorseAccessor)
+  [0021] 33 Call "il2cpp_codegen_initialize_runtime_metadata", v65 @ X0_v55, v64 @ X0_v54, horseAccessor @ X1, methodInfo @ X2, v39 @ X3, v40 @ X4, v41 @ X5, v42 @ X6, v43 @ X7, v44 @ V0, v45 @ V1, v46 @ V2, v47 @ V3, v48 @ V4, v49 @ V5, v50 @ V6, v51 @ V7
+  [0022] 34 Nop
+  [0023] 35 Move v68 @ X0_v57, methodof(System.Collections.Generic.List`1<EffectCacheMakeWork>::.ctor)
+  [0024] 36 Call "il2cpp_codegen_initialize_runtime_metadata", v69 @ X0_v58, v68 @ X0_v57, horseAccessor @ X1, methodInfo @ X2, v39 @ X3, v40 @ X4, v41 @ X5, v42 @ X6, v43 @ X7, v44 @ V0, v45 @ V1, v46 @ V2, v47 @ V3, v48 @ V4, v49 @ V5, v50 @ V6, v51 @ V7
+-- block Call first=0025 preds=[001F] succs=[002B]
+  [0025] 37 Nop
+  [0026] 38 Move v193 @ X0_v60, methodof(System.Collections.Generic.List`1<EffectCacheMakeWork>::get_Count)
+  [0027] 39 Call "il2cpp_codegen_initialize_runtime_metadata", v194 @ X0_v61, v193 @ X0_v60, horseAccessor @ X1, methodInfo @ X2, v39 @ X3, v40 @ X4, v41 @ X5, v42 @ X6, v43 @ X7, v44 @ V0, v45 @ V1, v46 @ V2, v47 @ V3, v48 @ V4, v49 @ V5, v50 @ V6, v51 @ V7
+  [0028] 40 Nop
+  [0029] 41 Move v282 @ X0_v63, methodof(System.Collections.Generic.List`1<EffectCacheMakeWork>::get_Item)
+  [002A] 42 Call "il2cpp_codegen_initialize_runtime_metadata", v283 @ X0_v64, v282 @ X0_v63, horseAccessor @ X1, methodInfo @ X2, v39 @ X3, v40 @ X4, v41 @ X5, v42 @ X6, v43 @ X7, v44 @ V0, v45 @ V1, v46 @ V2, v47 @ V3, v48 @ V4, v49 @ V5, v50 @ V6, v51 @ V7
+-- block Fall first=002B preds=[0025] succs=[FFFFFFFF]
+  [002B] 43 Nop
+  [002C] 44 Move v306 @ X0_v66, typeof(System.Collections.Generic.List`1<EffectCacheMakeWork>)
+  [002D] 45 Call "il2cpp_codegen_initialize_runtime_metadata", v53 @ X0_v67, v306 @ X0_v66, horseAccessor @ X1, methodInfo @ X2, v39 @ X3, v40 @ X4, v41 @ X5, v42 @ X6, v43 @ X7, v44 @ V0, v45 @ V1, v46 @ V2, v47 @ V3, v48 @ V4, v49 @ V5, v50 @ V6, v51 @ V7
+  [002E] 46 Move v55 @ X8_v35, 1
+  [002F] 47 Move [E85DB43], v55 @ X8_v35
+-- block TwoWay first=0037 preds=[FFFFFFFF] succs=[003E,FFFFFFFF]
+  [0037] 55 Nop
+  [0038] 56 Move v71 @ X8_v5, [v28 @ X21_v1]
+  [0039] 57 Move v72 @ X25_v5, typeof(Gallop.IRaceHorseAccessor)
+  [003A] 58 Move v73 @ X9_v3, [v71 @ X8_v5+12E]
+  [003B] 59 Move v74 @ X1_v5, typeof(Gallop.IRaceHorseAccessor)
+  [003C] 60 CheckEqual v75 @ TEMP_v7, v73 @ X9_v3, 0
+  [003D] 61 ConditionalJump @b16, v75 @ TEMP_v7
+-- block Fall first=003E preds=[0037] succs=[FFFFFFFF]
+  [003E] 62 Move v195 @ X10_v22, [v71 @ X8_v5+B0]
+  [003F] 63 Add v196 @ X10_v23, v195 @ X10_v22, 8
+-- block TwoWay first=004B preds=[FFFFFFFF] succs=[FFFFFFFF,FFFFFFFF]
+  [004B] 75 Subtract v220 @ X9_v28, v295 @ X9_v25, 1
+  [004C] 76 Nop
+  [004D] 77 Nop
+  [004E] 78 Nop
+  [004F] 79 Nop
+  [0050] 80 Nop
+  [0051] 81 Nop
+  [0052] 82 Nop
+  [0053] 83 Nop
+  [0054] 84 Nop
+  [0055] 85 Add v218 @ X10_v25, v294 @ X10_v24, 16
+  [0056] 86 CheckNotEqual v200 @ TEMPCOND_v29, v220 @ X9_v28, 1
+  [0057] 87 ConditionalJump @b56, v200 @ TEMPCOND_v29
+-- block OneWay first=FFFFFFFF preds=[004B,0037] succs=[FFFFFFFF]
+  [FFFFFFFF] -1 Phi v197 @ X11_v17, v198 @ X11_v19, v78 @ X11
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Phi v217 @ X10_v21, v218 @ X10_v25, v153 @ X10
+  [FFFFFFFF] -1 Nop
+  [0058] 88 Move v221 @ X2_v18, 20
+  [0059] 89 Move v222 @ X0_v43, v28 @ X21_v1
+  [005A] 90 Call 46C9C04, v223 @ X0_v44, v222 @ X0_v43, v74 @ X1_v5, v221 @ X2_v18, v39 @ X3, v40 @ X4, v41 @ X5, v42 @ X6, v43 @ X7, v44 @ V0, v45 @ V1, v46 @ V2, v47 @ V3, v48 @ V4, v49 @ V5, v50 @ V6, v51 @ V7
+  [005B] 91 Jump @b57
+-- block Fall first=005C preds=[FFFFFFFF] succs=[FFFFFFFF]
+  [005C] 92 Move v308 @ X9_v26, [v294 @ X10_v24]
+  [005D] 93 Add v309 @ X9_v27, v308 @ X9_v26, 20
+  [005E] 94 ShiftLeft v310 @ SHIFTED_v15, v309 @ X9_v27, 4
+  [005F] 95 Add v311 @ X8_v33, v71 @ X8_v5, v310 @ SHIFTED_v15
+  [0060] 96 Add v312 @ X0_v45, v311 @ X8_v33, 312
+-- block Fall first=0071 preds=[FFFFFFFF] succs=[FFFFFFFF]
+  [0071] 113 Nop
+  [0072] 114 Move v96 @ X26_v8, typeof(Gallop.IHorseRaceInfo)
+  [0073] 115 Move v189 @ X22_v11, v332 @ X0_v10
+  [0074] 116 Move v401 @ X23_v11, 0
+-- block Fall first=007A preds=[FFFFFFFF] succs=[FFFFFFFF]
+  [007A] 122 Move v451 @ X10_v17, [v445 @ X8_v20+B0]
+  [007B] 123 Add v452 @ X10_v18, v451 @ X10_v17, 8
+-- block TwoWay first=0087 preds=[FFFFFFFF] succs=[FFFFFFFF,FFFFFFFF]
+  [0087] 135 Subtract v476 @ X9_v23, v491 @ X9_v20, 1
+  [0088] 136 Nop
+  [0089] 137 Nop
+  [008A] 138 Nop
+  [008B] 139 Nop
+  [008C] 140 Nop
+  [008D] 141 Nop
+  [008E] 142 Nop
+  [008F] 143 Nop
+  [0090] 144 Nop
+  [0091] 145 Add v474 @ X10_v20, v490 @ X10_v19, 16
+  [0092] 146 CheckNotEqual v456 @ TEMPCOND_v26, v476 @ X9_v23, 1
+  [0093] 147 ConditionalJump @b58, v456 @ TEMPCOND_v26
+-- block OneWay first=FFFFFFFF preds=[0087,FFFFFFFF] succs=[FFFFFFFF]
+  [FFFFFFFF] -1 Phi v453 @ X11_v14, v454 @ X11_v16, v426 @ X11_v7
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Phi v473 @ X10_v16, v474 @ X10_v20, v439 @ X10_v7
+  [FFFFFFFF] -1 Nop
+  [0094] 148 Move v477 @ X2_v17, 9
+  [0095] 149 Move v478 @ X0_v40, v28 @ X21_v1
+  [0096] 150 Call 46C9C04, v479 @ X0_v41, v478 @ X0_v40, v446 @ X1_v18, v477 @ X2_v17, v82 @ X3_v6, v40 @ X4, v41 @ X5, v42 @ X6, v43 @ X7, v44 @ V0, v45 @ V1, v46 @ V2, v47 @ V3, v48 @ V4, v49 @ V5, v50 @ V6, v51 @ V7
+  [0097] 151 Jump @b59
+-- block Fall first=0098 preds=[FFFFFFFF] succs=[FFFFFFFF]
+  [0098] 152 Move v505 @ X9_v21, [v490 @ X10_v19]
+  [0099] 153 Add v506 @ X9_v22, v505 @ X9_v21, 9
+  [009A] 154 ShiftLeft v507 @ SHIFTED_v14, v506 @ X9_v22, 4
+  [009B] 155 Add v508 @ X8_v32, v445 @ X8_v20, v507 @ SHIFTED_v14
+  [009C] 156 Add v509 @ X0_v42, v508 @ X8_v32, 312
+-- block TwoWay first=00A4 preds=[FFFFFFFF] succs=[00AA,FFFFFFFF]
+  [00A4] 164 Move v543 @ X8_v24, [v530 @ X0_v30]
+  [00A5] 165 Move v544 @ X1_v21, typeof(Gallop.IHorseRaceInfo)
+  [00A6] 166 Move v93 @ X24_v11, v530 @ X0_v30
+  [00A7] 167 Move v545 @ X9_v12, [v543 @ X8_v24+12E]
+  [00A8] 168 CheckEqual v546 @ TEMP_v23, v545 @ X9_v12, 0
+  [00A9] 169 ConditionalJump @b28, v546 @ TEMP_v23
+-- block Fall first=00AA preds=[00A4] succs=[FFFFFFFF]
+  [00AA] 170 Move v586 @ X10_v12, [v543 @ X8_v24+B0]
+  [00AB] 171 Add v587 @ X10_v13, v586 @ X10_v12, 8
+-- block TwoWay first=00B7 preds=[FFFFFFFF] succs=[FFFFFFFF,FFFFFFFF]
+  [00B7] 183 Subtract v611 @ X9_v18, v629 @ X9_v15, 1
+  [00B8] 184 Nop
+  [00B9] 185 Nop
+  [00BA] 186 Nop
+  [00BB] 187 Nop
+  [00BC] 188 Nop
+  [00BD] 189 Nop
+  [00BE] 190 Nop
+  [00BF] 191 Nop
+  [00C0] 192 Nop
+  [00C1] 193 Add v609 @ X10_v15, v628 @ X10_v14, 16
+  [00C2] 194 CheckNotEqual v591 @ TEMPCOND_v23, v611 @ X9_v18, 1
+  [00C3] 195 ConditionalJump @b60, v591 @ TEMPCOND_v23
+-- block OneWay first=FFFFFFFF preds=[00B7,00A4] succs=[FFFFFFFF]
+  [FFFFFFFF] -1 Phi v588 @ X11_v11, v589 @ X11_v13, v510 @ X11_v8
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Phi v608 @ X10_v11, v609 @ X10_v15, v522 @ X10_v8
+  [FFFFFFFF] -1 Nop
+  [00C4] 196 Move v612 @ X2_v16, 160
+  [00C5] 197 Move v613 @ X0_v37, v93 @ X24_v11
+  [00C6] 198 Call 46C9C04, v614 @ X0_v38, v613 @ X0_v37, v544 @ X1_v21, v612 @ X2_v16, v82 @ X3_v6, v40 @ X4, v41 @ X5, v42 @ X6, v43 @ X7, v44 @ V0, v45 @ V1, v46 @ V2, v47 @ V3, v48 @ V4, v49 @ V5, v50 @ V6, v51 @ V7
+  [00C7] 199 Jump @b61
+-- block Fall first=00C8 preds=[FFFFFFFF] succs=[FFFFFFFF]
+  [00C8] 200 Move v641 @ X9_v16, [v628 @ X10_v14]
+  [00C9] 201 Add v642 @ X9_v17, v641 @ X9_v16, 160
+  [00CA] 202 ShiftLeft v643 @ SHIFTED_v13, v642 @ X9_v17, 4
+  [00CB] 203 Add v644 @ X8_v31, v543 @ X8_v24, v643 @ SHIFTED_v13
+  [00CC] 204 Add v645 @ X0_v39, v644 @ X8_v31, 312
+-- block TwoWay first=00D3 preds=[FFFFFFFF] succs=[00D6,FFFFFFFF]
+  [00D3] 211 Move v91 @ X24_v12, [v167 @ X0_v34+20]
+  [00D4] 212 CheckEqual v172 @ TEMP_v25, v91 @ X24_v12, 0
+  [00D5] 213 ConditionalJump @b48, v172 @ TEMP_v25
+-- block TwoWay first=00D6 preds=[00D3] succs=[00E3,FFFFFFFF]
+  [00D6] 214 Move v581 @ X8_v27, [v91 @ X24_v12+18]
+  [00D7] 215 Nop
+  [00D8] 216 Nop
+  [00D9] 217 Nop
+  [00DA] 218 Nop
+  [00DB] 219 Nop
+  [00DC] 220 Nop
+  [00DD] 221 Nop
+  [00DE] 222 Nop
+  [00DF] 223 Nop
+  [00E0] 224 Nop
+  [00E1] 225 CheckLess v553 @ TEMPCOND_v17, v581 @ X8_v27, 1
+  [00E2] 226 ConditionalJump @b36, v553 @ TEMPCOND_v17
+-- block Fall first=00E3 preds=[00D6] succs=[FFFFFFFF]
+  [00E3] 227 Move v706 @ X27_v9, 0
+  [00E4] 228 And v707 @ X8_v28, v581 @ X8_v27, 4294967295
+  [00E5] 229 Add v548 @ X28_v9, v91 @ X24_v12, 32
+-- block TwoWay first=00F0 preds=[FFFFFFFF] succs=[FFFFFFFF,FFFFFFFF]
+  [00F0] 240 Move v550 @ X2_v15, [v548 @ X28_v9+v664 @ X27_v10*8]
+  [00F1] 241 Move v579 @ X0_v36, v30 @ X19_v1
+  [00F2] 242 Move v578 @ X1_v24, v62 @ X20_v3
+  [00F3] 243 Move v547 @ X3_v9, v28 @ X21_v1
+  [00F4] 244 CallVoid SkillEffectPool.MakeEffectCacheWorkSkill, v579 @ X0_v36, v578 @ X1_v24, v550 @ X2_v15, v547 @ X3_v9, v40 @ X4
+  [00F5] 245 Move v580 @ X8_v30, [v91 @ X24_v12+18]
+  [00F6] 246 Add v549 @ X27_v11, v664 @ X27_v10, 1
+  [00F7] 247 Nop
+  [00F8] 248 Nop
+  [00F9] 249 Nop
+  [00FA] 250 Nop
+  [00FB] 251 Nop
+  [00FC] 252 Nop
+  [00FD] 253 Nop
+  [00FE] 254 Nop
+  [00FF] 255 Nop
+  [0100] 256 Nop
+  [0101] 257 CheckLess v552 @ TEMPCOND_v20, v549 @ X27_v11, v580 @ X8_v30
+  [0102] 258 ConditionalJump @b62, v552 @ TEMPCOND_v20
+-- block TwoWay first=FFFFFFFF preds=[00F0,00D6,FFFFFFFF] succs=[FFFFFFFF,FFFFFFFF]
+  [FFFFFFFF] -1 Phi v402 @ X11_v9, v79 @ X11_v10, v79 @ X11_v10, v510 @ X11_v8
+  [FFFFFFFF] -1 Phi v403 @ X3_v7, v547 @ X3_v9, v82 @ X3_v6, v82 @ X3_v6
+  [FFFFFFFF] -1 Phi v404 @ X28_v8, v548 @ X28_v9, v85 @ X28_v7, v85 @ X28_v7
+  [FFFFFFFF] -1 Phi v405 @ X27_v8, v549 @ X27_v11, v88 @ X27_v7, v88 @ X27_v7
+  [FFFFFFFF] -1 Phi v406 @ X24_v10, v91 @ X24_v12, v91 @ X24_v12, v427 @ X24_v9
+  [FFFFFFFF] -1 Phi v407 @ SHIFTED_v11, v100 @ SHIFTED_v12, v100 @ SHIFTED_v12, v511 @ SHIFTED_v10
+  [FFFFFFFF] -1 Phi v408 @ X2_v12, v550 @ X2_v15, v104 @ X2_v13, v527 @ X2_v11
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Phi v418 @ X10_v9, v154 @ X10_v10, v154 @ X10_v10, v522 @ X10_v8
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Phi v420 @ X1_v20, v578 @ X1_v24, v162 @ X1_v22, v529 @ X1_v19
+  [FFFFFFFF] -1 Phi v421 @ X0_v31, v579 @ X0_v36, v167 @ X0_v34, v530 @ X0_v30
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [0103] 259 Add v425 @ X23_v13, v185 @ X23_v12, 1
+  [0104] 260 Nop
+  [0105] 261 Nop
+  [0106] 262 Nop
+  [0107] 263 Nop
+  [0108] 264 Nop
+  [0109] 265 Nop
+  [010A] 266 Nop
+  [010B] 267 Nop
+  [010C] 268 Nop
+  [010D] 269 CheckNotEqual v409 @ TEMPCOND_v14, v425 @ X23_v13, v189 @ X22_v11
+  [010E] 270 ConditionalJump @b63, v409 @ TEMPCOND_v14
+-- block TwoWay first=FFFFFFFF preds=[FFFFFFFF,FFFFFFFF] succs=[0111,FFFFFFFF]
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Phi v81 @ X3_v5, v403 @ X3_v7, v39 @ X3
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Phi v105 @ X2_v6, v408 @ X2_v12, v315 @ X2_v3
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Phi v163 @ X1_v10, v420 @ X1_v20, v330 @ X1_v6
+  [FFFFFFFF] -1 Phi v168 @ X0_v16, v421 @ X0_v31, v332 @ X0_v10
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [010F] 271 CheckEqual v173 @ TEMP_v11, v62 @ X20_v3, 0
+  [0110] 272 ConditionalJump @b48, v173 @ TEMP_v11
+-- block TwoWay first=0111 preds=[FFFFFFFF] succs=[0119,FFFFFFFF]
+  [0111] 273 Nop
+  [0112] 274 Move v182 @ X8_v12, typeof(EffectCache[])
+  [0113] 275 Move v164 @ X1_v11, [v62 @ X20_v3+18]
+  [0114] 276 Move v450 @ X0_v17, typeof(EffectCache[])
+  [0115] 277 Call "SzArrayNew", v169 @ X0_v18, v450 @ X0_v17, v164 @ X1_v11, v105 @ X2_v6, v81 @ X3_v5, v40 @ X4, v41 @ X5, v42 @ X6, v43 @ X7, v44 @ V0, v45 @ V1, v46 @ V2, v47 @ V3, v48 @ V4, v49 @ V5, v50 @ V6, v51 @ V7
+  [0116] 278 Move [v30 @ X19_v1+10], v169 @ X0_v18
+  [0117] 279 CheckEqual v174 @ TEMP_v12, v169 @ X0_v18, 0
+  [0118] 280 ConditionalJump @b48, v174 @ TEMP_v12
+-- block Fall first=0119 preds=[0111] succs=[FFFFFFFF]
+  [0119] 281 Nop
+  [011A] 282 Move v90 @ X24_v8, methodof(System.Collections.Generic.List`1<EffectCacheMakeWork>::get_Item)
+  [011B] 283 Move v502 @ X21_v7, v169 @ X0_v18
+  [011C] 284 Move v503 @ X22_v8, 0
+-- block Call first=0129 preds=[FFFFFFFF] succs=[0130]
+  [0129] 297 Move v103 @ X2_v8, methodof(System.Collections.Generic.List`1<EffectCacheMakeWork>::get_Item)
+  [012A] 298 Move v583 @ X0_v20, v62 @ X20_v3
+  [012B] 299 Move v584 @ X1_v13, v267 @ X22_v9
+  [012C] 300 Call 597EA30, v585 @ X0_v21, v583 @ X0_v20, v584 @ X1_v13, v103 @ X2_v8
+  [012D] 301 Move v615 @ X1_v14, v585 @ X0_v21
+  [012E] 302 Move v616 @ X0_v22, v30 @ X19_v1
+  [012F] 303 Call SkillEffectPool.CreateEffectCache, v617 @ X0_v23, v616 @ X0_v22, v615 @ X1_v14, v103 @ X2_v8
+-- block TwoWay first=0130 preds=[0129] succs=[0133,FFFFFFFF]
+  [0130] 304 Move v184 @ X23_v10, v617 @ X0_v23
+  [0131] 305 CheckEqual v639 @ TEMP_v14, v617 @ X0_v23, 0
+  [0132] 306 ConditionalJump @b46, v639 @ TEMP_v14
+-- block TwoWay first=0133 preds=[0130] succs=[FFFFFFFF,FFFFFFFF]
+  [0133] 307 Move v649 @ X8_v18, [v261 @ X21_v8]
+  [0134] 308 Move v650 @ X0_v25, v184 @ X23_v10
+  [0135] 309 Move v651 @ X1_v16, [v649 @ X8_v18+40]
+  [0136] 310 Call 46E5B70, v652 @ X0_v26, v650 @ X0_v25, v651 @ X1_v16, v103 @ X2_v8, v81 @ X3_v5, v40 @ X4, v41 @ X5, v42 @ X6, v43 @ X7, v44 @ V0, v45 @ V1, v46 @ V2, v47 @ V3, v48 @ V4, v49 @ V5, v50 @ V6, v51 @ V7
+  [0137] 311 CheckEqual v654 @ TEMP_v18, v652 @ X0_v26, 0
+  [0138] 312 ConditionalJump @b52, v654 @ TEMP_v18
+-- block TwoWay first=FFFFFFFF preds=[0133,0130] succs=[0144,FFFFFFFF]
+  [FFFFFFFF] -1 Phi v161 @ X1_v15, v651 @ X1_v16, v615 @ X1_v14
+  [FFFFFFFF] -1 Phi v166 @ X0_v24, v652 @ X0_v26, v617 @ X0_v23
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [0139] 313 Move v656 @ X8_v16, [v261 @ X21_v8+18]
+  [013A] 314 CheckLess v657 @ C_v12, v267 @ X22_v9, v656 @ X8_v16
+  [013B] 315 Not v147 @ C_v13, v657 @ C_v12
+  [013C] 316 Nop
+  [013D] 317 Nop
+  [013E] 318 Nop
+  [013F] 319 Nop
+  [0140] 320 Nop
+  [0141] 321 Nop
+  [0142] 322 Nop
+  [0143] 323 ConditionalJump @b51, v147 @ C_v13
+-- block TwoWay first=0144 preds=[FFFFFFFF] succs=[FFFFFFFF,FFFFFFFF]
+  [0144] 324 ShiftLeft v98 @ SHIFTED_v8, v267 @ X22_v9, 3
+  [0145] 325 Add v179 @ X8_v17, v261 @ X21_v8, v98 @ SHIFTED_v8
+  [0146] 326 Move [v179 @ X8_v17+20], v184 @ X23_v10
+  [0147] 327 Move v177 @ X21_v9, [v30 @ X19_v1+10]
+  [0148] 328 Add v188 @ X22_v10, v267 @ X22_v9, 1
+  [0149] 329 CheckEqual v658 @ TEMP_v16, v177 @ X21_v9, 0
+  [014A] 330 Not v171 @ TEMP_v17, v658 @ TEMP_v16
+  [014B] 331 ConditionalJump @b64, v171 @ TEMP_v17
+-- block Fall first=FFFFFFFF preds=[0144,FFFFFFFF,00D3,FFFFFFFF,0111,FFFFFFFF] succs=[]
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Phi v80 @ X3_v2, v81 @ X3_v5, v39 @ X3, v82 @ X3_v6, v81 @ X3_v5, v81 @ X3_v5, v82 @ X3_v6
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Phi v102 @ X2_v2, v103 @ X2_v8, methodInfo @ X2, v104 @ X2_v13, v105 @ X2_v6, v105 @ X2_v6, v104 @ X2_v13
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Phi v160 @ X1_v4, v161 @ X1_v15, v61 @ X1_v1, v162 @ X1_v22, v163 @ X1_v10, v164 @ X1_v11, v162 @ X1_v22
+  [FFFFFFFF] -1 Phi v165 @ X0_v6, v166 @ X0_v24, v57 @ X0_v3, v167 @ X0_v34, v168 @ X0_v16, v169 @ X0_v18, v167 @ X0_v34
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [014C] 332 Throw typeof(System.NullReferenceException)
+-- block Return first=FFFFFFFF preds=[FFFFFFFF] succs=[FFFFFFFF]
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Phi v232 @ X2_v1, v233 @ X2_v7
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [014D] 333 Move v268 @ X0_v5, v30 @ X19_v1
+  [014E] 334 Move v269 @ X1_v3, v62 @ X20_v3
+  [014F] 335 Nop
+  [0150] 336 Nop
+  [0151] 337 Nop
+  [0152] 338 Nop
+  [0153] 339 Nop
+  [0154] 340 Nop
+  [0155] 341 Nop
+  [0156] 342 Nop
+  [0157] 343 Nop
+  [0158] 344 Nop
+  [0159] 345 Nop
+  [015B] 347 CallVoid SkillEffectPool.CreateDrawInMaskMaterials, v268 @ X0_v5, v269 @ X1_v3, v232 @ X2_v1
+  [015C] 348 Return
+-- block Fall first=FFFFFFFF preds=[FFFFFFFF,FFFFFFFF] succs=[]
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Phi v660 @ X3_v4, v661 @ X3_v8, v81 @ X3_v5
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Phi v668 @ X2_v5, v669 @ X2_v14, v103 @ X2_v8
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Phi v690 @ X1_v9, v691 @ X1_v23, v161 @ X1_v15
+  [FFFFFFFF] -1 Phi v692 @ X0_v14, v693 @ X0_v35, v166 @ X0_v24
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [015D] 349 Throw typeof(System.IndexOutOfRangeException)
+-- block Fall first=FFFFFFFF preds=[0133] succs=[]
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Phi v348 @ X3_v3, v81 @ X3_v5
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Phi v360 @ X2_v4, v103 @ X2_v8
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Phi v703 @ X1_v7, v651 @ X1_v16
+  [FFFFFFFF] -1 Phi v704 @ X0_v11, v652 @ X0_v26
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [015E] 350 Throw typeof(System.ArrayTypeMismatchException)
+-- block Fall first=015F preds=[] succs=[]
+  [015F] 351 Move v385 @ X1_v8, 0
+  [0160] 352 Throw typeof(System.OutOfMemoryException)
+-- block Return first=0161 preds=[] succs=[FFFFFFFF]
+  [0161] 353 Return
+-- block TwoWay first=FFFFFFFF preds=[002B,0002] succs=[0037,FFFFFFFF]
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [0030] 48 Move v56 @ X0_v2, typeof(System.Collections.Generic.List`1<EffectCacheMakeWork>)
+  [0031] 49 Call "il2cpp_codegen_object_new", v57 @ X0_v3, v56 @ X0_v2, horseAccessor @ X1, methodInfo @ X2, v39 @ X3, v40 @ X4, v41 @ X5, v42 @ X6, v43 @ X7, v44 @ V0, v45 @ V1, v46 @ V2, v47 @ V3, v48 @ V4, v49 @ V5, v50 @ V6, v51 @ V7
+  [0032] 50 Move v61 @ X1_v1, methodof(System.Collections.Generic.List`1<EffectCacheMakeWork>::.ctor)
+  [0033] 51 Move v62 @ X20_v3, v57 @ X0_v3
+  [0034] 52 CallVoid 597E528, v57 @ X0_v3, v61 @ X1_v1
+  [0035] 53 CheckEqual v66 @ TEMP_v4, v28 @ X21_v1, 0
+  [0036] 54 ConditionalJump @b48, v66 @ TEMP_v4
+-- block TwoWay first=FFFFFFFF preds=[003E,004B] succs=[004B,005C]
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Phi v294 @ X10_v24, v196 @ X10_v23, v218 @ X10_v25
+  [FFFFFFFF] -1 Phi v295 @ X9_v25, v73 @ X9_v3, v220 @ X9_v28
+  [0040] 64 Move v198 @ X11_v19, [v294 @ X10_v24-8]
+  [0041] 65 Nop
+  [0042] 66 Nop
+  [0043] 67 Nop
+  [0044] 68 Nop
+  [0045] 69 CheckEqual v300 @ Z_v30, v198 @ X11_v19, v74 @ X1_v5
+  [0046] 70 Nop
+  [0047] 71 Nop
+  [0048] 72 Nop
+  [0049] 73 Nop
+  [004A] 74 ConditionalJump @b18, v300 @ Z_v30
+-- block TwoWay first=FFFFFFFF preds=[005C,FFFFFFFF] succs=[0071,FFFFFFFF]
+  [FFFFFFFF] -1 Phi v313 @ X11_v3, v198 @ X11_v19, v197 @ X11_v17
+  [FFFFFFFF] -1 Phi v314 @ SHIFTED_v3, v310 @ SHIFTED_v15, v99 @ SHIFTED
+  [FFFFFFFF] -1 Phi v315 @ X2_v3, methodInfo @ X2, v221 @ X2_v18
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Phi v325 @ X10_v3, v294 @ X10_v24, v217 @ X10_v21
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Phi v327 @ X0_v8, v312 @ X0_v45, v223 @ X0_v44
+  [FFFFFFFF] -1 Nop
+  [0061] 97 Move v329 @ X8_v7, [v327 @ X0_v8]
+  [0062] 98 Move v330 @ X1_v6, [v327 @ X0_v8+8]
+  [0063] 99 Move v331 @ X0_v9, v28 @ X21_v1
+  [0064] 100 IndirectCall v329 @ X8_v7, v332 @ X0_v10, v331 @ X0_v9, v330 @ X1_v6, v315 @ X2_v3, v39 @ X3, v40 @ X4, v41 @ X5, v42 @ X6, v43 @ X7, v44 @ V0, v45 @ V1, v46 @ V2, v47 @ V3, v48 @ V4, v49 @ V5, v50 @ V6, v51 @ V7
+  [0065] 101 Nop
+  [0066] 102 Nop
+  [0067] 103 Nop
+  [0068] 104 Nop
+  [0069] 105 Nop
+  [006A] 106 Nop
+  [006B] 107 Nop
+  [006C] 108 Nop
+  [006D] 109 Nop
+  [006E] 110 Nop
+  [006F] 111 CheckLess v343 @ TEMPCOND_v5, v332 @ X0_v10, 1
+  [0070] 112 ConditionalJump @b37, v343 @ TEMPCOND_v5
+-- block TwoWay first=FFFFFFFF preds=[007A,0087] succs=[0087,0098]
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Phi v490 @ X10_v19, v452 @ X10_v18, v474 @ X10_v20
+  [FFFFFFFF] -1 Phi v491 @ X9_v20, v447 @ X9_v9, v476 @ X9_v23
+  [007C] 124 Move v454 @ X11_v16, [v490 @ X10_v19-8]
+  [007D] 125 Nop
+  [007E] 126 Nop
+  [007F] 127 Nop
+  [0080] 128 Nop
+  [0081] 129 CheckEqual v496 @ Z_v26, v454 @ X11_v16, v446 @ X1_v18
+  [0082] 130 Nop
+  [0083] 131 Nop
+  [0084] 132 Nop
+  [0085] 133 Nop
+  [0086] 134 ConditionalJump @b24, v496 @ Z_v26
+-- block TwoWay first=FFFFFFFF preds=[0098,FFFFFFFF] succs=[00A4,FFFFFFFF]
+  [FFFFFFFF] -1 Phi v510 @ X11_v8, v454 @ X11_v16, v453 @ X11_v14
+  [FFFFFFFF] -1 Phi v511 @ SHIFTED_v10, v507 @ SHIFTED_v14, v428 @ SHIFTED_v9
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Phi v522 @ X10_v8, v490 @ X10_v19, v473 @ X10_v16
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Phi v524 @ X0_v28, v509 @ X0_v42, v479 @ X0_v41
+  [FFFFFFFF] -1 Nop
+  [009D] 157 Move v526 @ X8_v22, [v524 @ X0_v28]
+  [009E] 158 Move v527 @ X2_v11, [v524 @ X0_v28+8]
+  [009F] 159 Move v528 @ X0_v29, v28 @ X21_v1
+  [00A0] 160 Move v529 @ X1_v19, v185 @ X23_v12
+  [00A1] 161 IndirectCall v526 @ X8_v22, v530 @ X0_v30, v528 @ X0_v29, v529 @ X1_v19, v527 @ X2_v11, v82 @ X3_v6, v40 @ X4, v41 @ X5, v42 @ X6, v43 @ X7, v44 @ V0, v45 @ V1, v46 @ V2, v47 @ V3, v48 @ V4, v49 @ V5, v50 @ V6, v51 @ V7
+  [00A2] 162 CheckEqual v531 @ TEMP_v21, v530 @ X0_v30, 0
+  [00A3] 163 ConditionalJump @b36, v531 @ TEMP_v21
+-- block TwoWay first=FFFFFFFF preds=[00AA,00B7] succs=[00B7,00C8]
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Phi v628 @ X10_v14, v587 @ X10_v13, v609 @ X10_v15
+  [FFFFFFFF] -1 Phi v629 @ X9_v15, v545 @ X9_v12, v611 @ X9_v18
+  [00AC] 172 Move v589 @ X11_v13, [v628 @ X10_v14-8]
+  [00AD] 173 Nop
+  [00AE] 174 Nop
+  [00AF] 175 Nop
+  [00B0] 176 Nop
+  [00B1] 177 CheckEqual v634 @ Z_v22, v589 @ X11_v13, v544 @ X1_v21
+  [00B2] 178 Nop
+  [00B3] 179 Nop
+  [00B4] 180 Nop
+  [00B5] 181 Nop
+  [00B6] 182 ConditionalJump @b30, v634 @ Z_v22
+-- block TwoWay first=FFFFFFFF preds=[00C8,FFFFFFFF] succs=[00D3,FFFFFFFF]
+  [FFFFFFFF] -1 Phi v79 @ X11_v10, v589 @ X11_v13, v588 @ X11_v11
+  [FFFFFFFF] -1 Phi v100 @ SHIFTED_v12, v643 @ SHIFTED_v13, v511 @ SHIFTED_v10
+  [FFFFFFFF] -1 Phi v104 @ X2_v13, v527 @ X2_v11, v612 @ X2_v16
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Phi v154 @ X10_v10, v628 @ X10_v14, v608 @ X10_v11
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Phi v646 @ X0_v32, v645 @ X0_v39, v614 @ X0_v38
+  [FFFFFFFF] -1 Nop
+  [00CD] 205 Move v180 @ X8_v26, [v646 @ X0_v32]
+  [00CE] 206 Move v162 @ X1_v22, [v646 @ X0_v32+8]
+  [00CF] 207 Move v648 @ X0_v33, v93 @ X24_v11
+  [00D0] 208 IndirectCall v180 @ X8_v26, v167 @ X0_v34, v648 @ X0_v33, v162 @ X1_v22, v104 @ X2_v13, v82 @ X3_v6, v40 @ X4, v41 @ X5, v42 @ X6, v43 @ X7, v44 @ V0, v45 @ V1, v46 @ V2, v47 @ V3, v48 @ V4, v49 @ V5, v50 @ V6, v51 @ V7
+  [00D1] 209 CheckEqual v175 @ TEMP_v24, v167 @ X0_v34, 0
+  [00D2] 210 ConditionalJump @b48, v175 @ TEMP_v24
+-- block TwoWay first=FFFFFFFF preds=[00E3,00F0] succs=[00F0,FFFFFFFF]
+  [FFFFFFFF] -1 Phi v661 @ X3_v8, v82 @ X3_v6, v547 @ X3_v9
+  [FFFFFFFF] -1 Phi v664 @ X27_v10, v706 @ X27_v9, v549 @ X27_v11
+  [FFFFFFFF] -1 Phi v669 @ X2_v14, v104 @ X2_v13, v550 @ X2_v15
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Phi v691 @ X1_v23, v162 @ X1_v22, v578 @ X1_v24
+  [FFFFFFFF] -1 Phi v693 @ X0_v35, v167 @ X0_v34, v579 @ X0_v36
+  [FFFFFFFF] -1 Phi v697 @ X8_v29, v707 @ X8_v28, v580 @ X8_v30
+  [00E6] 230 CheckLess v716 @ C_v23, v664 @ X27_v10, v697 @ X8_v29
+  [00E7] 231 Not v687 @ C_v24, v716 @ C_v23
+  [00E8] 232 Nop
+  [00E9] 233 Nop
+  [00EA] 234 Nop
+  [00EB] 235 Nop
+  [00EC] 236 Nop
+  [00ED] 237 Nop
+  [00EE] 238 Nop
+  [00EF] 239 ConditionalJump @b51, v687 @ C_v24
+-- block TwoWay first=FFFFFFFF preds=[0071,FFFFFFFF] succs=[007A,FFFFFFFF]
+  [FFFFFFFF] -1 Phi v426 @ X11_v7, v313 @ X11_v3, v402 @ X11_v9
+  [FFFFFFFF] -1 Phi v82 @ X3_v6, v39 @ X3, v403 @ X3_v7
+  [FFFFFFFF] -1 Phi v85 @ X28_v7, v3 @ X28, v404 @ X28_v8
+  [FFFFFFFF] -1 Phi v88 @ X27_v7, v5 @ X27, v405 @ X27_v8
+  [FFFFFFFF] -1 Phi v427 @ X24_v9, v11 @ X24, v406 @ X24_v10
+  [FFFFFFFF] -1 Phi v428 @ SHIFTED_v9, v314 @ SHIFTED_v3, v407 @ SHIFTED_v11
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Phi v439 @ X10_v7, v325 @ X10_v3, v418 @ X10_v9
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Phi v185 @ X23_v12, v401 @ X23_v11, v425 @ X23_v13
+  [0075] 117 Move v445 @ X8_v20, [v28 @ X21_v1]
+  [0076] 118 Move v446 @ X1_v18, typeof(Gallop.IRaceHorseAccessor)
+  [0077] 119 Move v447 @ X9_v9, [v445 @ X8_v20+12E]
+  [0078] 120 CheckEqual v448 @ TEMP_v20, v447 @ X9_v9, 0
+  [0079] 121 ConditionalJump @b22, v448 @ TEMP_v20
+-- block TwoWay first=FFFFFFFF preds=[0119,0144] succs=[0129,FFFFFFFF]
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Phi v233 @ X2_v7, v105 @ X2_v6, v103 @ X2_v8
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Phi v261 @ X21_v8, v502 @ X21_v7, v177 @ X21_v9
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Phi v267 @ X22_v9, v503 @ X22_v8, v188 @ X22_v10
+  [011D] 285 Move v263 @ X8_v14, [v261 @ X21_v8+18]
+  [011E] 286 Nop
+  [011F] 287 Nop
+  [0120] 288 Nop
+  [0121] 289 Nop
+  [0122] 290 Nop
+  [0123] 291 Nop
+  [0124] 292 Nop
+  [0125] 293 Nop
+  [0126] 294 Nop
+  [0127] 295 CheckGreaterOrEqual v107 @ TEMPCOND_v10, v267 @ X22_v9, v263 @ X8_v14
+  [0128] 296 ConditionalJump @b49, v107 @ TEMPCOND_v10
+[idisp] mergePhis: phi v315 @ X2_v3 used by Phi: -1 Phi v105 @ X2_v6, v408 @ X2_v12, v315 @ X2_v3
+[idisp] excise GetHorseNumber: merge phis not dead
+[idisp] mergePhis: loaded v527 @ X2_v11 used by Phi: -1 Phi v408 @ X2_v12, v550 @ X2_v15, v104 @ X2_v13, v527 @ X2_v11 | Phi: -1 Phi v104 @ X2_v13, v527 @ X2_v11, v612 @ X2_v16
+[idisp] excise GetHorseInfo: merge phis not dead
+[idisp] mergePhis: phi v104 @ X2_v13 used by Phi: -1 Phi v408 @ X2_v12, v550 @ X2_v15, v104 @ X2_v13, v527 @ X2_v11
+[idisp] excise get_SkillManager: merge phis not dead
+=== ISIL after-types: Gallop.SkillEffectPool::CreatePool ===
+-- block Entry first=empty preds=[] succs=[0002]
+-- block Fall first=FFFFFFFF preds=[FFFFFFFF] succs=[]
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+-- block OneWay first=0002 preds=[empty] succs=[FFFFFFFF]
+  [0002] 2 Nop
+  [0003] 3 Nop
+  [0004] 4 Nop
+  [0005] 5 Nop
+  [0006] 6 Nop
+  [0007] 7 Nop
+  [0008] 8 Nop
+  [0009] 9 Nop
+  [000A] 10 Nop
+  [000B] 11 Nop
+  [000C] 12 Nop
+  [000D] 13 Nop
+  [000E] 14 Nop
+  [000F] 15 Nop
+  [0010] 16 Nop
+  [0011] 17 Nop
+  [0012] 18 Move v27 @ X20_v2 (Il2CppMethodInfo), methodof(System.Collections.Generic.List`1<EffectCacheMakeWork>::.ctor)
+  [0013] 19 Move v28 @ X21_v1 (Gallop.IRaceHorseAccessor), horseAccessor @ X1 (Gallop.IRaceHorseAccessor)
+  [0014] 20 Move v30 @ X19_v1 (Gallop.SkillEffectPool), this @ X0 (Gallop.SkillEffectPool)
+  [0015] 21 Nop
+  [0016] 22 Nop
+  [0017] 23 Nop
+  [0018] 24 Jump @b55
+-- block TwoWay first=0037 preds=[FFFFFFFF] succs=[003E,FFFFFFFF]
+  [0037] 55 Nop
+  [0038] 56 Move v71 @ X8_v5 (Il2CppClass<Gallop.IRaceHorseAccessor>), [v28 @ X21_v1 (Gallop.IRaceHorseAccessor)]
+  [0039] 57 Nop
+  [003A] 58 Move v73 @ X9_v3, [v71 @ X8_v5 (Il2CppClass<Gallop.IRaceHorseAccessor>)+12E]
+  [003B] 59 Move v74 @ X1_v5 (Il2CppClass<Gallop.IRaceHorseAccessor>), typeof(Gallop.IRaceHorseAccessor)
+  [003C] 60 CheckEqual v75 @ TEMP_v7 (System.Boolean), v73 @ X9_v3, 0
+  [003D] 61 ConditionalJump @b16, v75 @ TEMP_v7 (System.Boolean)
+-- block Fall first=003E preds=[0037] succs=[FFFFFFFF]
+  [003E] 62 Move v195 @ X10_v22, [v71 @ X8_v5 (Il2CppClass<Gallop.IRaceHorseAccessor>)+B0]
+  [003F] 63 Add v196 @ X10_v23, v195 @ X10_v22, 8
+-- block TwoWay first=004B preds=[FFFFFFFF] succs=[FFFFFFFF,FFFFFFFF]
+  [004B] 75 Subtract v220 @ X9_v28, v295 @ X9_v25, 1
+  [004C] 76 Nop
+  [004D] 77 Nop
+  [004E] 78 Nop
+  [004F] 79 Nop
+  [0050] 80 Nop
+  [0051] 81 Nop
+  [0052] 82 Nop
+  [0053] 83 Nop
+  [0054] 84 Nop
+  [0055] 85 Add v218 @ X10_v25, v294 @ X10_v24, 16
+  [0056] 86 CheckNotEqual v200 @ TEMPCOND_v29 (System.Boolean), v220 @ X9_v28, 1
+  [0057] 87 ConditionalJump @b56, v200 @ TEMPCOND_v29 (System.Boolean)
+-- block OneWay first=FFFFFFFF preds=[004B,0037] succs=[FFFFFFFF]
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [0058] 88 Move v221 @ X2_v18 (System.Int32), 20
+  [0059] 89 Move v222 @ X0_v43 (Gallop.IRaceHorseAccessor), v28 @ X21_v1 (Gallop.IRaceHorseAccessor)
+  [005A] 90 Call 46C9C04, v223 @ X0_v44, v222 @ X0_v43 (Gallop.IRaceHorseAccessor), v74 @ X1_v5 (Il2CppClass<Gallop.IRaceHorseAccessor>), v221 @ X2_v18 (System.Int32)
+  [005B] 91 Jump @b57
+-- block Fall first=005C preds=[FFFFFFFF] succs=[FFFFFFFF]
+  [005C] 92 Nop
+  [005D] 93 Nop
+  [005E] 94 Nop
+  [005F] 95 Nop
+  [0060] 96 Nop
+-- block Fall first=0071 preds=[FFFFFFFF] succs=[FFFFFFFF]
+  [0071] 113 Nop
+  [0072] 114 Nop
+  [0073] 115 Move v189 @ X22_v11 (System.Int32), v332 @ X0_v10 (System.Int32)
+  [0074] 116 Move v401 @ X23_v11 (System.Int32), 0
+-- block Fall first=007A preds=[FFFFFFFF] succs=[FFFFFFFF]
+  [007A] 122 Move v451 @ X10_v17, [v445 @ X8_v20 (Il2CppClass<Gallop.IRaceHorseAccessor>)+B0]
+  [007B] 123 Add v452 @ X10_v18, v451 @ X10_v17, 8
+-- block TwoWay first=0087 preds=[FFFFFFFF] succs=[FFFFFFFF,FFFFFFFF]
+  [0087] 135 Subtract v476 @ X9_v23, v491 @ X9_v20, 1
+  [0088] 136 Nop
+  [0089] 137 Nop
+  [008A] 138 Nop
+  [008B] 139 Nop
+  [008C] 140 Nop
+  [008D] 141 Nop
+  [008E] 142 Nop
+  [008F] 143 Nop
+  [0090] 144 Nop
+  [0091] 145 Add v474 @ X10_v20, v490 @ X10_v19, 16
+  [0092] 146 CheckNotEqual v456 @ TEMPCOND_v26 (System.Boolean), v476 @ X9_v23, 1
+  [0093] 147 ConditionalJump @b58, v456 @ TEMPCOND_v26 (System.Boolean)
+-- block OneWay first=FFFFFFFF preds=[0087,FFFFFFFF] succs=[FFFFFFFF]
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [0094] 148 Move v477 @ X2_v17 (System.Int32), 9
+  [0095] 149 Move v478 @ X0_v40 (Gallop.IRaceHorseAccessor), v28 @ X21_v1 (Gallop.IRaceHorseAccessor)
+  [0096] 150 Call 46C9C04, v479 @ X0_v41, v478 @ X0_v40 (Gallop.IRaceHorseAccessor), v446 @ X1_v18 (Il2CppClass<Gallop.IRaceHorseAccessor>), v477 @ X2_v17 (System.Int32)
+  [0097] 151 Jump @b59
+-- block Fall first=0098 preds=[FFFFFFFF] succs=[FFFFFFFF]
+  [0098] 152 Move v505 @ X9_v21, [v490 @ X10_v19]
+  [0099] 153 Add v506 @ X9_v22, v505 @ X9_v21, 9
+  [009A] 154 ShiftLeft v507 @ SHIFTED_v14, v506 @ X9_v22, 4
+  [009B] 155 Add v508 @ X8_v32, v445 @ X8_v20 (Il2CppClass<Gallop.IRaceHorseAccessor>), v507 @ SHIFTED_v14
+  [009C] 156 Add v509 @ X0_v42, v508 @ X8_v32, 312
+-- block TwoWay first=00A4 preds=[FFFFFFFF] succs=[00AA,FFFFFFFF]
+  [00A4] 164 Move v543 @ X8_v24 (Il2CppClass<Gallop.IHorseRaceInfo>), [v530 @ X0_v30 (Gallop.IHorseRaceInfo)]
+  [00A5] 165 Move v544 @ X1_v21 (Il2CppClass<Gallop.IHorseRaceInfo>), typeof(Gallop.IHorseRaceInfo)
+  [00A6] 166 Move v93 @ X24_v11 (Gallop.IHorseRaceInfo), v530 @ X0_v30 (Gallop.IHorseRaceInfo)
+  [00A7] 167 Move v545 @ X9_v12, [v543 @ X8_v24 (Il2CppClass<Gallop.IHorseRaceInfo>)+12E]
+  [00A8] 168 CheckEqual v546 @ TEMP_v23 (System.Boolean), v545 @ X9_v12, 0
+  [00A9] 169 ConditionalJump @b28, v546 @ TEMP_v23 (System.Boolean)
+-- block Fall first=00AA preds=[00A4] succs=[FFFFFFFF]
+  [00AA] 170 Move v586 @ X10_v12, [v543 @ X8_v24 (Il2CppClass<Gallop.IHorseRaceInfo>)+B0]
+  [00AB] 171 Add v587 @ X10_v13, v586 @ X10_v12, 8
+-- block TwoWay first=00B7 preds=[FFFFFFFF] succs=[FFFFFFFF,FFFFFFFF]
+  [00B7] 183 Subtract v611 @ X9_v18, v629 @ X9_v15, 1
+  [00B8] 184 Nop
+  [00B9] 185 Nop
+  [00BA] 186 Nop
+  [00BB] 187 Nop
+  [00BC] 188 Nop
+  [00BD] 189 Nop
+  [00BE] 190 Nop
+  [00BF] 191 Nop
+  [00C0] 192 Nop
+  [00C1] 193 Add v609 @ X10_v15, v628 @ X10_v14, 16
+  [00C2] 194 CheckNotEqual v591 @ TEMPCOND_v23 (System.Boolean), v611 @ X9_v18, 1
+  [00C3] 195 ConditionalJump @b60, v591 @ TEMPCOND_v23 (System.Boolean)
+-- block OneWay first=FFFFFFFF preds=[00B7,00A4] succs=[FFFFFFFF]
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [00C4] 196 Move v612 @ X2_v16 (System.Int32), 160
+  [00C5] 197 Move v613 @ X0_v37 (Gallop.IHorseRaceInfo), v93 @ X24_v11 (Gallop.IHorseRaceInfo)
+  [00C6] 198 Call 46C9C04, v614 @ X0_v38, v613 @ X0_v37 (Gallop.IHorseRaceInfo), v544 @ X1_v21 (Il2CppClass<Gallop.IHorseRaceInfo>), v612 @ X2_v16 (System.Int32)
+  [00C7] 199 Jump @b61
+-- block Fall first=00C8 preds=[FFFFFFFF] succs=[FFFFFFFF]
+  [00C8] 200 Nop
+  [00C9] 201 Nop
+  [00CA] 202 Nop
+  [00CB] 203 Nop
+  [00CC] 204 Nop
+-- block OneWay first=00D3 preds=[FFFFFFFF] succs=[00D6]
+  [00D3] 211 Move v91 @ X24_v12 (Gallop.SkillBase[]), v167._skillArray (Gallop.SkillBase[])
+  [00D4] 212 Nop
+  [00D5] 213 Jump @b32
+-- block TwoWay first=00D6 preds=[00D3] succs=[00E3,FFFFFFFF]
+  [00D6] 214 Move v581 @ X8_v27, [v91 @ X24_v12 (Gallop.SkillBase[])+18]
+  [00D7] 215 Nop
+  [00D8] 216 Nop
+  [00D9] 217 Nop
+  [00DA] 218 Nop
+  [00DB] 219 Nop
+  [00DC] 220 Nop
+  [00DD] 221 Nop
+  [00DE] 222 Nop
+  [00DF] 223 Nop
+  [00E0] 224 Nop
+  [00E1] 225 CheckLess v553 @ TEMPCOND_v17 (System.Boolean), v581 @ X8_v27, 1
+  [00E2] 226 ConditionalJump @b36, v553 @ TEMPCOND_v17 (System.Boolean)
+-- block Fall first=00E3 preds=[00D6] succs=[FFFFFFFF]
+  [00E3] 227 Move v706 @ X27_v9 (System.Int32), 0
+  [00E4] 228 Nop
+  [00E5] 229 Add v548 @ X28_v9, v91 @ X24_v12 (Gallop.SkillBase[]), 32
+-- block TwoWay first=00F0 preds=[FFFFFFFF] succs=[FFFFFFFF,FFFFFFFF]
+  [00F0] 240 Move v550 @ X2_v15 (Gallop.SkillBase), [v548 @ X28_v9+v664 @ X27_v10 (System.Int32)*8]
+  [00F1] 241 Move v579 @ X0_v36 (Gallop.SkillEffectPool), v30 @ X19_v1 (Gallop.SkillEffectPool)
+  [00F2] 242 Move v578 @ X1_v24 (System.Collections.Generic.List`1<EffectCacheMakeWork>), v62 @ X20_v3 (System.Collections.Generic.List`1<EffectCacheMakeWork>)
+  [00F3] 243 Move v547 @ X3_v9 (Gallop.IRaceHorseAccessor), v28 @ X21_v1 (Gallop.IRaceHorseAccessor)
+  [00F4] 244 CallVoid SkillEffectPool.MakeEffectCacheWorkSkill, v579 @ X0_v36 (Gallop.SkillEffectPool), v578 @ X1_v24 (System.Collections.Generic.List`1<EffectCacheMakeWork>), v550 @ X2_v15 (Gallop.SkillBase), v547 @ X3_v9 (Gallop.IRaceHorseAccessor), v40 @ X4
+  [00F5] 245 Move v580 @ X8_v30, [v91 @ X24_v12 (Gallop.SkillBase[])+18]
+  [00F6] 246 Add v549 @ X27_v11 (System.Int32), v664 @ X27_v10 (System.Int32), 1
+  [00F7] 247 Nop
+  [00F8] 248 Nop
+  [00F9] 249 Nop
+  [00FA] 250 Nop
+  [00FB] 251 Nop
+  [00FC] 252 Nop
+  [00FD] 253 Nop
+  [00FE] 254 Nop
+  [00FF] 255 Nop
+  [0100] 256 Nop
+  [0101] 257 CheckLess v552 @ TEMPCOND_v20 (System.Boolean), v549 @ X27_v11 (System.Int32), v580 @ X8_v30
+  [0102] 258 ConditionalJump @b62, v552 @ TEMPCOND_v20 (System.Boolean)
+-- block TwoWay first=FFFFFFFF preds=[00F0,00D6,FFFFFFFF] succs=[FFFFFFFF,FFFFFFFF]
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Phi v403 @ X3_v7 (Gallop.IRaceHorseAccessor), v547 @ X3_v9 (Gallop.IRaceHorseAccessor), v82 @ X3_v6 (Gallop.IRaceHorseAccessor), v82 @ X3_v6 (Gallop.IRaceHorseAccessor)
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Phi v408 @ X2_v12 (Il2CppMethodInfo), v550 @ X2_v15 (Gallop.SkillBase), v104 @ X2_v13 (Il2CppMethodInfo), v527 @ X2_v11 (Il2CppMethodInfo)
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [0103] 259 Add v425 @ X23_v13 (System.Int32), v185 @ X23_v12 (System.Int32), 1
+  [0104] 260 Nop
+  [0105] 261 Nop
+  [0106] 262 Nop
+  [0107] 263 Nop
+  [0108] 264 Nop
+  [0109] 265 Nop
+  [010A] 266 Nop
+  [010B] 267 Nop
+  [010C] 268 Nop
+  [010D] 269 CheckNotEqual v409 @ TEMPCOND_v14 (System.Boolean), v425 @ X23_v13 (System.Int32), v189 @ X22_v11 (System.Int32)
+  [010E] 270 ConditionalJump @b63, v409 @ TEMPCOND_v14 (System.Boolean)
+-- block OneWay first=FFFFFFFF preds=[FFFFFFFF,FFFFFFFF] succs=[0111]
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Phi v81 @ X3_v5 (Gallop.IRaceHorseAccessor), v403 @ X3_v7 (Gallop.IRaceHorseAccessor), v39 @ X3 (Gallop.IRaceHorseAccessor)
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Phi v105 @ X2_v6 (Il2CppMethodInfo), v408 @ X2_v12 (Il2CppMethodInfo), v315 @ X2_v3 (Il2CppMethodInfo)
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [010F] 271 Nop
+  [0110] 272 Jump @b38
+-- block OneWay first=0111 preds=[FFFFFFFF] succs=[0119]
+  [0111] 273 Nop
+  [0112] 274 Nop
+  [0113] 275 Move v164 @ X1_v11 (System.Int32), v62._size (System.Int32)
+  [0114] 276 Move v450 @ X0_v17 (Il2CppClass<EffectCache[]>), typeof(EffectCache[])
+  [0115] 277 Call "SzArrayNew", v169 @ X0_v18 (EffectCache[]), v450 @ X0_v17 (Il2CppClass<EffectCache[]>), v164 @ X1_v11 (System.Int32), v105 @ X2_v6 (Il2CppMethodInfo), v81 @ X3_v5 (Gallop.IRaceHorseAccessor), v40 @ X4, v41 @ X5, v42 @ X6, v43 @ X7, v44 @ V0, v45 @ V1, v46 @ V2, v47 @ V3, v48 @ V4, v49 @ V5, v50 @ V6, v51 @ V7
+  [0116] 278 Move v30._cacheEffects (EffectCache[]), v169 @ X0_v18 (EffectCache[])
+  [0117] 279 Nop
+  [0118] 280 Jump @b40
+-- block Fall first=0119 preds=[0111] succs=[FFFFFFFF]
+  [0119] 281 Nop
+  [011A] 282 Move v90 @ X24_v8 (Il2CppMethodInfo), methodof(System.Collections.Generic.List`1<EffectCacheMakeWork>::get_Item)
+  [011B] 283 Move v502 @ X21_v7 (EffectCache[]), v169 @ X0_v18 (EffectCache[])
+  [011C] 284 Move v503 @ X22_v8 (System.Int32), 0
+-- block Call first=0129 preds=[FFFFFFFF] succs=[0130]
+  [0129] 297 Move v103 @ X2_v8 (Il2CppMethodInfo), methodof(System.Collections.Generic.List`1<EffectCacheMakeWork>::get_Item)
+  [012A] 298 Move v583 @ X0_v20 (System.Collections.Generic.List`1<EffectCacheMakeWork>), v62 @ X20_v3 (System.Collections.Generic.List`1<EffectCacheMakeWork>)
+  [012B] 299 Move v584 @ X1_v13 (System.Int32), v267 @ X22_v9 (System.Int32)
+  [012C] 300 Call List`1<EffectCacheMakeWork>.get_Item, v585 @ X0_v21 (EffectCacheMakeWork), v583 @ X0_v20 (System.Collections.Generic.List`1<EffectCacheMakeWork>), v584 @ X1_v13 (System.Int32), v103 @ X2_v8 (Il2CppMethodInfo)
+  [012D] 301 Move v615 @ X1_v14 (EffectCacheMakeWork), v585 @ X0_v21 (EffectCacheMakeWork)
+  [012E] 302 Move v616 @ X0_v22 (Gallop.SkillEffectPool), v30 @ X19_v1 (Gallop.SkillEffectPool)
+  [012F] 303 Call SkillEffectPool.CreateEffectCache, v617 @ X0_v23 (EffectCache), v616 @ X0_v22 (Gallop.SkillEffectPool), v615 @ X1_v14 (EffectCacheMakeWork), v103 @ X2_v8 (Il2CppMethodInfo)
+-- block TwoWay first=0130 preds=[0129] succs=[0133,FFFFFFFF]
+  [0130] 304 Move v184 @ X23_v10 (EffectCache), v617 @ X0_v23 (EffectCache)
+  [0131] 305 CheckEqual v639 @ TEMP_v14 (System.Boolean), v617 @ X0_v23 (EffectCache), 0
+  [0132] 306 ConditionalJump @b46, v639 @ TEMP_v14 (System.Boolean)
+-- block TwoWay first=0133 preds=[0130] succs=[FFFFFFFF,FFFFFFFF]
+  [0133] 307 Move v649 @ X8_v18 (Il2CppClass<EffectCache[]>), [v261 @ X21_v8 (EffectCache[])]
+  [0134] 308 Move v650 @ X0_v25 (System.Collections.Generic.List`1<EffectCacheMakeWork>), v184 @ X23_v10 (EffectCache)
+  [0135] 309 Move v651 @ X1_v16 (System.Int32), [v649 @ X8_v18 (Il2CppClass<EffectCache[]>)+40]
+  [0136] 310 Call List`1<EffectCacheMakeWork>.get_Item, v652 @ X0_v26 (EffectCacheMakeWork), v650 @ X0_v25 (System.Collections.Generic.List`1<EffectCacheMakeWork>), v651 @ X1_v16 (System.Int32), v103 @ X2_v8 (Il2CppMethodInfo)
+  [0137] 311 CheckEqual v654 @ TEMP_v18 (System.Boolean), v652 @ X0_v26 (EffectCacheMakeWork), 0
+  [0138] 312 ConditionalJump @b52, v654 @ TEMP_v18 (System.Boolean)
+-- block OneWay first=FFFFFFFF preds=[0133,0130] succs=[0144]
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [0139] 313 Nop
+  [013A] 314 Nop
+  [013B] 315 Nop
+  [013C] 316 Nop
+  [013D] 317 Nop
+  [013E] 318 Nop
+  [013F] 319 Nop
+  [0140] 320 Nop
+  [0141] 321 Nop
+  [0142] 322 Nop
+  [0143] 323 Jump @b47
+-- block OneWay first=0144 preds=[FFFFFFFF] succs=[FFFFFFFF]
+  [0144] 324 ShiftLeft v98 @ SHIFTED_v8 (System.Int32), v267 @ X22_v9 (System.Int32), 3
+  [0145] 325 Add v179 @ X8_v17 (System.Int32), v261 @ X21_v8 (EffectCache[]), v98 @ SHIFTED_v8 (System.Int32)
+  [0146] 326 Move [v179 @ X8_v17 (System.Int32)+20], v184 @ X23_v10 (EffectCache)
+  [0147] 327 Move v177 @ X21_v9 (EffectCache[]), v30._cacheEffects (EffectCache[])
+  [0148] 328 Add v188 @ X22_v10 (System.Int32), v267 @ X22_v9 (System.Int32), 1
+  [0149] 329 Nop
+  [014A] 330 Nop
+  [014B] 331 Jump @b64
+-- block Return first=FFFFFFFF preds=[FFFFFFFF] succs=[FFFFFFFF]
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Phi v232 @ X2_v1 (Il2CppMethodInfo), v233 @ X2_v7 (Il2CppMethodInfo)
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [014D] 333 Move v268 @ X0_v5 (Gallop.SkillEffectPool), v30 @ X19_v1 (Gallop.SkillEffectPool)
+  [014E] 334 Move v269 @ X1_v3 (System.Collections.Generic.List`1<EffectCacheMakeWork>), v62 @ X20_v3 (System.Collections.Generic.List`1<EffectCacheMakeWork>)
+  [014F] 335 Nop
+  [0150] 336 Nop
+  [0151] 337 Nop
+  [0152] 338 Nop
+  [0153] 339 Nop
+  [0154] 340 Nop
+  [0155] 341 Nop
+  [0156] 342 Nop
+  [0157] 343 Nop
+  [0158] 344 Nop
+  [0159] 345 Nop
+  [015B] 347 CallVoid SkillEffectPool.CreateDrawInMaskMaterials, v268 @ X0_v5 (Gallop.SkillEffectPool), v269 @ X1_v3 (System.Collections.Generic.List`1<EffectCacheMakeWork>), v232 @ X2_v1 (Il2CppMethodInfo)
+  [015C] 348 Return
+-- block Fall first=FFFFFFFF preds=[0133] succs=[]
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [015E] 350 Throw typeof(System.ArrayTypeMismatchException)
+-- block OneWay first=FFFFFFFF preds=[0002] succs=[0037]
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [0030] 48 Move v56 @ X0_v2 (Il2CppClass<System.Collections.Generic.List`1<EffectCacheMakeWork>>), typeof(System.Collections.Generic.List`1<EffectCacheMakeWork>)
+  [0031] 49 Newobj v57 @ X0_v3 (System.Collections.Generic.List`1<EffectCacheMakeWork>), v56 @ X0_v2 (Il2CppClass<System.Collections.Generic.List`1<EffectCacheMakeWork>>)
+  [0032] 50 Move v61 @ X1_v1 (Il2CppMethodInfo), methodof(System.Collections.Generic.List`1<EffectCacheMakeWork>::.ctor)
+  [0033] 51 Move v62 @ X20_v3 (System.Collections.Generic.List`1<EffectCacheMakeWork>), v57 @ X0_v3 (System.Collections.Generic.List`1<EffectCacheMakeWork>)
+  [0034] 52 CallVoid List`1<EffectCacheMakeWork>..ctor, v57 @ X0_v3 (System.Collections.Generic.List`1<EffectCacheMakeWork>), v61 @ X1_v1 (Il2CppMethodInfo)
+  [0035] 53 Nop
+  [0036] 54 Jump @b13
+-- block TwoWay first=FFFFFFFF preds=[003E,004B] succs=[004B,005C]
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Phi v294 @ X10_v24, v196 @ X10_v23, v218 @ X10_v25
+  [FFFFFFFF] -1 Phi v295 @ X9_v25, v73 @ X9_v3, v220 @ X9_v28
+  [0040] 64 Move v198 @ X11_v19, [v294 @ X10_v24-8]
+  [0041] 65 Nop
+  [0042] 66 Nop
+  [0043] 67 Nop
+  [0044] 68 Nop
+  [0045] 69 CheckEqual v300 @ Z_v30 (System.Boolean), v198 @ X11_v19, v74 @ X1_v5 (Il2CppClass<Gallop.IRaceHorseAccessor>)
+  [0046] 70 Nop
+  [0047] 71 Nop
+  [0048] 72 Nop
+  [0049] 73 Nop
+  [004A] 74 ConditionalJump @b18, v300 @ Z_v30 (System.Boolean)
+-- block TwoWay first=FFFFFFFF preds=[005C,FFFFFFFF] succs=[0071,FFFFFFFF]
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Phi v315 @ X2_v3 (Il2CppMethodInfo), methodInfo @ X2 (Il2CppMethodInfo), v221 @ X2_v18 (System.Int32)
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [0061] 97 Nop
+  [0062] 98 Nop
+  [0063] 99 Move v331 @ X0_v9 (Gallop.IRaceHorseAccessor), v28 @ X21_v1 (Gallop.IRaceHorseAccessor)
+  [0064] 100 Call IRaceHorseAccessor.GetHorseNumber, v332 @ X0_v10 (System.Int32), v331 @ X0_v9 (Gallop.IRaceHorseAccessor), methodof(Gallop.IRaceHorseAccessor::GetHorseNumber)
+  [0065] 101 Nop
+  [0066] 102 Nop
+  [0067] 103 Nop
+  [0068] 104 Nop
+  [0069] 105 Nop
+  [006A] 106 Nop
+  [006B] 107 Nop
+  [006C] 108 Nop
+  [006D] 109 Nop
+  [006E] 110 Nop
+  [006F] 111 CheckLess v343 @ TEMPCOND_v5 (System.Boolean), v332 @ X0_v10 (System.Int32), 1
+  [0070] 112 ConditionalJump @b37, v343 @ TEMPCOND_v5 (System.Boolean)
+-- block TwoWay first=FFFFFFFF preds=[007A,0087] succs=[0087,0098]
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Phi v490 @ X10_v19, v452 @ X10_v18, v474 @ X10_v20
+  [FFFFFFFF] -1 Phi v491 @ X9_v20, v447 @ X9_v9, v476 @ X9_v23
+  [007C] 124 Move v454 @ X11_v16, [v490 @ X10_v19-8]
+  [007D] 125 Nop
+  [007E] 126 Nop
+  [007F] 127 Nop
+  [0080] 128 Nop
+  [0081] 129 CheckEqual v496 @ Z_v26 (System.Boolean), v454 @ X11_v16, v446 @ X1_v18 (Il2CppClass<Gallop.IRaceHorseAccessor>)
+  [0082] 130 Nop
+  [0083] 131 Nop
+  [0084] 132 Nop
+  [0085] 133 Nop
+  [0086] 134 ConditionalJump @b24, v496 @ Z_v26 (System.Boolean)
+-- block TwoWay first=FFFFFFFF preds=[0098,FFFFFFFF] succs=[00A4,FFFFFFFF]
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Phi v524 @ X0_v28, v509 @ X0_v42, v479 @ X0_v41
+  [FFFFFFFF] -1 Nop
+  [009D] 157 Nop
+  [009E] 158 Move v527 @ X2_v11 (Il2CppMethodInfo), [v524 @ X0_v28+8]
+  [009F] 159 Move v528 @ X0_v29 (Gallop.IRaceHorseAccessor), v28 @ X21_v1 (Gallop.IRaceHorseAccessor)
+  [00A0] 160 Move v529 @ X1_v19 (System.Int32), v185 @ X23_v12 (System.Int32)
+  [00A1] 161 Call IRaceHorseAccessor.GetHorseInfo, v530 @ X0_v30 (Gallop.IHorseRaceInfo), v528 @ X0_v29 (Gallop.IRaceHorseAccessor), v529 @ X1_v19 (System.Int32), methodof(Gallop.IRaceHorseAccessor::GetHorseInfo)
+  [00A2] 162 CheckEqual v531 @ TEMP_v21 (System.Boolean), v530 @ X0_v30 (Gallop.IHorseRaceInfo), 0
+  [00A3] 163 ConditionalJump @b36, v531 @ TEMP_v21 (System.Boolean)
+-- block TwoWay first=FFFFFFFF preds=[00AA,00B7] succs=[00B7,00C8]
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Phi v628 @ X10_v14, v587 @ X10_v13, v609 @ X10_v15
+  [FFFFFFFF] -1 Phi v629 @ X9_v15, v545 @ X9_v12, v611 @ X9_v18
+  [00AC] 172 Move v589 @ X11_v13, [v628 @ X10_v14-8]
+  [00AD] 173 Nop
+  [00AE] 174 Nop
+  [00AF] 175 Nop
+  [00B0] 176 Nop
+  [00B1] 177 CheckEqual v634 @ Z_v22 (System.Boolean), v589 @ X11_v13, v544 @ X1_v21 (Il2CppClass<Gallop.IHorseRaceInfo>)
+  [00B2] 178 Nop
+  [00B3] 179 Nop
+  [00B4] 180 Nop
+  [00B5] 181 Nop
+  [00B6] 182 ConditionalJump @b30, v634 @ Z_v22 (System.Boolean)
+-- block OneWay first=FFFFFFFF preds=[00C8,FFFFFFFF] succs=[00D3]
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Phi v104 @ X2_v13 (Il2CppMethodInfo), v527 @ X2_v11 (Il2CppMethodInfo), v612 @ X2_v16 (System.Int32)
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [00CD] 205 Nop
+  [00CE] 206 Nop
+  [00CF] 207 Move v648 @ X0_v33 (Gallop.IHorseRaceInfo), v93 @ X24_v11 (Gallop.IHorseRaceInfo)
+  [00D0] 208 Call IHorseRaceInfo.get_SkillManager, v167 @ X0_v34 (Gallop.SkillManager), v648 @ X0_v33 (Gallop.IHorseRaceInfo), methodof(Gallop.IHorseRaceInfo::get_SkillManager)
+  [00D1] 209 Nop
+  [00D2] 210 Jump @b31
+-- block OneWay first=FFFFFFFF preds=[00E3,00F0] succs=[00F0]
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Phi v664 @ X27_v10 (System.Int32), v706 @ X27_v9 (System.Int32), v549 @ X27_v11 (System.Int32)
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [00E6] 230 Nop
+  [00E7] 231 Nop
+  [00E8] 232 Nop
+  [00E9] 233 Nop
+  [00EA] 234 Nop
+  [00EB] 235 Nop
+  [00EC] 236 Nop
+  [00ED] 237 Nop
+  [00EE] 238 Nop
+  [00EF] 239 Jump @b34
+-- block TwoWay first=FFFFFFFF preds=[0071,FFFFFFFF] succs=[007A,FFFFFFFF]
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Phi v82 @ X3_v6 (Gallop.IRaceHorseAccessor), v39 @ X3 (Gallop.IRaceHorseAccessor), v403 @ X3_v7 (Gallop.IRaceHorseAccessor)
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Phi v185 @ X23_v12 (System.Int32), v401 @ X23_v11 (System.Int32), v425 @ X23_v13 (System.Int32)
+  [0075] 117 Move v445 @ X8_v20 (Il2CppClass<Gallop.IRaceHorseAccessor>), [v28 @ X21_v1 (Gallop.IRaceHorseAccessor)]
+  [0076] 118 Move v446 @ X1_v18 (Il2CppClass<Gallop.IRaceHorseAccessor>), typeof(Gallop.IRaceHorseAccessor)
+  [0077] 119 Move v447 @ X9_v9, [v445 @ X8_v20 (Il2CppClass<Gallop.IRaceHorseAccessor>)+12E]
+  [0078] 120 CheckEqual v448 @ TEMP_v20 (System.Boolean), v447 @ X9_v9, 0
+  [0079] 121 ConditionalJump @b22, v448 @ TEMP_v20 (System.Boolean)
+-- block TwoWay first=FFFFFFFF preds=[0119,0144] succs=[0129,FFFFFFFF]
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Phi v233 @ X2_v7 (Il2CppMethodInfo), v105 @ X2_v6 (Il2CppMethodInfo), v103 @ X2_v8 (Il2CppMethodInfo)
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Phi v261 @ X21_v8 (EffectCache[]), v502 @ X21_v7 (EffectCache[]), v177 @ X21_v9 (EffectCache[])
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Phi v267 @ X22_v9 (System.Int32), v503 @ X22_v8 (System.Int32), v188 @ X22_v10 (System.Int32)
+  [011D] 285 Move v263 @ X8_v14, [v261 @ X21_v8 (EffectCache[])+18]
+  [011E] 286 Nop
+  [011F] 287 Nop
+  [0120] 288 Nop
+  [0121] 289 Nop
+  [0122] 290 Nop
+  [0123] 291 Nop
+  [0124] 292 Nop
+  [0125] 293 Nop
+  [0126] 294 Nop
+  [0127] 295 CheckGreaterOrEqual v107 @ TEMPCOND_v10 (System.Boolean), v267 @ X22_v9 (System.Int32), v263 @ X8_v14
+  [0128] 296 ConditionalJump @b49, v107 @ TEMPCOND_v10 (System.Boolean)
+=== ISIL before-coalesce: Gallop.SkillEffectPool::CreatePool ===
+-- block Entry first=empty preds=[] succs=[0012]
+-- block Fall first=empty preds=[015B] succs=[]
+-- block OneWay first=0012 preds=[empty] succs=[0031]
+  [0012] 18 Move v27 @ X20_v2 (Il2CppMethodInfo), methodof(System.Collections.Generic.List`1<EffectCacheMakeWork>::.ctor)
+  [0018] 24 Jump @b55
+-- block TwoWay first=0038 preds=[0031] succs=[003E,005A]
+  [0038] 56 Move v71 @ X8_v5 (Il2CppClass<Gallop.IRaceHorseAccessor>), [horseAccessor @ X1 (Gallop.IRaceHorseAccessor)]
+  [003A] 58 Move v73 @ X9_v3, [v71 @ X8_v5 (Il2CppClass<Gallop.IRaceHorseAccessor>)+12E]
+  [003C] 60 CheckEqual v75 @ TEMP_v7 (System.Boolean), v73 @ X9_v3, 0
+  [003D] 61 ConditionalJump @b16, v75 @ TEMP_v7 (System.Boolean)
+-- block Fall first=003E preds=[0038] succs=[0040]
+  [003E] 62 Move v195 @ X10_v22, [v71 @ X8_v5 (Il2CppClass<Gallop.IRaceHorseAccessor>)+B0]
+  [003F] 63 Add v196 @ X10_v23, v195 @ X10_v22, 8
+  [FFFFFFFF] -1 Move v294 @ X10_v24, v196 @ X10_v23
+  [FFFFFFFF] -1 Move v295 @ X9_v25, v73 @ X9_v3
+-- block TwoWay first=004B preds=[0040] succs=[005A,0040]
+  [004B] 75 Subtract v220 @ X9_v28, v295 @ X9_v25, 1
+  [0055] 85 Add v218 @ X10_v25, v294 @ X10_v24, 16
+  [0056] 86 CheckNotEqual v200 @ TEMPCOND_v29 (System.Boolean), v220 @ X9_v28, 1
+  [FFFFFFFF] -1 Move v294 @ X10_v24, v218 @ X10_v25
+  [FFFFFFFF] -1 Move v295 @ X9_v25, v220 @ X9_v28
+  [0057] 87 ConditionalJump @b56, v200 @ TEMPCOND_v29 (System.Boolean)
+-- block OneWay first=005A preds=[004B,0038] succs=[0064]
+  [005A] 90 Call 46C9C04, v223 @ X0_v44, horseAccessor @ X1 (Gallop.IRaceHorseAccessor), typeof(Gallop.IRaceHorseAccessor), 20
+  [FFFFFFFF] -1 Move v315 @ X2_v3 (Il2CppMethodInfo), 20
+  [005B] 91 Jump @b57
+-- block Fall first=FFFFFFFF preds=[0040] succs=[0064]
+  [FFFFFFFF] -1 Move v315 @ X2_v3 (Il2CppMethodInfo), methodInfo @ X2 (Il2CppMethodInfo)
+-- block Fall first=FFFFFFFF preds=[0064] succs=[0075]
+  [FFFFFFFF] -1 Move v82 @ X3_v6 (Gallop.IRaceHorseAccessor), v39 @ X3 (Gallop.IRaceHorseAccessor)
+  [FFFFFFFF] -1 Move v185 @ X23_v12 (System.Int32), 0
+-- block Fall first=007A preds=[0075] succs=[007C]
+  [007A] 122 Move v451 @ X10_v17, [v445 @ X8_v20 (Il2CppClass<Gallop.IRaceHorseAccessor>)+B0]
+  [007B] 123 Add v452 @ X10_v18, v451 @ X10_v17, 8
+  [FFFFFFFF] -1 Move v490 @ X10_v19, v452 @ X10_v18
+  [FFFFFFFF] -1 Move v491 @ X9_v20, v447 @ X9_v9
+-- block TwoWay first=0087 preds=[007C] succs=[0096,007C]
+  [0087] 135 Subtract v476 @ X9_v23, v491 @ X9_v20, 1
+  [0091] 145 Add v474 @ X10_v20, v490 @ X10_v19, 16
+  [0092] 146 CheckNotEqual v456 @ TEMPCOND_v26 (System.Boolean), v476 @ X9_v23, 1
+  [FFFFFFFF] -1 Move v490 @ X10_v19, v474 @ X10_v20
+  [FFFFFFFF] -1 Move v491 @ X9_v20, v476 @ X9_v23
+  [0093] 147 ConditionalJump @b58, v456 @ TEMPCOND_v26 (System.Boolean)
+-- block OneWay first=0096 preds=[0087,0075] succs=[009E]
+  [0096] 150 Call 46C9C04, v479 @ X0_v41, horseAccessor @ X1 (Gallop.IRaceHorseAccessor), typeof(Gallop.IRaceHorseAccessor), 9
+  [FFFFFFFF] -1 Move v524 @ X0_v28, v479 @ X0_v41
+  [0097] 151 Jump @b59
+-- block Fall first=0098 preds=[007C] succs=[009E]
+  [0098] 152 Move v505 @ X9_v21, [v490 @ X10_v19]
+  [0099] 153 Add v506 @ X9_v22, v505 @ X9_v21, 9
+  [009A] 154 ShiftLeft v507 @ SHIFTED_v14, v506 @ X9_v22, 4
+  [009B] 155 Add v508 @ X8_v32, v445 @ X8_v20 (Il2CppClass<Gallop.IRaceHorseAccessor>), v507 @ SHIFTED_v14
+  [009C] 156 Add v509 @ X0_v42, v508 @ X8_v32, 312
+  [FFFFFFFF] -1 Move v524 @ X0_v28, v509 @ X0_v42
+-- block TwoWay first=00A4 preds=[009E] succs=[00AA,00C6]
+  [00A4] 164 Move v543 @ X8_v24 (Il2CppClass<Gallop.IHorseRaceInfo>), [v530 @ X0_v30 (Gallop.IHorseRaceInfo)]
+  [00A7] 167 Move v545 @ X9_v12, [v543 @ X8_v24 (Il2CppClass<Gallop.IHorseRaceInfo>)+12E]
+  [00A8] 168 CheckEqual v546 @ TEMP_v23 (System.Boolean), v545 @ X9_v12, 0
+  [00A9] 169 ConditionalJump @b28, v546 @ TEMP_v23 (System.Boolean)
+-- block Fall first=00AA preds=[00A4] succs=[00AC]
+  [00AA] 170 Move v586 @ X10_v12, [v543 @ X8_v24 (Il2CppClass<Gallop.IHorseRaceInfo>)+B0]
+  [00AB] 171 Add v587 @ X10_v13, v586 @ X10_v12, 8
+  [FFFFFFFF] -1 Move v628 @ X10_v14, v587 @ X10_v13
+  [FFFFFFFF] -1 Move v629 @ X9_v15, v545 @ X9_v12
+-- block TwoWay first=00B7 preds=[00AC] succs=[00C6,00AC]
+  [00B7] 183 Subtract v611 @ X9_v18, v629 @ X9_v15, 1
+  [00C1] 193 Add v609 @ X10_v15, v628 @ X10_v14, 16
+  [00C2] 194 CheckNotEqual v591 @ TEMPCOND_v23 (System.Boolean), v611 @ X9_v18, 1
+  [FFFFFFFF] -1 Move v628 @ X10_v14, v609 @ X10_v15
+  [FFFFFFFF] -1 Move v629 @ X9_v15, v611 @ X9_v18
+  [00C3] 195 ConditionalJump @b60, v591 @ TEMPCOND_v23 (System.Boolean)
+-- block OneWay first=00C6 preds=[00B7,00A4] succs=[00D0]
+  [00C6] 198 Call 46C9C04, v614 @ X0_v38, v530 @ X0_v30 (Gallop.IHorseRaceInfo), typeof(Gallop.IHorseRaceInfo), 160
+  [FFFFFFFF] -1 Move v104 @ X2_v13 (Il2CppMethodInfo), 160
+  [00C7] 199 Jump @b61
+-- block Fall first=FFFFFFFF preds=[00AC] succs=[00D0]
+  [FFFFFFFF] -1 Move v104 @ X2_v13 (Il2CppMethodInfo), v527 @ X2_v11 (Il2CppMethodInfo)
+-- block OneWay first=00D3 preds=[00D0] succs=[00D6]
+  [00D3] 211 Move v91 @ X24_v12 (Gallop.SkillBase[]), v167._skillArray (Gallop.SkillBase[])
+  [00D5] 213 Jump @b32
+-- block TwoWay first=00D6 preds=[00D3] succs=[00E5,0103]
+  [00D6] 214 Move v581 @ X8_v27, [v91 @ X24_v12 (Gallop.SkillBase[])+18]
+  [00E1] 225 CheckLess v553 @ TEMPCOND_v17 (System.Boolean), v581 @ X8_v27, 1
+  [FFFFFFFF] -1 Move v403 @ X3_v7 (Gallop.IRaceHorseAccessor), v82 @ X3_v6 (Gallop.IRaceHorseAccessor)
+  [FFFFFFFF] -1 Move v408 @ X2_v12 (Il2CppMethodInfo), v104 @ X2_v13 (Il2CppMethodInfo)
+  [00E2] 226 ConditionalJump @b36, v553 @ TEMPCOND_v17 (System.Boolean)
+-- block Fall first=00E5 preds=[00D6] succs=[00EF]
+  [00E5] 229 Add v548 @ X28_v9, v91 @ X24_v12 (Gallop.SkillBase[]), 32
+  [FFFFFFFF] -1 Move v664 @ X27_v10 (System.Int32), 0
+-- block TwoWay first=00F0 preds=[00EF] succs=[0103,00EF]
+  [00F0] 240 Move v550 @ X2_v15 (Gallop.SkillBase), [v548 @ X28_v9+v664 @ X27_v10 (System.Int32)*8]
+  [00F4] 244 CallVoid SkillEffectPool.MakeEffectCacheWorkSkill, this @ X0 (Gallop.SkillEffectPool), v57 @ X0_v3 (System.Collections.Generic.List`1<EffectCacheMakeWork>), v550 @ X2_v15 (Gallop.SkillBase), horseAccessor @ X1 (Gallop.IRaceHorseAccessor), v40 @ X4
+  [00F5] 245 Move v580 @ X8_v30, [v91 @ X24_v12 (Gallop.SkillBase[])+18]
+  [00F6] 246 Add v549 @ X27_v11 (System.Int32), v664 @ X27_v10 (System.Int32), 1
+  [0101] 257 CheckLess v552 @ TEMPCOND_v20 (System.Boolean), v549 @ X27_v11 (System.Int32), v580 @ X8_v30
+  [FFFFFFFF] -1 Move v403 @ X3_v7 (Gallop.IRaceHorseAccessor), horseAccessor @ X1 (Gallop.IRaceHorseAccessor)
+  [FFFFFFFF] -1 Move v408 @ X2_v12 (Il2CppMethodInfo), v550 @ X2_v15 (Gallop.SkillBase)
+  [FFFFFFFF] -1 Move v664 @ X27_v10 (System.Int32), v549 @ X27_v11 (System.Int32)
+  [0102] 258 ConditionalJump @b62, v552 @ TEMPCOND_v20 (System.Boolean)
+-- block TwoWay first=0103 preds=[00F0,00D6,009E] succs=[0110,0075]
+  [0103] 259 Add v425 @ X23_v13 (System.Int32), v185 @ X23_v12 (System.Int32), 1
+  [010D] 269 CheckNotEqual v409 @ TEMPCOND_v14 (System.Boolean), v425 @ X23_v13 (System.Int32), v332 @ X0_v10 (System.Int32)
+  [FFFFFFFF] -1 Move v81 @ X3_v5 (Gallop.IRaceHorseAccessor), v403 @ X3_v7 (Gallop.IRaceHorseAccessor)
+  [FFFFFFFF] -1 Move v105 @ X2_v6 (Il2CppMethodInfo), v408 @ X2_v12 (Il2CppMethodInfo)
+  [FFFFFFFF] -1 Move v82 @ X3_v6 (Gallop.IRaceHorseAccessor), v403 @ X3_v7 (Gallop.IRaceHorseAccessor)
+  [FFFFFFFF] -1 Move v185 @ X23_v12 (System.Int32), v425 @ X23_v13 (System.Int32)
+  [010E] 270 ConditionalJump @b63, v409 @ TEMPCOND_v14 (System.Boolean)
+-- block OneWay first=0110 preds=[0103,0064] succs=[0113]
+  [0110] 272 Jump @b38
+-- block OneWay first=0113 preds=[0110] succs=[011A]
+  [0113] 275 Move v164 @ X1_v11 (System.Int32), v57._size (System.Int32)
+  [0115] 277 Call "SzArrayNew", v169 @ X0_v18 (EffectCache[]), typeof(EffectCache[]), v164 @ X1_v11 (System.Int32), v105 @ X2_v6 (Il2CppMethodInfo), v81 @ X3_v5 (Gallop.IRaceHorseAccessor), v40 @ X4, v41 @ X5, v42 @ X6, v43 @ X7, v44 @ V0, v45 @ V1, v46 @ V2, v47 @ V3, v48 @ V4, v49 @ V5, v50 @ V6, v51 @ V7
+  [0116] 278 Move this._cacheEffects (EffectCache[]), v169 @ X0_v18 (EffectCache[])
+  [0118] 280 Jump @b40
+-- block Fall first=011A preds=[0113] succs=[011D]
+  [011A] 282 Move v90 @ X24_v8 (Il2CppMethodInfo), methodof(System.Collections.Generic.List`1<EffectCacheMakeWork>::get_Item)
+  [FFFFFFFF] -1 Move v233 @ X2_v7 (Il2CppMethodInfo), v105 @ X2_v6 (Il2CppMethodInfo)
+  [FFFFFFFF] -1 Move v261 @ X21_v8 (EffectCache[]), v169 @ X0_v18 (EffectCache[])
+  [FFFFFFFF] -1 Move v267 @ X22_v9 (System.Int32), 0
+-- block Call first=0129 preds=[011D] succs=[0131]
+  [0129] 297 Move v103 @ X2_v8 (Il2CppMethodInfo), methodof(System.Collections.Generic.List`1<EffectCacheMakeWork>::get_Item)
+  [012C] 300 Call List`1<EffectCacheMakeWork>.get_Item, v585 @ X0_v21 (EffectCacheMakeWork), v57 @ X0_v3 (System.Collections.Generic.List`1<EffectCacheMakeWork>), v267 @ X22_v9 (System.Int32), v103 @ X2_v8 (Il2CppMethodInfo)
+  [012F] 303 Call SkillEffectPool.CreateEffectCache, v617 @ X0_v23 (EffectCache), this @ X0 (Gallop.SkillEffectPool), v585 @ X0_v21 (EffectCacheMakeWork), v103 @ X2_v8 (Il2CppMethodInfo)
+-- block TwoWay first=0131 preds=[0129] succs=[0133,0143]
+  [0131] 305 CheckEqual v639 @ TEMP_v14 (System.Boolean), v617 @ X0_v23 (EffectCache), 0
+  [0132] 306 ConditionalJump @b46, v639 @ TEMP_v14 (System.Boolean)
+-- block TwoWay first=0133 preds=[0131] succs=[0143,015E]
+  [0133] 307 Move v649 @ X8_v18 (Il2CppClass<EffectCache[]>), [v261 @ X21_v8 (EffectCache[])]
+  [0135] 309 Move v651 @ X1_v16 (System.Int32), [v649 @ X8_v18 (Il2CppClass<EffectCache[]>)+40]
+  [0136] 310 Call List`1<EffectCacheMakeWork>.get_Item, v652 @ X0_v26 (EffectCacheMakeWork), v617 @ X0_v23 (EffectCache), v651 @ X1_v16 (System.Int32), v103 @ X2_v8 (Il2CppMethodInfo)
+  [0137] 311 CheckEqual v654 @ TEMP_v18 (System.Boolean), v652 @ X0_v26 (EffectCacheMakeWork), 0
+  [0138] 312 ConditionalJump @b52, v654 @ TEMP_v18 (System.Boolean)
+-- block OneWay first=0143 preds=[0133,0131] succs=[0144]
+  [0143] 323 Jump @b47
+-- block OneWay first=0144 preds=[0143] succs=[011D]
+  [0144] 324 ShiftLeft v98 @ SHIFTED_v8 (System.Int32), v267 @ X22_v9 (System.Int32), 3
+  [0145] 325 Add v179 @ X8_v17 (System.Int32), v261 @ X21_v8 (EffectCache[]), v98 @ SHIFTED_v8 (System.Int32)
+  [0146] 326 Move [v179 @ X8_v17 (System.Int32)+20], v617 @ X0_v23 (EffectCache)
+  [0147] 327 Move v177 @ X21_v9 (EffectCache[]), this._cacheEffects (EffectCache[])
+  [0148] 328 Add v188 @ X22_v10 (System.Int32), v267 @ X22_v9 (System.Int32), 1
+  [FFFFFFFF] -1 Move v233 @ X2_v7 (Il2CppMethodInfo), v103 @ X2_v8 (Il2CppMethodInfo)
+  [FFFFFFFF] -1 Move v261 @ X21_v8 (EffectCache[]), v177 @ X21_v9 (EffectCache[])
+  [FFFFFFFF] -1 Move v267 @ X22_v9 (System.Int32), v188 @ X22_v10 (System.Int32)
+  [014B] 331 Jump @b64
+-- block Return first=015B preds=[011D] succs=[empty]
+  [015B] 347 CallVoid SkillEffectPool.CreateDrawInMaskMaterials, this @ X0 (Gallop.SkillEffectPool), v57 @ X0_v3 (System.Collections.Generic.List`1<EffectCacheMakeWork>), v232 @ X2_v1 (Il2CppMethodInfo)
+  [015C] 348 Return
+-- block Fall first=015E preds=[0133] succs=[]
+  [015E] 350 Throw typeof(System.ArrayTypeMismatchException)
+-- block OneWay first=0031 preds=[0012] succs=[0038]
+  [0031] 49 Newobj v57 @ X0_v3 (System.Collections.Generic.List`1<EffectCacheMakeWork>), typeof(System.Collections.Generic.List`1<EffectCacheMakeWork>)
+  [0032] 50 Move v61 @ X1_v1 (Il2CppMethodInfo), methodof(System.Collections.Generic.List`1<EffectCacheMakeWork>::.ctor)
+  [0034] 52 CallVoid List`1<EffectCacheMakeWork>..ctor, v57 @ X0_v3 (System.Collections.Generic.List`1<EffectCacheMakeWork>), v61 @ X1_v1 (Il2CppMethodInfo)
+  [0036] 54 Jump @b13
+-- block TwoWay first=0040 preds=[003E,004B] succs=[004B,FFFFFFFF]
+  [0040] 64 Move v198 @ X11_v19, [v294 @ X10_v24-8]
+  [0045] 69 CheckEqual v300 @ Z_v30 (System.Boolean), v198 @ X11_v19, typeof(Gallop.IRaceHorseAccessor)
+  [004A] 74 ConditionalJump @b18, v300 @ Z_v30 (System.Boolean)
+-- block TwoWay first=0064 preds=[FFFFFFFF,005A] succs=[FFFFFFFF,0110]
+  [0064] 100 Call IRaceHorseAccessor.GetHorseNumber, v332 @ X0_v10 (System.Int32), horseAccessor @ X1 (Gallop.IRaceHorseAccessor), methodof(Gallop.IRaceHorseAccessor::GetHorseNumber)
+  [006F] 111 CheckLess v343 @ TEMPCOND_v5 (System.Boolean), v332 @ X0_v10 (System.Int32), 1
+  [FFFFFFFF] -1 Move v81 @ X3_v5 (Gallop.IRaceHorseAccessor), v39 @ X3 (Gallop.IRaceHorseAccessor)
+  [FFFFFFFF] -1 Move v105 @ X2_v6 (Il2CppMethodInfo), v315 @ X2_v3 (Il2CppMethodInfo)
+  [0070] 112 ConditionalJump @b37, v343 @ TEMPCOND_v5 (System.Boolean)
+-- block TwoWay first=007C preds=[007A,0087] succs=[0087,0098]
+  [007C] 124 Move v454 @ X11_v16, [v490 @ X10_v19-8]
+  [0081] 129 CheckEqual v496 @ Z_v26 (System.Boolean), v454 @ X11_v16, typeof(Gallop.IRaceHorseAccessor)
+  [0086] 134 ConditionalJump @b24, v496 @ Z_v26 (System.Boolean)
+-- block TwoWay first=009E preds=[0098,0096] succs=[00A4,0103]
+  [009E] 158 Move v527 @ X2_v11 (Il2CppMethodInfo), [v524 @ X0_v28+8]
+  [00A1] 161 Call IRaceHorseAccessor.GetHorseInfo, v530 @ X0_v30 (Gallop.IHorseRaceInfo), horseAccessor @ X1 (Gallop.IRaceHorseAccessor), v185 @ X23_v12 (System.Int32), methodof(Gallop.IRaceHorseAccessor::GetHorseInfo)
+  [00A2] 162 CheckEqual v531 @ TEMP_v21 (System.Boolean), v530 @ X0_v30 (Gallop.IHorseRaceInfo), 0
+  [FFFFFFFF] -1 Move v403 @ X3_v7 (Gallop.IRaceHorseAccessor), v82 @ X3_v6 (Gallop.IRaceHorseAccessor)
+  [FFFFFFFF] -1 Move v408 @ X2_v12 (Il2CppMethodInfo), v527 @ X2_v11 (Il2CppMethodInfo)
+  [00A3] 163 ConditionalJump @b36, v531 @ TEMP_v21 (System.Boolean)
+-- block TwoWay first=00AC preds=[00AA,00B7] succs=[00B7,FFFFFFFF]
+  [00AC] 172 Move v589 @ X11_v13, [v628 @ X10_v14-8]
+  [00B1] 177 CheckEqual v634 @ Z_v22 (System.Boolean), v589 @ X11_v13, typeof(Gallop.IHorseRaceInfo)
+  [00B6] 182 ConditionalJump @b30, v634 @ Z_v22 (System.Boolean)
+-- block OneWay first=00D0 preds=[FFFFFFFF,00C6] succs=[00D3]
+  [00D0] 208 Call IHorseRaceInfo.get_SkillManager, v167 @ X0_v34 (Gallop.SkillManager), v530 @ X0_v30 (Gallop.IHorseRaceInfo), methodof(Gallop.IHorseRaceInfo::get_SkillManager)
+  [00D2] 210 Jump @b31
+-- block OneWay first=00EF preds=[00E5,00F0] succs=[00F0]
+  [00EF] 239 Jump @b34
+-- block TwoWay first=0075 preds=[FFFFFFFF,0103] succs=[007A,0096]
+  [0075] 117 Move v445 @ X8_v20 (Il2CppClass<Gallop.IRaceHorseAccessor>), [horseAccessor @ X1 (Gallop.IRaceHorseAccessor)]
+  [0077] 119 Move v447 @ X9_v9, [v445 @ X8_v20 (Il2CppClass<Gallop.IRaceHorseAccessor>)+12E]
+  [0078] 120 CheckEqual v448 @ TEMP_v20 (System.Boolean), v447 @ X9_v9, 0
+  [0079] 121 ConditionalJump @b22, v448 @ TEMP_v20 (System.Boolean)
+-- block TwoWay first=011D preds=[011A,0144] succs=[0129,015B]
+  [011D] 285 Move v263 @ X8_v14, [v261 @ X21_v8 (EffectCache[])+18]
+  [0127] 295 CheckGreaterOrEqual v107 @ TEMPCOND_v10 (System.Boolean), v267 @ X22_v9 (System.Int32), v263 @ X8_v14
+  [FFFFFFFF] -1 Move v232 @ X2_v1 (Il2CppMethodInfo), v233 @ X2_v7 (Il2CppMethodInfo)
+  [0128] 296 ConditionalJump @b49, v107 @ TEMPCOND_v10 (System.Boolean)
+=== ISIL after-coalesce: Gallop.SkillEffectPool::CreatePool ===
+-- block Entry first=empty preds=[] succs=[0012]
+-- block Fall first=empty preds=[015B] succs=[]
+-- block OneWay first=0012 preds=[empty] succs=[0031]
+  [0012] 18 Move v27 @ X20_v2 (Il2CppMethodInfo), methodof(System.Collections.Generic.List`1<EffectCacheMakeWork>::.ctor)
+  [0018] 24 Jump @b55
+-- block TwoWay first=0038 preds=[0031] succs=[003E,005A]
+  [0038] 56 Move v71 @ X8_v5 (Il2CppClass<Gallop.IRaceHorseAccessor>), [horseAccessor @ X1 (Gallop.IRaceHorseAccessor)]
+  [003A] 58 Move v295 @ X9_v25, [v71 @ X8_v5 (Il2CppClass<Gallop.IRaceHorseAccessor>)+12E]
+  [003C] 60 CheckEqual v75 @ TEMP_v7 (System.Boolean), v295 @ X9_v25, 0
+  [003D] 61 ConditionalJump @b16, v75 @ TEMP_v7 (System.Boolean)
+-- block Fall first=003E preds=[0038] succs=[0040]
+  [003E] 62 Move v195 @ X10_v22, [v71 @ X8_v5 (Il2CppClass<Gallop.IRaceHorseAccessor>)+B0]
+  [003F] 63 Add v294 @ X10_v24, v195 @ X10_v22, 8
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+-- block TwoWay first=004B preds=[0040] succs=[005A,0040]
+  [004B] 75 Subtract v295 @ X9_v25, v295 @ X9_v25, 1
+  [0055] 85 Add v294 @ X10_v24, v294 @ X10_v24, 16
+  [0056] 86 CheckNotEqual v200 @ TEMPCOND_v29 (System.Boolean), v295 @ X9_v25, 1
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [0057] 87 ConditionalJump @b56, v200 @ TEMPCOND_v29 (System.Boolean)
+-- block OneWay first=005A preds=[004B,0038] succs=[0064]
+  [005A] 90 Call 46C9C04, v223 @ X0_v44, horseAccessor @ X1 (Gallop.IRaceHorseAccessor), typeof(Gallop.IRaceHorseAccessor), 20
+  [FFFFFFFF] -1 Move v104 @ X2_v13 (Il2CppMethodInfo), 20
+  [005B] 91 Jump @b57
+-- block Fall first=FFFFFFFF preds=[0040] succs=[0064]
+  [FFFFFFFF] -1 Nop
+-- block Fall first=FFFFFFFF preds=[0064] succs=[0075]
+  [FFFFFFFF] -1 Move v403 @ X3_v7 (Gallop.IRaceHorseAccessor), v81 @ X3_v5 (Gallop.IRaceHorseAccessor)
+  [FFFFFFFF] -1 Move v185 @ X23_v12 (System.Int32), 0
+-- block Fall first=007A preds=[0075] succs=[007C]
+  [007A] 122 Move v451 @ X10_v17, [v445 @ X8_v20 (Il2CppClass<Gallop.IRaceHorseAccessor>)+B0]
+  [007B] 123 Add v490 @ X10_v19, v451 @ X10_v17, 8
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+-- block TwoWay first=0087 preds=[007C] succs=[0096,007C]
+  [0087] 135 Subtract v491 @ X9_v20, v491 @ X9_v20, 1
+  [0091] 145 Add v490 @ X10_v19, v490 @ X10_v19, 16
+  [0092] 146 CheckNotEqual v456 @ TEMPCOND_v26 (System.Boolean), v491 @ X9_v20, 1
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [0093] 147 ConditionalJump @b58, v456 @ TEMPCOND_v26 (System.Boolean)
+-- block OneWay first=0096 preds=[0087,0075] succs=[009E]
+  [0096] 150 Call 46C9C04, v524 @ X0_v28, horseAccessor @ X1 (Gallop.IRaceHorseAccessor), typeof(Gallop.IRaceHorseAccessor), 9
+  [FFFFFFFF] -1 Nop
+  [0097] 151 Jump @b59
+-- block Fall first=0098 preds=[007C] succs=[009E]
+  [0098] 152 Move v505 @ X9_v21, [v490 @ X10_v19]
+  [0099] 153 Add v506 @ X9_v22, v505 @ X9_v21, 9
+  [009A] 154 ShiftLeft v507 @ SHIFTED_v14, v506 @ X9_v22, 4
+  [009B] 155 Add v508 @ X8_v32, v445 @ X8_v20 (Il2CppClass<Gallop.IRaceHorseAccessor>), v507 @ SHIFTED_v14
+  [009C] 156 Add v524 @ X0_v28, v508 @ X8_v32, 312
+  [FFFFFFFF] -1 Nop
+-- block TwoWay first=00A4 preds=[009E] succs=[00AA,00C6]
+  [00A4] 164 Move v543 @ X8_v24 (Il2CppClass<Gallop.IHorseRaceInfo>), [v530 @ X0_v30 (Gallop.IHorseRaceInfo)]
+  [00A7] 167 Move v629 @ X9_v15, [v543 @ X8_v24 (Il2CppClass<Gallop.IHorseRaceInfo>)+12E]
+  [00A8] 168 CheckEqual v546 @ TEMP_v23 (System.Boolean), v629 @ X9_v15, 0
+  [00A9] 169 ConditionalJump @b28, v546 @ TEMP_v23 (System.Boolean)
+-- block Fall first=00AA preds=[00A4] succs=[00AC]
+  [00AA] 170 Move v586 @ X10_v12, [v543 @ X8_v24 (Il2CppClass<Gallop.IHorseRaceInfo>)+B0]
+  [00AB] 171 Add v628 @ X10_v14, v586 @ X10_v12, 8
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+-- block TwoWay first=00B7 preds=[00AC] succs=[00C6,00AC]
+  [00B7] 183 Subtract v629 @ X9_v15, v629 @ X9_v15, 1
+  [00C1] 193 Add v628 @ X10_v14, v628 @ X10_v14, 16
+  [00C2] 194 CheckNotEqual v591 @ TEMPCOND_v23 (System.Boolean), v629 @ X9_v15, 1
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [00C3] 195 ConditionalJump @b60, v591 @ TEMPCOND_v23 (System.Boolean)
+-- block OneWay first=00C6 preds=[00B7,00A4] succs=[00D0]
+  [00C6] 198 Call 46C9C04, v614 @ X0_v38, v530 @ X0_v30 (Gallop.IHorseRaceInfo), typeof(Gallop.IHorseRaceInfo), 160
+  [FFFFFFFF] -1 Move v104 @ X2_v13 (Il2CppMethodInfo), 160
+  [00C7] 199 Jump @b61
+-- block Fall first=FFFFFFFF preds=[00AC] succs=[00D0]
+  [FFFFFFFF] -1 Nop
+-- block OneWay first=00D3 preds=[00D0] succs=[00D6]
+  [00D3] 211 Move v91 @ X24_v12 (Gallop.SkillBase[]), v167._skillArray (Gallop.SkillBase[])
+  [00D5] 213 Jump @b32
+-- block TwoWay first=00D6 preds=[00D3] succs=[00E5,0103]
+  [00D6] 214 Move v581 @ X8_v27, [v91 @ X24_v12 (Gallop.SkillBase[])+18]
+  [00E1] 225 CheckLess v553 @ TEMPCOND_v17 (System.Boolean), v581 @ X8_v27, 1
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [00E2] 226 ConditionalJump @b36, v553 @ TEMPCOND_v17 (System.Boolean)
+-- block Fall first=00E5 preds=[00D6] succs=[00EF]
+  [00E5] 229 Add v548 @ X28_v9, v91 @ X24_v12 (Gallop.SkillBase[]), 32
+  [FFFFFFFF] -1 Move v664 @ X27_v10 (System.Int32), 0
+-- block TwoWay first=00F0 preds=[00EF] succs=[0103,00EF]
+  [00F0] 240 Move v550 @ X2_v15 (Gallop.SkillBase), [v548 @ X28_v9+v664 @ X27_v10 (System.Int32)*8]
+  [00F4] 244 CallVoid SkillEffectPool.MakeEffectCacheWorkSkill, this @ X0 (Gallop.SkillEffectPool), v57 @ X0_v3 (System.Collections.Generic.List`1<EffectCacheMakeWork>), v550 @ X2_v15 (Gallop.SkillBase), horseAccessor @ X1 (Gallop.IRaceHorseAccessor), v40 @ X4
+  [00F5] 245 Move v580 @ X8_v30, [v91 @ X24_v12 (Gallop.SkillBase[])+18]
+  [00F6] 246 Add v664 @ X27_v10 (System.Int32), v664 @ X27_v10 (System.Int32), 1
+  [0101] 257 CheckLess v552 @ TEMPCOND_v20 (System.Boolean), v664 @ X27_v10 (System.Int32), v580 @ X8_v30
+  [FFFFFFFF] -1 Move v403 @ X3_v7 (Gallop.IRaceHorseAccessor), horseAccessor @ X1 (Gallop.IRaceHorseAccessor)
+  [FFFFFFFF] -1 Move v104 @ X2_v13 (Il2CppMethodInfo), v550 @ X2_v15 (Gallop.SkillBase)
+  [FFFFFFFF] -1 Nop
+  [0102] 258 ConditionalJump @b62, v552 @ TEMPCOND_v20 (System.Boolean)
+-- block TwoWay first=0103 preds=[00F0,00D6,009E] succs=[0110,0075]
+  [0103] 259 Add v185 @ X23_v12 (System.Int32), v185 @ X23_v12 (System.Int32), 1
+  [010D] 269 CheckNotEqual v409 @ TEMPCOND_v14 (System.Boolean), v185 @ X23_v12 (System.Int32), v332 @ X0_v10 (System.Int32)
+  [FFFFFFFF] -1 Move v81 @ X3_v5 (Gallop.IRaceHorseAccessor), v403 @ X3_v7 (Gallop.IRaceHorseAccessor)
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [010E] 270 ConditionalJump @b63, v409 @ TEMPCOND_v14 (System.Boolean)
+-- block OneWay first=0110 preds=[0103,0064] succs=[0113]
+  [0110] 272 Jump @b38
+-- block OneWay first=0113 preds=[0110] succs=[011A]
+  [0113] 275 Move v164 @ X1_v11 (System.Int32), v57._size (System.Int32)
+  [0115] 277 Call "SzArrayNew", v169 @ X0_v18 (EffectCache[]), typeof(EffectCache[]), v164 @ X1_v11 (System.Int32), v104 @ X2_v13 (Il2CppMethodInfo), v81 @ X3_v5 (Gallop.IRaceHorseAccessor), v40 @ X4, v41 @ X5, v42 @ X6, v43 @ X7, v44 @ V0, v45 @ V1, v46 @ V2, v47 @ V3, v48 @ V4, v49 @ V5, v50 @ V6, v51 @ V7
+  [0116] 278 Move this._cacheEffects (EffectCache[]), v169 @ X0_v18 (EffectCache[])
+  [0118] 280 Jump @b40
+-- block Fall first=011A preds=[0113] succs=[011D]
+  [011A] 282 Move v90 @ X24_v8 (Il2CppMethodInfo), methodof(System.Collections.Generic.List`1<EffectCacheMakeWork>::get_Item)
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Move v261 @ X21_v8 (EffectCache[]), v169 @ X0_v18 (EffectCache[])
+  [FFFFFFFF] -1 Move v267 @ X22_v9 (System.Int32), 0
+-- block Call first=0129 preds=[011D] succs=[0131]
+  [0129] 297 Move v103 @ X2_v8 (Il2CppMethodInfo), methodof(System.Collections.Generic.List`1<EffectCacheMakeWork>::get_Item)
+  [012C] 300 Call List`1<EffectCacheMakeWork>.get_Item, v585 @ X0_v21 (EffectCacheMakeWork), v57 @ X0_v3 (System.Collections.Generic.List`1<EffectCacheMakeWork>), v267 @ X22_v9 (System.Int32), v103 @ X2_v8 (Il2CppMethodInfo)
+  [012F] 303 Call SkillEffectPool.CreateEffectCache, v617 @ X0_v23 (EffectCache), this @ X0 (Gallop.SkillEffectPool), v585 @ X0_v21 (EffectCacheMakeWork), v103 @ X2_v8 (Il2CppMethodInfo)
+-- block TwoWay first=0131 preds=[0129] succs=[0133,0143]
+  [0131] 305 CheckEqual v639 @ TEMP_v14 (System.Boolean), v617 @ X0_v23 (EffectCache), 0
+  [0132] 306 ConditionalJump @b46, v639 @ TEMP_v14 (System.Boolean)
+-- block TwoWay first=0133 preds=[0131] succs=[0143,015E]
+  [0133] 307 Move v649 @ X8_v18 (Il2CppClass<EffectCache[]>), [v261 @ X21_v8 (EffectCache[])]
+  [0135] 309 Move v651 @ X1_v16 (System.Int32), [v649 @ X8_v18 (Il2CppClass<EffectCache[]>)+40]
+  [0136] 310 Call List`1<EffectCacheMakeWork>.get_Item, v652 @ X0_v26 (EffectCacheMakeWork), v617 @ X0_v23 (EffectCache), v651 @ X1_v16 (System.Int32), v103 @ X2_v8 (Il2CppMethodInfo)
+  [0137] 311 CheckEqual v654 @ TEMP_v18 (System.Boolean), v652 @ X0_v26 (EffectCacheMakeWork), 0
+  [0138] 312 ConditionalJump @b52, v654 @ TEMP_v18 (System.Boolean)
+-- block OneWay first=0143 preds=[0133,0131] succs=[0144]
+  [0143] 323 Jump @b47
+-- block OneWay first=0144 preds=[0143] succs=[011D]
+  [0144] 324 ShiftLeft v98 @ SHIFTED_v8 (System.Int32), v267 @ X22_v9 (System.Int32), 3
+  [0145] 325 Add v179 @ X8_v17 (System.Int32), v261 @ X21_v8 (EffectCache[]), v98 @ SHIFTED_v8 (System.Int32)
+  [0146] 326 Move [v179 @ X8_v17 (System.Int32)+20], v617 @ X0_v23 (EffectCache)
+  [0147] 327 Move v261 @ X21_v8 (EffectCache[]), this._cacheEffects (EffectCache[])
+  [0148] 328 Add v267 @ X22_v9 (System.Int32), v267 @ X22_v9 (System.Int32), 1
+  [FFFFFFFF] -1 Move v104 @ X2_v13 (Il2CppMethodInfo), v103 @ X2_v8 (Il2CppMethodInfo)
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [014B] 331 Jump @b64
+-- block Return first=015B preds=[011D] succs=[empty]
+  [015B] 347 CallVoid SkillEffectPool.CreateDrawInMaskMaterials, this @ X0 (Gallop.SkillEffectPool), v57 @ X0_v3 (System.Collections.Generic.List`1<EffectCacheMakeWork>), v104 @ X2_v13 (Il2CppMethodInfo)
+  [015C] 348 Return
+-- block Fall first=015E preds=[0133] succs=[]
+  [015E] 350 Throw typeof(System.ArrayTypeMismatchException)
+-- block OneWay first=0031 preds=[0012] succs=[0038]
+  [0031] 49 Newobj v57 @ X0_v3 (System.Collections.Generic.List`1<EffectCacheMakeWork>), typeof(System.Collections.Generic.List`1<EffectCacheMakeWork>)
+  [0032] 50 Move v61 @ X1_v1 (Il2CppMethodInfo), methodof(System.Collections.Generic.List`1<EffectCacheMakeWork>::.ctor)
+  [0034] 52 CallVoid List`1<EffectCacheMakeWork>..ctor, v57 @ X0_v3 (System.Collections.Generic.List`1<EffectCacheMakeWork>), v61 @ X1_v1 (Il2CppMethodInfo)
+  [0036] 54 Jump @b13
+-- block TwoWay first=0040 preds=[003E,004B] succs=[004B,FFFFFFFF]
+  [0040] 64 Move v198 @ X11_v19, [v294 @ X10_v24-8]
+  [0045] 69 CheckEqual v300 @ Z_v30 (System.Boolean), v198 @ X11_v19, typeof(Gallop.IRaceHorseAccessor)
+  [004A] 74 ConditionalJump @b18, v300 @ Z_v30 (System.Boolean)
+-- block TwoWay first=0064 preds=[FFFFFFFF,005A] succs=[FFFFFFFF,0110]
+  [0064] 100 Call IRaceHorseAccessor.GetHorseNumber, v332 @ X0_v10 (System.Int32), horseAccessor @ X1 (Gallop.IRaceHorseAccessor), methodof(Gallop.IRaceHorseAccessor::GetHorseNumber)
+  [006F] 111 CheckLess v343 @ TEMPCOND_v5 (System.Boolean), v332 @ X0_v10 (System.Int32), 1
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [0070] 112 ConditionalJump @b37, v343 @ TEMPCOND_v5 (System.Boolean)
+-- block TwoWay first=007C preds=[007A,0087] succs=[0087,0098]
+  [007C] 124 Move v454 @ X11_v16, [v490 @ X10_v19-8]
+  [0081] 129 CheckEqual v496 @ Z_v26 (System.Boolean), v454 @ X11_v16, typeof(Gallop.IRaceHorseAccessor)
+  [0086] 134 ConditionalJump @b24, v496 @ Z_v26 (System.Boolean)
+-- block TwoWay first=009E preds=[0098,0096] succs=[00A4,0103]
+  [009E] 158 Move v104 @ X2_v13 (Il2CppMethodInfo), [v524 @ X0_v28+8]
+  [00A1] 161 Call IRaceHorseAccessor.GetHorseInfo, v530 @ X0_v30 (Gallop.IHorseRaceInfo), horseAccessor @ X1 (Gallop.IRaceHorseAccessor), v185 @ X23_v12 (System.Int32), methodof(Gallop.IRaceHorseAccessor::GetHorseInfo)
+  [00A2] 162 CheckEqual v531 @ TEMP_v21 (System.Boolean), v530 @ X0_v30 (Gallop.IHorseRaceInfo), 0
+  [FFFFFFFF] -1 Nop
+  [FFFFFFFF] -1 Nop
+  [00A3] 163 ConditionalJump @b36, v531 @ TEMP_v21 (System.Boolean)
+-- block TwoWay first=00AC preds=[00AA,00B7] succs=[00B7,FFFFFFFF]
+  [00AC] 172 Move v589 @ X11_v13, [v628 @ X10_v14-8]
+  [00B1] 177 CheckEqual v634 @ Z_v22 (System.Boolean), v589 @ X11_v13, typeof(Gallop.IHorseRaceInfo)
+  [00B6] 182 ConditionalJump @b30, v634 @ Z_v22 (System.Boolean)
+-- block OneWay first=00D0 preds=[FFFFFFFF,00C6] succs=[00D3]
+  [00D0] 208 Call IHorseRaceInfo.get_SkillManager, v167 @ X0_v34 (Gallop.SkillManager), v530 @ X0_v30 (Gallop.IHorseRaceInfo), methodof(Gallop.IHorseRaceInfo::get_SkillManager)
+  [00D2] 210 Jump @b31
+-- block OneWay first=00EF preds=[00E5,00F0] succs=[00F0]
+  [00EF] 239 Jump @b34
+-- block TwoWay first=0075 preds=[FFFFFFFF,0103] succs=[007A,0096]
+  [0075] 117 Move v445 @ X8_v20 (Il2CppClass<Gallop.IRaceHorseAccessor>), [horseAccessor @ X1 (Gallop.IRaceHorseAccessor)]
+  [0077] 119 Move v491 @ X9_v20, [v445 @ X8_v20 (Il2CppClass<Gallop.IRaceHorseAccessor>)+12E]
+  [0078] 120 CheckEqual v448 @ TEMP_v20 (System.Boolean), v491 @ X9_v20, 0
+  [0079] 121 ConditionalJump @b22, v448 @ TEMP_v20 (System.Boolean)
+-- block TwoWay first=011D preds=[011A,0144] succs=[0129,015B]
+  [011D] 285 Move v263 @ X8_v14, [v261 @ X21_v8 (EffectCache[])+18]
+  [0127] 295 CheckGreaterOrEqual v107 @ TEMPCOND_v10 (System.Boolean), v267 @ X22_v9 (System.Int32), v263 @ X8_v14
+  [FFFFFFFF] -1 Nop
+  [0128] 296 ConditionalJump @b49, v107 @ TEMPCOND_v10 (System.Boolean)
+=== ISIL before-array: Gallop.SkillEffectPool::CreatePool ===
+-- block Entry first=empty preds=[] succs=[0012]
+-- block Fall first=empty preds=[015B] succs=[]
+-- block OneWay first=0012 preds=[empty] succs=[0031]
+  [0012] 18 Move v27 @ X20_v2 (Il2CppMethodInfo), methodof(System.Collections.Generic.List`1<EffectCacheMakeWork>::.ctor)
+  [0018] 24 Jump @b55
+-- block TwoWay first=0038 preds=[0031] succs=[003E,005A]
+  [0038] 56 Move v71 @ X8_v5 (Il2CppClass<Gallop.IRaceHorseAccessor>), [horseAccessor @ X1 (Gallop.IRaceHorseAccessor)]
+  [003A] 58 Move v295 @ X9_v25, [v71 @ X8_v5 (Il2CppClass<Gallop.IRaceHorseAccessor>)+12E]
+  [003C] 60 CheckEqual v75 @ TEMP_v7 (System.Boolean), v295 @ X9_v25, 0
+  [003D] 61 ConditionalJump @b16, v75 @ TEMP_v7 (System.Boolean)
+-- block Fall first=003E preds=[0038] succs=[0040]
+  [003E] 62 Move v195 @ X10_v22, [v71 @ X8_v5 (Il2CppClass<Gallop.IRaceHorseAccessor>)+B0]
+  [003F] 63 Add v294 @ X10_v24, v195 @ X10_v22, 8
+-- block TwoWay first=004B preds=[0040] succs=[005A,0040]
+  [004B] 75 Subtract v295 @ X9_v25, v295 @ X9_v25, 1
+  [0055] 85 Add v294 @ X10_v24, v294 @ X10_v24, 16
+  [0056] 86 CheckNotEqual v200 @ TEMPCOND_v29 (System.Boolean), v295 @ X9_v25, 1
+  [0057] 87 ConditionalJump @b56, v200 @ TEMPCOND_v29 (System.Boolean)
+-- block OneWay first=005A preds=[004B,0038] succs=[0064]
+  [005A] 90 Call 46C9C04, v223 @ X0_v44, horseAccessor @ X1 (Gallop.IRaceHorseAccessor), typeof(Gallop.IRaceHorseAccessor), 20
+  [FFFFFFFF] -1 Move v104 @ X2_v13 (Il2CppMethodInfo), 20
+  [005B] 91 Jump @b57
+-- block Fall first=FFFFFFFF preds=[0064] succs=[0075]
+  [FFFFFFFF] -1 Move v403 @ X3_v7 (Gallop.IRaceHorseAccessor), v81 @ X3_v5 (Gallop.IRaceHorseAccessor)
+  [FFFFFFFF] -1 Move v185 @ X23_v12 (System.Int32), 0
+-- block Fall first=007A preds=[0075] succs=[007C]
+  [007A] 122 Move v451 @ X10_v17, [v445 @ X8_v20 (Il2CppClass<Gallop.IRaceHorseAccessor>)+B0]
+  [007B] 123 Add v490 @ X10_v19, v451 @ X10_v17, 8
+-- block TwoWay first=0087 preds=[007C] succs=[0096,007C]
+  [0087] 135 Subtract v491 @ X9_v20, v491 @ X9_v20, 1
+  [0091] 145 Add v490 @ X10_v19, v490 @ X10_v19, 16
+  [0092] 146 CheckNotEqual v456 @ TEMPCOND_v26 (System.Boolean), v491 @ X9_v20, 1
+  [0093] 147 ConditionalJump @b58, v456 @ TEMPCOND_v26 (System.Boolean)
+-- block OneWay first=0096 preds=[0087,0075] succs=[009E]
+  [0096] 150 Call 46C9C04, v524 @ X0_v28, horseAccessor @ X1 (Gallop.IRaceHorseAccessor), typeof(Gallop.IRaceHorseAccessor), 9
+  [0097] 151 Jump @b59
+-- block Fall first=0098 preds=[007C] succs=[009E]
+  [0098] 152 Move v505 @ X9_v21, [v490 @ X10_v19]
+  [0099] 153 Add v506 @ X9_v22, v505 @ X9_v21, 9
+  [009A] 154 ShiftLeft v507 @ SHIFTED_v14, v506 @ X9_v22, 4
+  [009B] 155 Add v508 @ X8_v32, v445 @ X8_v20 (Il2CppClass<Gallop.IRaceHorseAccessor>), v507 @ SHIFTED_v14
+  [009C] 156 Add v524 @ X0_v28, v508 @ X8_v32, 312
+-- block TwoWay first=00A4 preds=[009E] succs=[00AA,00C6]
+  [00A4] 164 Move v543 @ X8_v24 (Il2CppClass<Gallop.IHorseRaceInfo>), [v530 @ X0_v30 (Gallop.IHorseRaceInfo)]
+  [00A7] 167 Move v629 @ X9_v15, [v543 @ X8_v24 (Il2CppClass<Gallop.IHorseRaceInfo>)+12E]
+  [00A8] 168 CheckEqual v546 @ TEMP_v23 (System.Boolean), v629 @ X9_v15, 0
+  [00A9] 169 ConditionalJump @b28, v546 @ TEMP_v23 (System.Boolean)
+-- block Fall first=00AA preds=[00A4] succs=[00AC]
+  [00AA] 170 Move v586 @ X10_v12, [v543 @ X8_v24 (Il2CppClass<Gallop.IHorseRaceInfo>)+B0]
+  [00AB] 171 Add v628 @ X10_v14, v586 @ X10_v12, 8
+-- block TwoWay first=00B7 preds=[00AC] succs=[00C6,00AC]
+  [00B7] 183 Subtract v629 @ X9_v15, v629 @ X9_v15, 1
+  [00C1] 193 Add v628 @ X10_v14, v628 @ X10_v14, 16
+  [00C2] 194 CheckNotEqual v591 @ TEMPCOND_v23 (System.Boolean), v629 @ X9_v15, 1
+  [00C3] 195 ConditionalJump @b60, v591 @ TEMPCOND_v23 (System.Boolean)
+-- block OneWay first=00C6 preds=[00B7,00A4] succs=[00D0]
+  [00C6] 198 Call 46C9C04, v614 @ X0_v38, v530 @ X0_v30 (Gallop.IHorseRaceInfo), typeof(Gallop.IHorseRaceInfo), 160
+  [FFFFFFFF] -1 Move v104 @ X2_v13 (Il2CppMethodInfo), 160
+  [00C7] 199 Jump @b61
+-- block OneWay first=00D3 preds=[00D0] succs=[00D6]
+  [00D3] 211 Move v91 @ X24_v12 (Gallop.SkillBase[]), v167._skillArray (Gallop.SkillBase[])
+  [00D5] 213 Jump @b32
+-- block TwoWay first=00D6 preds=[00D3] succs=[00E5,0103]
+  [00D6] 214 Move v581 @ X8_v27, [v91 @ X24_v12 (Gallop.SkillBase[])+18]
+  [00E1] 225 CheckLess v553 @ TEMPCOND_v17 (System.Boolean), v581 @ X8_v27, 1
+  [00E2] 226 ConditionalJump @b36, v553 @ TEMPCOND_v17 (System.Boolean)
+-- block Fall first=00E5 preds=[00D6] succs=[00EF]
+  [00E5] 229 Add v548 @ X28_v9, v91 @ X24_v12 (Gallop.SkillBase[]), 32
+  [FFFFFFFF] -1 Move v664 @ X27_v10 (System.Int32), 0
+-- block TwoWay first=00F0 preds=[00EF] succs=[0103,00EF]
+  [00F0] 240 Move v550 @ X2_v15 (Gallop.SkillBase), [v548 @ X28_v9+v664 @ X27_v10 (System.Int32)*8]
+  [00F4] 244 CallVoid SkillEffectPool.MakeEffectCacheWorkSkill, this @ X0 (Gallop.SkillEffectPool), v57 @ X0_v3 (System.Collections.Generic.List`1<EffectCacheMakeWork>), v550 @ X2_v15 (Gallop.SkillBase), horseAccessor @ X1 (Gallop.IRaceHorseAccessor), v40 @ X4
+  [00F5] 245 Move v580 @ X8_v30, [v91 @ X24_v12 (Gallop.SkillBase[])+18]
+  [00F6] 246 Add v664 @ X27_v10 (System.Int32), v664 @ X27_v10 (System.Int32), 1
+  [0101] 257 CheckLess v552 @ TEMPCOND_v20 (System.Boolean), v664 @ X27_v10 (System.Int32), v580 @ X8_v30
+  [FFFFFFFF] -1 Move v403 @ X3_v7 (Gallop.IRaceHorseAccessor), horseAccessor @ X1 (Gallop.IRaceHorseAccessor)
+  [FFFFFFFF] -1 Move v104 @ X2_v13 (Il2CppMethodInfo), v550 @ X2_v15 (Gallop.SkillBase)
+  [0102] 258 ConditionalJump @b62, v552 @ TEMPCOND_v20 (System.Boolean)
+-- block TwoWay first=0103 preds=[00F0,00D6,009E] succs=[0110,0075]
+  [0103] 259 Add v185 @ X23_v12 (System.Int32), v185 @ X23_v12 (System.Int32), 1
+  [010D] 269 CheckNotEqual v409 @ TEMPCOND_v14 (System.Boolean), v185 @ X23_v12 (System.Int32), v332 @ X0_v10 (System.Int32)
+  [010E] 270 ConditionalJump @b63, v409 @ TEMPCOND_v14 (System.Boolean)
+-- block OneWay first=0110 preds=[0103,0064] succs=[0113]
+  [0110] 272 Jump @b38
+-- block OneWay first=0113 preds=[0110] succs=[011A]
+  [0113] 275 Move v164 @ X1_v11 (System.Int32), v57._size (System.Int32)
+  [0115] 277 Call "SzArrayNew", v169 @ X0_v18 (EffectCache[]), typeof(EffectCache[]), v164 @ X1_v11 (System.Int32), v104 @ X2_v13 (Il2CppMethodInfo), v403 @ X3_v7 (Gallop.IRaceHorseAccessor), v40 @ X4, v41 @ X5, v42 @ X6, v43 @ X7, v44 @ V0, v45 @ V1, v46 @ V2, v47 @ V3, v48 @ V4, v49 @ V5, v50 @ V6, v51 @ V7
+  [0116] 278 Move this._cacheEffects (EffectCache[]), v169 @ X0_v18 (EffectCache[])
+  [0118] 280 Jump @b40
+-- block Fall first=011A preds=[0113] succs=[011D]
+  [011A] 282 Move v90 @ X24_v8 (Il2CppMethodInfo), methodof(System.Collections.Generic.List`1<EffectCacheMakeWork>::get_Item)
+  [FFFFFFFF] -1 Move v261 @ X21_v8 (EffectCache[]), v169 @ X0_v18 (EffectCache[])
+  [FFFFFFFF] -1 Move v267 @ X22_v9 (System.Int32), 0
+-- block Call first=012C preds=[011D] succs=[0131]
+  [012C] 300 Call List`1<EffectCacheMakeWork>.get_Item, v585 @ X0_v21 (EffectCacheMakeWork), v57 @ X0_v3 (System.Collections.Generic.List`1<EffectCacheMakeWork>), v267 @ X22_v9 (System.Int32), methodof(System.Collections.Generic.List`1<EffectCacheMakeWork>::get_Item)
+  [012F] 303 Call SkillEffectPool.CreateEffectCache, v617 @ X0_v23 (EffectCache), this @ X0 (Gallop.SkillEffectPool), v585 @ X0_v21 (EffectCacheMakeWork), methodof(System.Collections.Generic.List`1<EffectCacheMakeWork>::get_Item)
+-- block TwoWay first=0131 preds=[012C] succs=[0133,0143]
+  [0131] 305 CheckEqual v639 @ TEMP_v14 (System.Boolean), v617 @ X0_v23 (EffectCache), 0
+  [0132] 306 ConditionalJump @b46, v639 @ TEMP_v14 (System.Boolean)
+-- block TwoWay first=0133 preds=[0131] succs=[0143,015E]
+  [0133] 307 Move v649 @ X8_v18 (Il2CppClass<EffectCache[]>), [v261 @ X21_v8 (EffectCache[])]
+  [0135] 309 Move v651 @ X1_v16 (System.Int32), [v649 @ X8_v18 (Il2CppClass<EffectCache[]>)+40]
+  [0136] 310 Call List`1<EffectCacheMakeWork>.get_Item, v652 @ X0_v26 (EffectCacheMakeWork), v617 @ X0_v23 (EffectCache), v651 @ X1_v16 (System.Int32), methodof(System.Collections.Generic.List`1<EffectCacheMakeWork>::get_Item)
+  [0137] 311 CheckEqual v654 @ TEMP_v18 (System.Boolean), v652 @ X0_v26 (EffectCacheMakeWork), 0
+  [0138] 312 ConditionalJump @b52, v654 @ TEMP_v18 (System.Boolean)
+-- block OneWay first=0143 preds=[0133,0131] succs=[0144]
+  [0143] 323 Jump @b47
+-- block OneWay first=0144 preds=[0143] succs=[011D]
+  [0144] 324 ShiftLeft v98 @ SHIFTED_v8 (System.Int32), v267 @ X22_v9 (System.Int32), 3
+  [0145] 325 Add v179 @ X8_v17 (System.Int32), v261 @ X21_v8 (EffectCache[]), v98 @ SHIFTED_v8 (System.Int32)
+  [0146] 326 Move [v179 @ X8_v17 (System.Int32)+20], v617 @ X0_v23 (EffectCache)
+  [0147] 327 Move v261 @ X21_v8 (EffectCache[]), this._cacheEffects (EffectCache[])
+  [0148] 328 Add v267 @ X22_v9 (System.Int32), v267 @ X22_v9 (System.Int32), 1
+  [FFFFFFFF] -1 Move v104 @ X2_v13 (Il2CppMethodInfo), methodof(System.Collections.Generic.List`1<EffectCacheMakeWork>::get_Item)
+  [014B] 331 Jump @b64
+-- block Return first=015B preds=[011D] succs=[empty]
+  [015B] 347 CallVoid SkillEffectPool.CreateDrawInMaskMaterials, this @ X0 (Gallop.SkillEffectPool), v57 @ X0_v3 (System.Collections.Generic.List`1<EffectCacheMakeWork>), v104 @ X2_v13 (Il2CppMethodInfo)
+  [015C] 348 Return
+-- block Fall first=015E preds=[0133] succs=[]
+  [015E] 350 Throw typeof(System.ArrayTypeMismatchException)
+-- block OneWay first=0031 preds=[0012] succs=[0038]
+  [0031] 49 Newobj v57 @ X0_v3 (System.Collections.Generic.List`1<EffectCacheMakeWork>), typeof(System.Collections.Generic.List`1<EffectCacheMakeWork>)
+  [0034] 52 CallVoid List`1<EffectCacheMakeWork>..ctor, v57 @ X0_v3 (System.Collections.Generic.List`1<EffectCacheMakeWork>), methodof(System.Collections.Generic.List`1<EffectCacheMakeWork>::.ctor)
+  [0036] 54 Jump @b13
+-- block TwoWay first=0040 preds=[003E,004B] succs=[004B,0064]
+  [0040] 64 Move v198 @ X11_v19, [v294 @ X10_v24-8]
+  [0045] 69 CheckEqual v300 @ Z_v30 (System.Boolean), v198 @ X11_v19, typeof(Gallop.IRaceHorseAccessor)
+  [004A] 74 ConditionalJump @b57, v300 @ Z_v30 (System.Boolean)
+-- block TwoWay first=0064 preds=[005A,0040] succs=[FFFFFFFF,0110]
+  [0064] 100 Call IRaceHorseAccessor.GetHorseNumber, v332 @ X0_v10 (System.Int32), horseAccessor @ X1 (Gallop.IRaceHorseAccessor), methodof(Gallop.IRaceHorseAccessor::GetHorseNumber)
+  [006F] 111 CheckLess v343 @ TEMPCOND_v5 (System.Boolean), v332 @ X0_v10 (System.Int32), 1
+  [0070] 112 ConditionalJump @b37, v343 @ TEMPCOND_v5 (System.Boolean)
+-- block TwoWay first=007C preds=[007A,0087] succs=[0087,0098]
+  [007C] 124 Move v454 @ X11_v16, [v490 @ X10_v19-8]
+  [0081] 129 CheckEqual v496 @ Z_v26 (System.Boolean), v454 @ X11_v16, typeof(Gallop.IRaceHorseAccessor)
+  [0086] 134 ConditionalJump @b24, v496 @ Z_v26 (System.Boolean)
+-- block TwoWay first=009E preds=[0098,0096] succs=[00A4,0103]
+  [009E] 158 Move v104 @ X2_v13 (Il2CppMethodInfo), [v524 @ X0_v28+8]
+  [00A1] 161 Call IRaceHorseAccessor.GetHorseInfo, v530 @ X0_v30 (Gallop.IHorseRaceInfo), horseAccessor @ X1 (Gallop.IRaceHorseAccessor), v185 @ X23_v12 (System.Int32), methodof(Gallop.IRaceHorseAccessor::GetHorseInfo)
+  [00A2] 162 CheckEqual v531 @ TEMP_v21 (System.Boolean), v530 @ X0_v30 (Gallop.IHorseRaceInfo), 0
+  [00A3] 163 ConditionalJump @b36, v531 @ TEMP_v21 (System.Boolean)
+-- block TwoWay first=00AC preds=[00AA,00B7] succs=[00B7,00D0]
+  [00AC] 172 Move v589 @ X11_v13, [v628 @ X10_v14-8]
+  [00B1] 177 CheckEqual v634 @ Z_v22 (System.Boolean), v589 @ X11_v13, typeof(Gallop.IHorseRaceInfo)
+  [00B6] 182 ConditionalJump @b61, v634 @ Z_v22 (System.Boolean)
+-- block OneWay first=00D0 preds=[00C6,00AC] succs=[00D3]
+  [00D0] 208 Call IHorseRaceInfo.get_SkillManager, v167 @ X0_v34 (Gallop.SkillManager), v530 @ X0_v30 (Gallop.IHorseRaceInfo), methodof(Gallop.IHorseRaceInfo::get_SkillManager)
+  [00D2] 210 Jump @b31
+-- block OneWay first=00EF preds=[00E5,00F0] succs=[00F0]
+  [00EF] 239 Jump @b34
+-- block TwoWay first=0075 preds=[FFFFFFFF,0103] succs=[007A,0096]
+  [0075] 117 Move v445 @ X8_v20 (Il2CppClass<Gallop.IRaceHorseAccessor>), [horseAccessor @ X1 (Gallop.IRaceHorseAccessor)]
+  [0077] 119 Move v491 @ X9_v20, [v445 @ X8_v20 (Il2CppClass<Gallop.IRaceHorseAccessor>)+12E]
+  [0078] 120 CheckEqual v448 @ TEMP_v20 (System.Boolean), v491 @ X9_v20, 0
+  [0079] 121 ConditionalJump @b22, v448 @ TEMP_v20 (System.Boolean)
+-- block TwoWay first=011D preds=[011A,0144] succs=[012C,015B]
+  [011D] 285 Move v263 @ X8_v14, [v261 @ X21_v8 (EffectCache[])+18]
+  [0127] 295 CheckGreaterOrEqual v107 @ TEMPCOND_v10 (System.Boolean), v267 @ X22_v9 (System.Int32), v263 @ X8_v14
+  [0128] 296 ConditionalJump @b49, v107 @ TEMPCOND_v10 (System.Boolean)
+=== ISIL after-array: Gallop.SkillEffectPool::CreatePool ===
+-- block Entry first=empty preds=[] succs=[0012]
+-- block Fall first=empty preds=[015B] succs=[]
+-- block OneWay first=0012 preds=[empty] succs=[0031]
+  [0012] 18 Move v27 @ X20_v2 (Il2CppMethodInfo), methodof(System.Collections.Generic.List`1<EffectCacheMakeWork>::.ctor)
+  [0018] 24 Jump @b55
+-- block TwoWay first=0038 preds=[0031] succs=[003E,005A]
+  [0038] 56 Move v71 @ X8_v5 (Il2CppClass<Gallop.IRaceHorseAccessor>), [horseAccessor @ X1 (Gallop.IRaceHorseAccessor)]
+  [003A] 58 Move v295 @ X9_v25, [v71 @ X8_v5 (Il2CppClass<Gallop.IRaceHorseAccessor>)+12E]
+  [003C] 60 CheckEqual v75 @ TEMP_v7 (System.Boolean), v295 @ X9_v25, 0
+  [003D] 61 ConditionalJump @b16, v75 @ TEMP_v7 (System.Boolean)
+-- block Fall first=003E preds=[0038] succs=[0040]
+  [003E] 62 Move v195 @ X10_v22, [v71 @ X8_v5 (Il2CppClass<Gallop.IRaceHorseAccessor>)+B0]
+  [003F] 63 Add v294 @ X10_v24, v195 @ X10_v22, 8
+-- block TwoWay first=004B preds=[0040] succs=[005A,0040]
+  [004B] 75 Subtract v295 @ X9_v25, v295 @ X9_v25, 1
+  [0055] 85 Add v294 @ X10_v24, v294 @ X10_v24, 16
+  [0056] 86 CheckNotEqual v200 @ TEMPCOND_v29 (System.Boolean), v295 @ X9_v25, 1
+  [0057] 87 ConditionalJump @b56, v200 @ TEMPCOND_v29 (System.Boolean)
+-- block OneWay first=005A preds=[004B,0038] succs=[0064]
+  [005A] 90 Call 46C9C04, v223 @ X0_v44, horseAccessor @ X1 (Gallop.IRaceHorseAccessor), typeof(Gallop.IRaceHorseAccessor), 20
+  [FFFFFFFF] -1 Move v104 @ X2_v13 (Il2CppMethodInfo), 20
+  [005B] 91 Jump @b57
+-- block Fall first=FFFFFFFF preds=[0064] succs=[0075]
+  [FFFFFFFF] -1 Move v403 @ X3_v7 (Gallop.IRaceHorseAccessor), v81 @ X3_v5 (Gallop.IRaceHorseAccessor)
+  [FFFFFFFF] -1 Move v185 @ X23_v12 (System.Int32), 0
+-- block Fall first=007A preds=[0075] succs=[007C]
+  [007A] 122 Move v451 @ X10_v17, [v445 @ X8_v20 (Il2CppClass<Gallop.IRaceHorseAccessor>)+B0]
+  [007B] 123 Add v490 @ X10_v19, v451 @ X10_v17, 8
+-- block TwoWay first=0087 preds=[007C] succs=[0096,007C]
+  [0087] 135 Subtract v491 @ X9_v20, v491 @ X9_v20, 1
+  [0091] 145 Add v490 @ X10_v19, v490 @ X10_v19, 16
+  [0092] 146 CheckNotEqual v456 @ TEMPCOND_v26 (System.Boolean), v491 @ X9_v20, 1
+  [0093] 147 ConditionalJump @b58, v456 @ TEMPCOND_v26 (System.Boolean)
+-- block OneWay first=0096 preds=[0087,0075] succs=[009E]
+  [0096] 150 Call 46C9C04, v524 @ X0_v28, horseAccessor @ X1 (Gallop.IRaceHorseAccessor), typeof(Gallop.IRaceHorseAccessor), 9
+  [0097] 151 Jump @b59
+-- block Fall first=0098 preds=[007C] succs=[009E]
+  [0098] 152 Move v505 @ X9_v21, [v490 @ X10_v19]
+  [0099] 153 Add v506 @ X9_v22, v505 @ X9_v21, 9
+  [009A] 154 ShiftLeft v507 @ SHIFTED_v14, v506 @ X9_v22, 4
+  [009B] 155 Add v508 @ X8_v32, v445 @ X8_v20 (Il2CppClass<Gallop.IRaceHorseAccessor>), v507 @ SHIFTED_v14
+  [009C] 156 Add v524 @ X0_v28, v508 @ X8_v32, 312
+-- block TwoWay first=00A4 preds=[009E] succs=[00AA,00C6]
+  [00A4] 164 Move v543 @ X8_v24 (Il2CppClass<Gallop.IHorseRaceInfo>), [v530 @ X0_v30 (Gallop.IHorseRaceInfo)]
+  [00A7] 167 Move v629 @ X9_v15, [v543 @ X8_v24 (Il2CppClass<Gallop.IHorseRaceInfo>)+12E]
+  [00A8] 168 CheckEqual v546 @ TEMP_v23 (System.Boolean), v629 @ X9_v15, 0
+  [00A9] 169 ConditionalJump @b28, v546 @ TEMP_v23 (System.Boolean)
+-- block Fall first=00AA preds=[00A4] succs=[00AC]
+  [00AA] 170 Move v586 @ X10_v12, [v543 @ X8_v24 (Il2CppClass<Gallop.IHorseRaceInfo>)+B0]
+  [00AB] 171 Add v628 @ X10_v14, v586 @ X10_v12, 8
+-- block TwoWay first=00B7 preds=[00AC] succs=[00C6,00AC]
+  [00B7] 183 Subtract v629 @ X9_v15, v629 @ X9_v15, 1
+  [00C1] 193 Add v628 @ X10_v14, v628 @ X10_v14, 16
+  [00C2] 194 CheckNotEqual v591 @ TEMPCOND_v23 (System.Boolean), v629 @ X9_v15, 1
+  [00C3] 195 ConditionalJump @b60, v591 @ TEMPCOND_v23 (System.Boolean)
+-- block OneWay first=00C6 preds=[00B7,00A4] succs=[00D0]
+  [00C6] 198 Call 46C9C04, v614 @ X0_v38, v530 @ X0_v30 (Gallop.IHorseRaceInfo), typeof(Gallop.IHorseRaceInfo), 160
+  [FFFFFFFF] -1 Move v104 @ X2_v13 (Il2CppMethodInfo), 160
+  [00C7] 199 Jump @b61
+-- block OneWay first=00D3 preds=[00D0] succs=[00D6]
+  [00D3] 211 Move v91 @ X24_v12 (Gallop.SkillBase[]), v167._skillArray (Gallop.SkillBase[])
+  [00D5] 213 Jump @b32
+-- block TwoWay first=00D6 preds=[00D3] succs=[00E5,0103]
+  [00D6] 214 Move v581 @ X8_v27 (System.Int32), v91.Length
+  [00E1] 225 CheckLess v553 @ TEMPCOND_v17 (System.Boolean), v581 @ X8_v27 (System.Int32), 1
+  [00E2] 226 ConditionalJump @b36, v553 @ TEMPCOND_v17 (System.Boolean)
+-- block Fall first=00E5 preds=[00D6] succs=[00EF]
+  [00E5] 229 Add v548 @ X28_v9, v91 @ X24_v12 (Gallop.SkillBase[]), 32
+  [FFFFFFFF] -1 Move v664 @ X27_v10 (System.Int32), 0
+-- block TwoWay first=00F0 preds=[00EF] succs=[0103,00EF]
+  [00F0] 240 Move v550 @ X2_v15 (Gallop.SkillBase), v91[v664 @ X27_v10 (System.Int32)]
+  [00F4] 244 CallVoid SkillEffectPool.MakeEffectCacheWorkSkill, this @ X0 (Gallop.SkillEffectPool), v57 @ X0_v3 (System.Collections.Generic.List`1<EffectCacheMakeWork>), v550 @ X2_v15 (Gallop.SkillBase), horseAccessor @ X1 (Gallop.IRaceHorseAccessor), v40 @ X4
+  [00F5] 245 Move v580 @ X8_v30 (System.Int32), v91.Length
+  [00F6] 246 Add v664 @ X27_v10 (System.Int32), v664 @ X27_v10 (System.Int32), 1
+  [0101] 257 CheckLess v552 @ TEMPCOND_v20 (System.Boolean), v664 @ X27_v10 (System.Int32), v580 @ X8_v30 (System.Int32)
+  [FFFFFFFF] -1 Move v403 @ X3_v7 (Gallop.IRaceHorseAccessor), horseAccessor @ X1 (Gallop.IRaceHorseAccessor)
+  [FFFFFFFF] -1 Move v104 @ X2_v13 (Il2CppMethodInfo), v550 @ X2_v15 (Gallop.SkillBase)
+  [0102] 258 ConditionalJump @b62, v552 @ TEMPCOND_v20 (System.Boolean)
+-- block TwoWay first=0103 preds=[00F0,00D6,009E] succs=[0110,0075]
+  [0103] 259 Add v185 @ X23_v12 (System.Int32), v185 @ X23_v12 (System.Int32), 1
+  [010D] 269 CheckNotEqual v409 @ TEMPCOND_v14 (System.Boolean), v185 @ X23_v12 (System.Int32), v332 @ X0_v10 (System.Int32)
+  [010E] 270 ConditionalJump @b63, v409 @ TEMPCOND_v14 (System.Boolean)
+-- block OneWay first=0110 preds=[0103,0064] succs=[0113]
+  [0110] 272 Jump @b38
+-- block OneWay first=0113 preds=[0110] succs=[011A]
+  [0113] 275 Move v164 @ X1_v11 (System.Int32), v57._size (System.Int32)
+  [0115] 277 NewArr v169 @ X0_v18 (EffectCache[]), typeof(EffectCache[]), v164 @ X1_v11 (System.Int32)
+  [0116] 278 Move this._cacheEffects (EffectCache[]), v169 @ X0_v18 (EffectCache[])
+  [0118] 280 Jump @b40
+-- block Fall first=011A preds=[0113] succs=[011D]
+  [011A] 282 Move v90 @ X24_v8 (Il2CppMethodInfo), methodof(System.Collections.Generic.List`1<EffectCacheMakeWork>::get_Item)
+  [FFFFFFFF] -1 Move v261 @ X21_v8 (EffectCache[]), v169 @ X0_v18 (EffectCache[])
+  [FFFFFFFF] -1 Move v267 @ X22_v9 (System.Int32), 0
+-- block Call first=012C preds=[011D] succs=[0131]
+  [012C] 300 Call List`1<EffectCacheMakeWork>.get_Item, v585 @ X0_v21 (EffectCacheMakeWork), v57 @ X0_v3 (System.Collections.Generic.List`1<EffectCacheMakeWork>), v267 @ X22_v9 (System.Int32), methodof(System.Collections.Generic.List`1<EffectCacheMakeWork>::get_Item)
+  [012F] 303 Call SkillEffectPool.CreateEffectCache, v617 @ X0_v23 (EffectCache), this @ X0 (Gallop.SkillEffectPool), v585 @ X0_v21 (EffectCacheMakeWork), methodof(System.Collections.Generic.List`1<EffectCacheMakeWork>::get_Item)
+-- block TwoWay first=0131 preds=[012C] succs=[0133,0143]
+  [0131] 305 CheckEqual v639 @ TEMP_v14 (System.Boolean), v617 @ X0_v23 (EffectCache), 0
+  [0132] 306 ConditionalJump @b46, v639 @ TEMP_v14 (System.Boolean)
+-- block TwoWay first=0133 preds=[0131] succs=[0143,015E]
+  [0133] 307 Move v649 @ X8_v18 (Il2CppClass<EffectCache[]>), [v261 @ X21_v8 (EffectCache[])]
+  [0135] 309 Move v651 @ X1_v16 (System.Int32), [v649 @ X8_v18 (Il2CppClass<EffectCache[]>)+40]
+  [0136] 310 Call List`1<EffectCacheMakeWork>.get_Item, v652 @ X0_v26 (EffectCacheMakeWork), v617 @ X0_v23 (EffectCache), v651 @ X1_v16 (System.Int32), methodof(System.Collections.Generic.List`1<EffectCacheMakeWork>::get_Item)
+  [0137] 311 CheckEqual v654 @ TEMP_v18 (System.Boolean), v652 @ X0_v26 (EffectCacheMakeWork), 0
+  [0138] 312 ConditionalJump @b52, v654 @ TEMP_v18 (System.Boolean)
+-- block OneWay first=0143 preds=[0133,0131] succs=[0144]
+  [0143] 323 Jump @b47
+-- block OneWay first=0144 preds=[0143] succs=[011D]
+  [0144] 324 ShiftLeft v98 @ SHIFTED_v8 (System.Int32), v267 @ X22_v9 (System.Int32), 3
+  [0145] 325 Add v179 @ X8_v17 (System.Int32), v261 @ X21_v8 (EffectCache[]), v98 @ SHIFTED_v8 (System.Int32)
+  [0146] 326 Move v261[v267 @ X22_v9 (System.Int32)], v617 @ X0_v23 (EffectCache)
+  [0147] 327 Move v261 @ X21_v8 (EffectCache[]), this._cacheEffects (EffectCache[])
+  [0148] 328 Add v267 @ X22_v9 (System.Int32), v267 @ X22_v9 (System.Int32), 1
+  [FFFFFFFF] -1 Move v104 @ X2_v13 (Il2CppMethodInfo), methodof(System.Collections.Generic.List`1<EffectCacheMakeWork>::get_Item)
+  [014B] 331 Jump @b64
+-- block Return first=015B preds=[011D] succs=[empty]
+  [015B] 347 CallVoid SkillEffectPool.CreateDrawInMaskMaterials, this @ X0 (Gallop.SkillEffectPool), v57 @ X0_v3 (System.Collections.Generic.List`1<EffectCacheMakeWork>), v104 @ X2_v13 (Il2CppMethodInfo)
+  [015C] 348 Return
+-- block Fall first=015E preds=[0133] succs=[]
+  [015E] 350 Throw typeof(System.ArrayTypeMismatchException)
+-- block OneWay first=0031 preds=[0012] succs=[0038]
+  [0031] 49 Newobj v57 @ X0_v3 (System.Collections.Generic.List`1<EffectCacheMakeWork>), typeof(System.Collections.Generic.List`1<EffectCacheMakeWork>)
+  [0034] 52 CallVoid List`1<EffectCacheMakeWork>..ctor, v57 @ X0_v3 (System.Collections.Generic.List`1<EffectCacheMakeWork>), methodof(System.Collections.Generic.List`1<EffectCacheMakeWork>::.ctor)
+  [0036] 54 Jump @b13
+-- block TwoWay first=0040 preds=[003E,004B] succs=[004B,0064]
+  [0040] 64 Move v198 @ X11_v19, [v294 @ X10_v24-8]
+  [0045] 69 CheckEqual v300 @ Z_v30 (System.Boolean), v198 @ X11_v19, typeof(Gallop.IRaceHorseAccessor)
+  [004A] 74 ConditionalJump @b57, v300 @ Z_v30 (System.Boolean)
+-- block TwoWay first=0064 preds=[005A,0040] succs=[FFFFFFFF,0110]
+  [0064] 100 Call IRaceHorseAccessor.GetHorseNumber, v332 @ X0_v10 (System.Int32), horseAccessor @ X1 (Gallop.IRaceHorseAccessor), methodof(Gallop.IRaceHorseAccessor::GetHorseNumber)
+  [006F] 111 CheckLess v343 @ TEMPCOND_v5 (System.Boolean), v332 @ X0_v10 (System.Int32), 1
+  [0070] 112 ConditionalJump @b37, v343 @ TEMPCOND_v5 (System.Boolean)
+-- block TwoWay first=007C preds=[007A,0087] succs=[0087,0098]
+  [007C] 124 Move v454 @ X11_v16, [v490 @ X10_v19-8]
+  [0081] 129 CheckEqual v496 @ Z_v26 (System.Boolean), v454 @ X11_v16, typeof(Gallop.IRaceHorseAccessor)
+  [0086] 134 ConditionalJump @b24, v496 @ Z_v26 (System.Boolean)
+-- block TwoWay first=009E preds=[0098,0096] succs=[00A4,0103]
+  [009E] 158 Move v104 @ X2_v13 (Il2CppMethodInfo), [v524 @ X0_v28+8]
+  [00A1] 161 Call IRaceHorseAccessor.GetHorseInfo, v530 @ X0_v30 (Gallop.IHorseRaceInfo), horseAccessor @ X1 (Gallop.IRaceHorseAccessor), v185 @ X23_v12 (System.Int32), methodof(Gallop.IRaceHorseAccessor::GetHorseInfo)
+  [00A2] 162 CheckEqual v531 @ TEMP_v21 (System.Boolean), v530 @ X0_v30 (Gallop.IHorseRaceInfo), 0
+  [00A3] 163 ConditionalJump @b36, v531 @ TEMP_v21 (System.Boolean)
+-- block TwoWay first=00AC preds=[00AA,00B7] succs=[00B7,00D0]
+  [00AC] 172 Move v589 @ X11_v13, [v628 @ X10_v14-8]
+  [00B1] 177 CheckEqual v634 @ Z_v22 (System.Boolean), v589 @ X11_v13, typeof(Gallop.IHorseRaceInfo)
+  [00B6] 182 ConditionalJump @b61, v634 @ Z_v22 (System.Boolean)
+-- block OneWay first=00D0 preds=[00C6,00AC] succs=[00D3]
+  [00D0] 208 Call IHorseRaceInfo.get_SkillManager, v167 @ X0_v34 (Gallop.SkillManager), v530 @ X0_v30 (Gallop.IHorseRaceInfo), methodof(Gallop.IHorseRaceInfo::get_SkillManager)
+  [00D2] 210 Jump @b31
+-- block OneWay first=00EF preds=[00E5,00F0] succs=[00F0]
+  [00EF] 239 Jump @b34
+-- block TwoWay first=0075 preds=[FFFFFFFF,0103] succs=[007A,0096]
+  [0075] 117 Move v445 @ X8_v20 (Il2CppClass<Gallop.IRaceHorseAccessor>), [horseAccessor @ X1 (Gallop.IRaceHorseAccessor)]
+  [0077] 119 Move v491 @ X9_v20, [v445 @ X8_v20 (Il2CppClass<Gallop.IRaceHorseAccessor>)+12E]
+  [0078] 120 CheckEqual v448 @ TEMP_v20 (System.Boolean), v491 @ X9_v20, 0
+  [0079] 121 ConditionalJump @b22, v448 @ TEMP_v20 (System.Boolean)
+-- block TwoWay first=011D preds=[011A,0144] succs=[012C,015B]
+  [011D] 285 Move v263 @ X8_v14 (System.Int32), v261.Length
+  [0127] 295 CheckGreaterOrEqual v107 @ TEMPCOND_v10 (System.Boolean), v267 @ X22_v9 (System.Int32), v263 @ X8_v14 (System.Int32)
+  [0128] 296 ConditionalJump @b49, v107 @ TEMPCOND_v10 (System.Boolean)
+[Progress] 1/1 methods, elapsed=0.2s, rate=4.3 methods/s, successful=1

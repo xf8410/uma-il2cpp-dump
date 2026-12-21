@@ -1304,7 +1304,7 @@ index 0000000..74f02c0
 +    }
 +}
 diff --git a/Cpp2IL.Core/Analysis/InterfaceDispatchRecovery.cs b/Cpp2IL.Core/Analysis/InterfaceDispatchRecovery.cs
-index 32285bb..7859130 100644
+index 32285bb..36fd23b 100644
 --- a/Cpp2IL.Core/Analysis/InterfaceDispatchRecovery.cs
 +++ b/Cpp2IL.Core/Analysis/InterfaceDispatchRecovery.cs
 @@ -1,3 +1,4 @@
@@ -1489,15 +1489,15 @@ index 32285bb..7859130 100644
 +            foreach (var instruction in block.Instructions)
 +            {
 +                if (instruction.OpCode == OpCode.Nop)
++                    continue;
++
++                var usedPhis = UsedLocals(instruction).Where(phiDestinations.Contains).Distinct().ToList();
++                if (usedPhis.Count == 0)
                      continue;
  
 -                RewriteDispatch(method, instruction, block, match, definitions);
 -                TryExciseLookup(cfg, match, definitions, homeBlock);
 -                changed = true;
-+                var usedPhis = UsedLocals(instruction).Where(phiDestinations.Contains).Distinct().ToList();
-+                if (usedPhis.Count == 0)
-+                    continue;
-+
 +                if (instruction.OpCode == OpCode.Phi && instruction.Operands[0] is LocalVariable phiDest)
 +                {
 +                    if (!phiUses.TryGetValue(phiDest, out var list))
@@ -1573,14 +1573,14 @@ index 32285bb..7859130 100644
 +
 +    private static readonly bool TraceEnabled = Environment.GetEnvironmentVariable("CPP2IL_TRACE_IDISP") == "1";
 +    private static void Trace(string message)
-     {
--        // the call target loads VirtualInvokeData::methodPtr, separately or folded in
--        var targetLoad = dispatch.Operands[0] switch
++    {
 +        if (TraceEnabled) Console.Error.WriteLine("[idisp] " + message);
 +    }
 +
 +    private static DispatchMatch MatchDispatch(MethodAnalysisContext method, Instruction dispatch, Dictionary<LocalVariable, Instruction> definitions, Dictionary<Instruction, Block> homeBlock)
-+    {
+     {
+-        // the call target loads VirtualInvokeData::methodPtr, separately or folded in
+-        var targetLoad = dispatch.Operands[0] switch
 +        // the call target loads VirtualInvokeData::methodPtr, separately or folded in. LLVM can tail-merge
 +        // several identical interface tail calls into one IndirectJump whose target is a phi of loads from
 +        // several independent lookup phis; collect every leaf load and resolve each lookup.
@@ -1644,7 +1644,7 @@ index 32285bb..7859130 100644
 +        var sameMethod = lookups.All(l => l.Resolved.FullName == lookups[0].Resolved.FullName
 +            && l.Resolved.DeclaringType?.FullName == lookups[0].Resolved.DeclaringType?.FullName
 +            && l.Resolved.Parameters.Count == lookups[0].Resolved.Parameters.Count);
- 
++
 +        if (sameMethod)
 +        {
 +            if (lookups.Count > 1)
@@ -1661,7 +1661,7 @@ index 32285bb..7859130 100644
 +        Trace($"{method.FullName}: merged tail dispatch has {lookups.Count} different methods ({string.Join(", ", lookups.Select(l => l.Resolved.FullName))})");
 +        return new DispatchMatch(null, lookups, tailBlock);
 +    }
-+
+ 
 +    private static Lookup? MatchLookup(MethodAnalysisContext method, LocalVariable invokeData, Dictionary<LocalVariable, Instruction> definitions, Dictionary<Instruction, Block> homeBlock)
 +    {
          if (Definition(definitions, invokeData) is not { OpCode: OpCode.Phi, Operands: [_, LocalVariable first, LocalVariable second] } phi)
@@ -1769,7 +1769,8 @@ index 32285bb..7859130 100644
 -            return null;
 +        return type;
 +    }
-+
+ 
+-        var entryOffset = ChaseCopies(definitions, index);
 +    private static long? ResolveImmediateOperand(Dictionary<LocalVariable, Instruction> definitions, IOperand operand)
 +    {
 +        if (operand is Immediate immediate)
@@ -1778,8 +1779,7 @@ index 32285bb..7859130 100644
 +        if (operand is LocalVariable local
 +            && ChaseCopies(definitions, local) is { OpCode: OpCode.Move, Operands: [_, Immediate localImmediate] })
 +            return localImmediate.Value;
- 
--        var entryOffset = ChaseCopies(definitions, index);
++
 +        return null;
 +    }
  
@@ -2060,34 +2060,101 @@ index 32285bb..7859130 100644
 +                if (use is not { OpCode: OpCode.Move, Operands: [LocalVariable loaded, MemoryOperand] })
 +                {
 +                    Trace($"mergePhis: phi {phiDest} used by {use.OpCode}: {use}");
-                     return false;
++                    return false;
 +                }
 +
 +                if (useSites.TryGetValue(loaded, out var loadUses) && loadUses.Count > 0)
 +                {
 +                    Trace($"mergePhis: loaded {loaded} used by {string.Join(" | ", loadUses.Select(u => u.OpCode + ": " + u))}");
-+                    return false;
+                     return false;
 +                }
  
                  removable.Add(use);
              }
-@@ -447,8 +957,16 @@ public static class InterfaceDispatchRecovery
+@@ -445,10 +955,43 @@ public static class InterfaceDispatchRecovery
+     private static bool Uses(Instruction instruction, HashSet<LocalVariable> candidates)
+         => UsedLocals(instruction).Any(candidates.Contains);
  
++    private static int GetMeaningfulOperandCount(Instruction instruction)
++    {
++        if (instruction.OpCode is not (OpCode.Call or OpCode.CallVoid) || instruction.Operands.Count == 0)
++            return int.MaxValue;
++
++        if (instruction.Operands[0] is MethodAnalysisContext called)
++        {
++            // Same layout as CallArgumentTrimmer: target, [return value], [this], parameters...
++            return 1
++                + (instruction.OpCode == OpCode.Call ? 1 : 0)
++                + (called.IsStatic ? 0 : 1)
++                + called.Parameters.Count;
++        }
++
++        if (instruction.Operands[0] is StringLiteral { Value: var keyFunction })
++        {
++            if (keyFunction is "SzArrayNew" or "il2cpp_vm_array_new_specific" or "il2cpp_array_new_specific")
++                return 4; // target, result, element type, length
++            return instruction.OpCode == OpCode.Call ? 3 : 2;
++        }
++
++        if (instruction.Operands[0] is Immediate)
++            return instruction.OpCode == OpCode.Call ? 3 : 2;
++
++        return int.MaxValue;
++    }
++
      private static IEnumerable<LocalVariable> UsedLocals(Instruction instruction)
      {
-+        // Native/unresolved calls preserve every caller-saved argument register. In unwind/helper blocks
-+        // those trailing registers are stale and must not keep lookup merge phis artificially live.
-+        var isUnresolvedCall = instruction.OpCode is OpCode.Call or OpCode.CallVoid
-+            && instruction.Operands.Count > 0 && instruction.Operands[0] is Immediate;
-+        var unresolvedCallArgLimit = instruction.OpCode == OpCode.Call ? 3 : 2;
++        // Native/unresolved/key-function calls preserve raw argument registers until late trimming.
++        // Any operand beyond the real signature is stale and must not keep lookup merge phis alive.
++        var operandLimit = GetMeaningfulOperandCount(instruction);
 +
          for (var i = 0; i < instruction.Operands.Count; i++)
          {
-+            if (isUnresolvedCall && i >= unresolvedCallArgLimit)
++            if (i >= operandLimit)
 +                break;
              if (ReferenceEquals(instruction.Operands[i], instruction.Destination))
                  continue;
  
+diff --git a/Cpp2IL.Core/Analysis/KeyFunctionRecovery.cs b/Cpp2IL.Core/Analysis/KeyFunctionRecovery.cs
+index 8e2bf1a..d087908 100644
+--- a/Cpp2IL.Core/Analysis/KeyFunctionRecovery.cs
++++ b/Cpp2IL.Core/Analysis/KeyFunctionRecovery.cs
+@@ -38,7 +38,8 @@ public static class KeyFunctionRecovery
+ 
+     public static void Run(MethodAnalysisContext method)
+     {
+-        foreach (var instruction in method.ControlFlowGraph!.Blocks.SelectMany(block => block.Instructions))
++        foreach (var block in method.ControlFlowGraph!.Blocks)
++        foreach (var instruction in block.Instructions.ToList())
+         {
+             if (instruction.Operands is not [StringLiteral { Value: var keyFunction }, ..])
+                 continue;
+@@ -48,7 +49,7 @@ public static class KeyFunctionRecovery
+             else if (keyFunction == nameof(BaseKeyFunctionAddresses.il2cpp_codegen_write_barrier))
+                 RemoveWriteBarrier(instruction);
+             else if (RaiseExceptionFunctions.Contains(keyFunction))
+-                RewriteRaiseException(instruction);
++                RewriteRaiseException(instruction, method, block);
+             else if (BoxFunctions.Contains(keyFunction))
+                 RewriteBox(instruction);
+             else if (keyFunction == nameof(BaseKeyFunctionAddresses.il2cpp_vm_reflection_get_type_object))
+@@ -64,7 +65,7 @@ public static class KeyFunctionRecovery
+         instruction.SetOperands();
+     }
+     
+-    private static void RewriteRaiseException(Instruction instruction)
++    private static void RewriteRaiseException(Instruction instruction, MethodAnalysisContext method, Graphs.Block block)
+     {
+         // A void call has no return value operand, so the exception is one slot earlier
+         var exceptionIndex = instruction.OpCode == OpCode.CallVoid ? 1 : 2;
+@@ -76,6 +77,7 @@ public static class KeyFunctionRecovery
+ 
+         instruction.OpCode = OpCode.Throw;
+         instruction.SetOperands(exception);
++        method.ControlFlowGraph!.TerminateAtThrow(block, instruction);
+     }
+ 
+     private static void RewriteBox(Instruction instruction)
 diff --git a/Cpp2IL.Core/Analysis/LocalVariables.cs b/Cpp2IL.Core/Analysis/LocalVariables.cs
 index 0c148d2..047db3f 100644
 --- a/Cpp2IL.Core/Analysis/LocalVariables.cs
@@ -2589,7 +2656,7 @@ index dd78ec8..68e1fd5 100644
          // Either successor could be the init entry; the other is then the merge.
          var first = guard.Successors[0];
 diff --git a/Cpp2IL.Core/Analysis/MetadataResolver.cs b/Cpp2IL.Core/Analysis/MetadataResolver.cs
-index de03988..1c26b9a 100644
+index de03988..29c70cf 100644
 --- a/Cpp2IL.Core/Analysis/MetadataResolver.cs
 +++ b/Cpp2IL.Core/Analysis/MetadataResolver.cs
 @@ -67,6 +67,7 @@ public static class MetadataResolver
@@ -2830,7 +2897,13 @@ index de03988..1c26b9a 100644
                      {
                          callInstruction.OpCode = OpCode.Newobj;
                          callInstruction.SetOperands(produced, thrown);
-@@ -245,6 +376,12 @@ public static class MetadataResolver
+@@ -240,11 +371,18 @@ public static class MetadataResolver
+                     {
+                         callInstruction.OpCode = OpCode.Throw;
+                         callInstruction.SetOperands(thrown);
++                        method.ControlFlowGraph!.TerminateAtThrow(block, callInstruction);
+                     }
+ 
                      continue;
                  }
  
@@ -2843,7 +2916,15 @@ index de03988..1c26b9a 100644
                  // Otherwise it may be one of the raisers, which throw the exception they are given
                  var raisedIndex = callInstruction.OpCode == OpCode.CallVoid ? 1 : 2;
  
-@@ -263,8 +400,16 @@ public static class MetadataResolver
+@@ -254,6 +392,7 @@ public static class MetadataResolver
+ 
+                     callInstruction.OpCode = OpCode.Throw;
+                     callInstruction.SetOperands(raised);
++                    method.ControlFlowGraph!.TerminateAtThrow(block, callInstruction);
+                 }
+ 
+                 continue;
+@@ -263,8 +402,16 @@ public static class MetadataResolver
              if (targetMethods is not [{ } singleTargetMethod])
                  continue;
  
@@ -2860,7 +2941,7 @@ index de03988..1c26b9a 100644
          }
  
          method.ControlFlowGraph.MergeCallBlocks();
-@@ -303,6 +448,7 @@ public static class MetadataResolver
+@@ -303,6 +450,7 @@ public static class MetadataResolver
                  var preferred = PreferredOf(candidates);
                  instruction.SetOperand(0, preferred);
                  preferred.AppContext.InstructionSet.CallingConventionResolver?.RemapRawArguments(instruction, preferred);
@@ -2868,7 +2949,7 @@ index de03988..1c26b9a 100644
                  changed = true;
                  continue;
              }
-@@ -316,7 +462,8 @@ public static class MetadataResolver
+@@ -316,7 +464,8 @@ public static class MetadataResolver
              // Handle methods with shared bodies
              var match = default(MethodAnalysisContext);
  
@@ -2878,7 +2959,7 @@ index de03988..1c26b9a 100644
              {
                  var matches = candidates.Where(c => !c.IsStatic && IsSameType(c.DeclaringType, type)).ToList();
  
-@@ -334,6 +481,7 @@ public static class MetadataResolver
+@@ -334,6 +483,7 @@ public static class MetadataResolver
  
              instruction.SetOperand(0, match);
              match.AppContext.InstructionSet.CallingConventionResolver?.RemapRawArguments(instruction, match);
@@ -2886,7 +2967,7 @@ index de03988..1c26b9a 100644
              changed = true;
          }
  
-@@ -436,6 +584,7 @@ public static class MetadataResolver
+@@ -436,6 +586,7 @@ public static class MetadataResolver
  
              instruction.SetOperand(0, constructor);
              constructor.AppContext.InstructionSet.CallingConventionResolver?.RemapRawArguments(instruction, constructor);
@@ -2894,7 +2975,7 @@ index de03988..1c26b9a 100644
              changed = true;
          }
  
-@@ -506,7 +655,6 @@ public static class MetadataResolver
+@@ -506,7 +657,6 @@ public static class MetadataResolver
              if (GetMethodInfoArgument(instruction) is not { RepresentedMethod: { } representedMethod })
                  //No MethodInfo to work with
                  continue;
@@ -2902,7 +2983,7 @@ index de03988..1c26b9a 100644
              if (!method.AppContext.MethodsByAddress.TryGetValue(target.UnsignedValue, out var candidates))
              {
                  // Some shared generic bodies aren't in the address map at all (todo investigate?).
-@@ -526,20 +674,21 @@ public static class MetadataResolver
+@@ -526,20 +676,21 @@ public static class MetadataResolver
  
                  instruction.SetOperand(0, representedMethod);
                  representedMethod.AppContext.InstructionSet.CallingConventionResolver?.RemapRawArguments(instruction, representedMethod);
@@ -2928,7 +3009,7 @@ index de03988..1c26b9a 100644
              changed = true;
          }
  
-@@ -591,6 +740,7 @@ public static class MetadataResolver
+@@ -591,6 +742,7 @@ public static class MetadataResolver
              instruction.OpCode = OpCode.Call; // same operand layout as IndirectCall, and we've resolved it now
              instruction.SetOperand(0, resolved);
              resolved.AppContext.InstructionSet.CallingConventionResolver?.RemapRawArguments(instruction, resolved);
@@ -2936,7 +3017,7 @@ index de03988..1c26b9a 100644
  
              // the MethodInfo field is also the same method, name it, for cleanliness and so it can
              // serve as a hidden final parameter if needed
-@@ -626,7 +776,8 @@ public static class MetadataResolver
+@@ -626,7 +778,8 @@ public static class MetadataResolver
              return implementation;
  
          // an abstract method has no implementation, try to resolve it
@@ -3321,6 +3402,51 @@ index 0000000..e0c333d
 +        if (changed) cfg.RemoveNops();
 +    }
 +}
+diff --git a/Cpp2IL.Core/Graphs/ISILControlFlowGraph.cs b/Cpp2IL.Core/Graphs/ISILControlFlowGraph.cs
+index 45bb262..3ede362 100644
+--- a/Cpp2IL.Core/Graphs/ISILControlFlowGraph.cs
++++ b/Cpp2IL.Core/Graphs/ISILControlFlowGraph.cs
+@@ -278,6 +278,40 @@ public class ISILControlFlowGraph
+         }
+     }
+ 
++    /// <summary>
++    /// Marks an instruction that became <c>Throw</c> (after CFG/SSA construction) as a terminator:
++    /// drops unreachable trailing instructions and detaches fallthrough successors. If SSA phis
++    /// already exist in a successor, the operand slot for this incoming edge is removed too so
++    /// SSA invariants stay aligned. Callers must invoke this whenever a Call is rewritten to Throw.
++    /// </summary>
++    public void TerminateAtThrow(Block block, Instruction throwInstruction)
++    {
++        var index = block.Instructions.IndexOf(throwInstruction);
++        if (index < 0)
++            return;
++
++        if (index + 1 < block.Instructions.Count)
++            block.Instructions.RemoveRange(index + 1, block.Instructions.Count - index - 1);
++
++        foreach (var successor in block.Successors.ToList())
++        {
++            var predIndex = successor.Predecessors.IndexOf(block);
++            if (predIndex >= 0)
++            {
++                successor.Predecessors.RemoveAt(predIndex);
++                foreach (var phi in successor.Instructions)
++                {
++                    if (phi.OpCode == OpCode.Phi && phi.Operands.Count > 1 + predIndex)
++                        phi.RemoveOperandAt(1 + predIndex);
++                }
++            }
++            block.Successors.Remove(successor);
++        }
++
++        if (block.Instructions.Count > 0)
++            block.CalculateBlockType();
++    }
++
+     public void MergeCallBlocks()
+     {
+         var toRemove = new List<Block>();
 diff --git a/Cpp2IL.Core/ISIL/FieldReference.cs b/Cpp2IL.Core/ISIL/FieldReference.cs
 index c6546eb..62d7135 100644
 --- a/Cpp2IL.Core/ISIL/FieldReference.cs

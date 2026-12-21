@@ -16,6 +16,7 @@
 ## P1. 接口分派慢路径：`@46C9C04` 与 `[Il2CppClass+0x12E/+0xB0]`（最高优先级）
 
 - **现状**：rt54 的 73 个 issue 里，8 个 `Method not found @46C9C04`、约 38 个 `Il2CppClass<T>+12E/+B0` 慢路径读取，集中在 `UnCompress`（15）、`CreatePool`（13）、`Compress`（10）、`GetPosition`（7）。
+- **2026-12-21 20:00 进展：已修复（rt56，36 issues）。`@46C9C04` 8→0，`UnCompress` 15→0、`Compress` 10→0、`CreatePool` 13→1；修复笔记见 `../../docs/2026-12-21-interface-dispatch-slowpath-fixed.md`。以下为当时问题记录。
 - **已确认事实（2026-12-21 19:43 更新，见 `recovery719/workbench/` 最新日志）**：
   - `@46C9C04` 是接口 `GetInterfaceInvokeData` 慢路径 helper；
   - `Il2CppClassUsefulOffsets` 目前注释 `interfaceOffsets=0xB0`、`vtable=0x138`、`interface_offsets_count=0x12A`，但实际指令出现 `+0x12E`（版本布局/偏移是否差异未核实）；

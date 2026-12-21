@@ -30,7 +30,9 @@
 - `scripts/literals/`：`.data` 页 key 估计、字符表分段、stringLiteral 键恢复脚本
 - `patches/cpp2il_local_changes.patch`：Cpp2IL 完整本地改动（39 文件，已通过干净基线 `git apply --check`）
 - `patches/StrippedCodeRegSupportPlugin.cs`：插件源文件副本（patch 中已包含修改）
-- `out/umamusume.runtime_skill_slice.rt54.cs`：最新技能运行时切片，73 个 issue
+- `out/umamusume.runtime_skill_slice.rt54.cs`：上一版技能运行时切片（73 issues，基线对照）
+- `out/umamusume.runtime_skill_slice.rt56.cs`：最新技能运行时切片（36 issues；`@46C9C04` 8→0，`UnCompress`/`Compress` 清零）
+- `out/umamusume.runtime_skill_slice.rt56.dll`：rt56 切片生成的 .NET DLL
 - `out/umamusume.skill_slice.t48.cs`：技能触发解析切片 t48
 - `out/umamusume.standalone_simulator.t48.cs`：StandaloneSimulator 切片 t48
 - `workbench/`：2026-12-21 主恢复线工作资源快照（UnCompress 全阶段 ISIL、IDISP trace、方法索引、原始 metadata/`.data`/中间表、补丁源码与已构建工具 tarball、环境与复现命令）
@@ -71,7 +73,8 @@ DOTNET_ROOT=/home/user/.dotnet PATH=/home/user/.dotnet:$PATH \
 
 ## 当前状态
 
-- 最新技能运行时切片 rt54：73 个 `NoteDecompilerIssue`（64 unmanaged memory load + 8 `@46C9C04` + 1 `@8E0AB4C`）。
+- 最新技能运行时切片 rt56：36 个 `NoteDecompilerIssue`（rt54 是 73）；`@46C9C04` 接口慢路径 helper 已清零，`UnCompress` 15→0、`Compress` 10→0、`CreatePool` 13→1。
 - `Key.get_Rotation` / `Key.GetRotation` 已清零；`SkillTriggerCreatorSimulate` 的 `Parse2Context` / `Str2Operator` / `CreateTriggerTagList` 已恢复。
-- 主要剩余：接口分派慢路径、`CreateDrawInMaskMaterials`/`ReceViewLegendReplay` 字段类型、StandaloneSimulator 触发器判定（273 issue）、以及 `Key` 的 ABI 展示 artifact。
+- 本轮修复：`TerminateAtThrow` 断开 noreturn 调用的 fallthrough 边并同步裁剪后继 Phi；`InterfaceDispatchRecovery` 的活跃性分析按真实签名裁剪冗余实参寄存器（详见 `../docs/2026-12-21-interface-dispatch-slowpath-fixed.md`）。
+- 主要剩余：P2 字段/数组 Class 偏移（`ReceViewLegendReplay+0x28/+0xD0`、`CreateDrawInMaskMaterials`、`EffectCache[]/EffectTransForm[]+0x40`、`Int32+0x20`）、`GetPosition`（`@8E0AB4C` + Key 结构体路径）、StandaloneSimulator 触发器判定（273 issue）、以及 `Key` 的 ABI 展示 artifact。
 - 全量 99 程序集方法体尚未生成；当前用 `umamusume` 方法索引切片逐块推进。
