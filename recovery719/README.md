@@ -1,6 +1,6 @@
 # 719 IL2CPP 源码反推 · 云端资料存档
 
-存档时间：2026-12-19（UTC+8），最后更新：2026-12-21（rt65）。本目录归档 719 版本 `libil2cpp.so` 真实 C# 方法体反推线的合成元数据、构建脚本、Cpp2IL 本地补丁和最新技能切片。
+存档时间：2026-12-19（UTC+8），最后更新：2026-12-22（rt66）。本目录归档 719 版本 `libil2cpp.so` 真实 C# 方法体反推线的合成元数据、构建脚本、Cpp2IL 本地补丁和最新技能切片。
 
 完整方法流程见 [`../docs/2026-12-21-il2cpp-recovery-method.md`](../docs/2026-12-21-il2cpp-recovery-method.md)，可并行分派任务见 [`../docs/2026-12-21-parallel-work-items.md`](../docs/2026-12-21-parallel-work-items.md)。
 
@@ -37,8 +37,10 @@
 - `out/umamusume.runtime_skill_slice.rt56.dll`：rt56 切片生成的 .NET DLL
 - `out/umamusume.runtime_skill_slice.rt60.cs`：上一版技能运行时切片（15 issues；基类/泛型返回类型/嵌套值类型字段修复）
 - `out/umamusume.runtime_skill_slice.rt60.dll`：rt60 切片生成的 .NET DLL
-- `out/umamusume.runtime_skill_slice.rt65.cs`：最新技能运行时切片（**2 issues**；字段精确类型/数组负仿射下标/标量指针解引用/ARM64 浮点↔整数转换修复）
+- `out/umamusume.runtime_skill_slice.rt65.cs`：上一版技能运行时切片（2 issues；字段精确类型/数组负仿射下标/标量指针解引用/ARM64 浮点↔整数转换修复）
 - `out/umamusume.runtime_skill_slice.rt65.dll`：rt65 切片生成的 .NET DLL
+- `out/umamusume.runtime_skill_slice.rt66.cs`：最新技能运行时切片（**0 NoteDecompilerIssue**，768/773 成功；HFA 返回/参数、栈结构体拷贝、别名与 System.Numerics 签名归一化；5 个既有固定点跳过方法仍在）
+- `out/umamusume.runtime_skill_slice.rt66.dll`：rt66 切片生成的 .NET DLL
 - `out/umamusume.skill_slice.t48.cs`：技能触发解析切片 t48
 - `out/umamusume.standalone_simulator.t48.cs`：StandaloneSimulator 切片 t48
 - `workbench/`：2026-12-21 主恢复线工作资源快照（UnCompress 全阶段 ISIL、IDISP trace、方法索引、原始 metadata/`.data`/中间表、补丁源码与已构建工具 tarball、环境与复现命令）
@@ -79,7 +81,8 @@ DOTNET_ROOT=/home/user/.dotnet PATH=/home/user/.dotnet:$PATH \
 
 ## 当前状态
 
-- 最新技能运行时切片 rt65：**2 个 `NoteDecompilerIssue`**（rt54 73 → rt56 36 → rt58 20 → rt59 17 → rt60 15 → rt65 2）。
+- 最新技能运行时切片 rt66：**0 个 `NoteDecompilerIssue`**（768/773 方法成功，5 个既有固定点跳过方法不在内；rt54 73 → rt56 36 → rt58 20 → rt59 17 → rt60 15 → rt65 2 → rt66 0）。
+- rt66 修复：嵌套值字段宽度 <=16、ARM64 HFA 返回/参数与隐藏返回缓冲区、Key 大结构体按值传参、整块栈结构体拷贝合并、`0x8E0AB4C -> System.Numerics.Vector3::Lerp` 未登记地址别名、栈槽 phi 标量→结构体优先、System.Numerics/UnityEngine 签名等价归一化。`GetPosition` 已可反编译并调用 `System.Numerics.Vector3.Lerp`，但仍有静态字段/栈字段 artifact 待清理（详见 `../docs/2026-12-22-rt66-hfa-alias.md`）。
 - rt60 修复：`uma719_lib._lookup_td` 命名空间基类优先 + metadata 190 个 `parentIndex` 补丁；stale MethodInfo 被前序调用 clobber 检查（`SkillEffectPool.CreatePool` 0 issue）；全量 old_gpnames 匹配 + metadata 方法返回/参数类型补丁（412 returns / 632 params，`SkillEffect.Initialize` 0 issue）；Cpp2IL 嵌套值类型字段路径下降（`SkillSEPlayer.UpdateDelayPlay` 0 issue，`_delayPlayInfo.CueName/IsEnable` 恢复）。
 - rt65 修复：字段加载精确类型覆盖 phi 污染（`SkillEffectPool.CreateDrawInMaskMaterials` 6 → 0，内联 `List.Add` 恢复）；ArrayRecovery 支持合并后的多定义临时寄存器与 `arr[len-1]` 负仿射下标（`SkillEffectPool.FindInfo` 1 → 0）；原始标量不再被当作字段基址（消除 `Int32.m_value` 误解析）；ARM64 `fcvtzs/scvtf/fcvt` 保留为显式 `ConvertToInt/ConvertToFloat`（`CourseLaneAnim.GetPosition` 7 → 1，`GetRotation` 不再产生 Unknown instruction）。
 - 当前清零：`SkillEffectPool.CreatePool`、`CreateDrawInMaskMaterials`、`FindInfo`、`CompressUtil.UnCompress`、`CompressUtil.Compress`、`ReceViewLegendReplay` 四方法、`Key.get_Rotation` / `Key.GetRotation`、`SkillEffect.Initialize`、`SkillSEPlayer.UpdateDelayPlay`；`SkillTriggerCreatorSimulate` 的 `Parse2Context` / `Str2Operator` / `CreateTriggerTagList` 已恢复。

@@ -581,7 +581,7 @@ index 0000000..85ede40
 +    }
 +}
 diff --git a/Cpp2IL.Core/Analysis/DeadCodeEliminator.cs b/Cpp2IL.Core/Analysis/DeadCodeEliminator.cs
-index a1ba8e3..883f454 100644
+index a1ba8e3..224e2f2 100644
 --- a/Cpp2IL.Core/Analysis/DeadCodeEliminator.cs
 +++ b/Cpp2IL.Core/Analysis/DeadCodeEliminator.cs
 @@ -1,3 +1,4 @@
@@ -599,7 +599,21 @@ index a1ba8e3..883f454 100644
      public static void Run(MethodAnalysisContext method) => Run(method.ControlFlowGraph!);
  
      public static void Run(ISILControlFlowGraph cfg)
-@@ -38,6 +42,19 @@ public static class DeadCodeEliminator
+@@ -30,6 +34,13 @@ public static class DeadCodeEliminator
+             changed = false;
+ 
+             var useCounts = CountUses(cfg);
++            var addressTakenStackSlots = new HashSet<int>();
++            foreach (var block in cfg.Blocks)
++                foreach (var instruction in block.Instructions)
++                    foreach (var operand in instruction.Operands)
++                        if (operand is AddressOf { Target: LocalVariable { Register: var reg } }
++                            && reg.Name.StartsWith("stack_", System.StringComparison.Ordinal))
++                            addressTakenStackSlots.Add(reg.Number);
+ 
+             foreach (var block in cfg.Blocks)
+             {
+@@ -38,11 +49,31 @@ public static class DeadCodeEliminator
                      if (!IsRemovable(instruction.OpCode))
                          continue;
  
@@ -619,6 +633,18 @@ index a1ba8e3..883f454 100644
                      // Only definitions of a register local are candidates. Stores have a memory or
                      // field destination (Destination is not a local) and are never dead.
                      if (instruction.Destination is not LocalVariable destination)
+                         continue;
+ 
++                    // Once any stack slot's address escapes, writes to neighbouring stack slots
++                    // can be chunks of the same aggregate (a 40-byte struct is stored as 16+16+8
++                    // chunks at -0x70/-0x60/-0x50); keep all stack-slot writes alive.
++                    if (destination.Register.Name.StartsWith("stack_", System.StringComparison.Ordinal)
++                        && addressTakenStackSlots.Count > 0)
++                        continue;
++
+                     if (useCounts.TryGetValue(destination, out var count) && count > 0)
+                         continue;
+ 
 diff --git a/Cpp2IL.Core/Analysis/DelegateInvokeRecovery.cs b/Cpp2IL.Core/Analysis/DelegateInvokeRecovery.cs
 index 1c00727..32bd136 100644
 --- a/Cpp2IL.Core/Analysis/DelegateInvokeRecovery.cs
@@ -943,6 +969,230 @@ index da2ade9..f668a21 100644
 +        return (size, maxAlign);
      }
  }
+diff --git a/Cpp2IL.Core/Analysis/HfaArgumentRecovery.cs b/Cpp2IL.Core/Analysis/HfaArgumentRecovery.cs
+new file mode 100644
+index 0000000..fef9873
+--- /dev/null
++++ b/Cpp2IL.Core/Analysis/HfaArgumentRecovery.cs
+@@ -0,0 +1,143 @@
++using System.Collections.Generic;
++using System.Linq;
++using Cpp2IL.Core.Graphs;
++using Cpp2IL.Core.ISIL;
++using Cpp2IL.Core.Model.Contexts;
++using Cpp2IL.Core.Utils;
++
++namespace Cpp2IL.Core.Analysis;
++
++/// <summary>
++/// ARM64 passes a homogeneous float aggregate (Vector3/Quaternion) by value in consecutive SIMD
++/// registers, one field per register. The lifter only emits the first register as the call
++/// argument; the remaining component moves are otherwise dead-code-eliminated. Rebuild a real
++/// struct value local from the component registers and replace the call operand with that local.
++/// </summary>
++public static class HfaArgumentRecovery
++{
++    public static void Run(MethodAnalysisContext method)
++    {
++        var cfg = method.ControlFlowGraph!;
++        var id = 0;
++
++        foreach (var block in cfg.Blocks.ToList())
++        {
++            for (var index = 0; index < block.Instructions.Count; index++)
++            {
++                var call = block.Instructions[index];
++                if (call.OpCode is not (OpCode.Call or OpCode.CallVoid))
++                    continue;
++                if (call.Operands.Count == 0)
++                    continue;
++                MethodAnalysisContext? callee = call.Operands[0] as MethodAnalysisContext;
++                if (callee == null && call.Operands[0] is Immediate immediate
++                    && method.AppContext.MethodsByAddress.TryGetValue(immediate.UnsignedValue, out var candidates)
++                    && candidates.Count > 0)
++                {
++                    callee = candidates[0];
++                    var mostArguments = -1;
++                    foreach (var candidate in candidates)
++                    {
++                        var arguments = candidate.Parameters.Count + (candidate.IsStatic ? 0 : 1);
++                        if (arguments > mostArguments)
++                        {
++                            mostArguments = arguments;
++                            callee = candidate;
++                        }
++                    }
++                }
++                if (callee == null)
++                    continue;
++
++                var paramStart = call.OpCode == OpCode.Call
++                    ? (callee.IsStatic ? 2 : 3)
++                    : (callee.IsStatic ? 1 : 2);
++
++                var inserted = new List<Instruction>();
++                for (var paramIndex = 0; paramIndex < callee.Parameters.Count; paramIndex++)
++                {
++                    var operandIndex = paramStart + paramIndex;
++                    if (operandIndex >= call.Operands.Count)
++                        break;
++                    if (call.Operands[operandIndex] is not LocalVariable firstComponent)
++                        continue;
++                    if (!TryGetFloatRegister(firstComponent.Register.Name, out var firstRegister))
++                        continue;
++
++                    var parameterType = callee.Parameters[paramIndex].ParameterType;
++                    var fields = HomogeneousFloatAggregate.ElementFields(parameterType);
++                    if (fields == null || fields.Count < 2 || fields.Count > 8 - firstRegister)
++                        continue;
++
++                    var components = new List<LocalVariable> { firstComponent };
++                    var missing = false;
++                    for (var fieldIndex = 1; fieldIndex < fields.Count; fieldIndex++)
++                    {
++                        var component = FindActiveRegisterLocal(block, index, "V" + (firstRegister + fieldIndex), new HashSet<Block>());
++                        if (component == null)
++                        {
++                            missing = true;
++                            break;
++                        }
++                        components.Add(component);
++                    }
++                    if (missing)
++                        continue;
++
++                    var tempName = "$hfa" + id++;
++                    var temp = new LocalVariable(tempName, new Register(null, tempName), parameterType);
++                    method.Locals.Add(temp);
++
++                    for (var fieldIndex = 0; fieldIndex < fields.Count; fieldIndex++)
++                    {
++                        var field = fields[fieldIndex];
++                        var offset = (int)(field.BackingData?.FieldOffset ?? fieldIndex * 4);
++                        inserted.Add(new Instruction(call.Index, OpCode.Move, new List<IOperand>
++                        {
++                            new FieldReference(field, temp, offset, 4),
++                            components[fieldIndex]
++                        }));
++                    }
++                    call.SetOperand(operandIndex, temp);
++                }
++
++                if (inserted.Count > 0)
++                {
++                    block.Instructions.InsertRange(index, inserted);
++                    index += inserted.Count;
++                }
++            }
++        }
++    }
++
++    private static bool TryGetFloatRegister(string name, out int number)
++    {
++        number = 0;
++        if (!name.StartsWith("V", System.StringComparison.Ordinal))
++            return false;
++        return int.TryParse(name.Substring(1), out number) && number >= 0 && number < 8;
++    }
++
++    private static LocalVariable? FindActiveRegisterLocal(Block block, int beforeIndex, string regName, HashSet<Block> visited)
++    {
++        if (!visited.Add(block))
++            return null;
++
++        for (var i = beforeIndex - 1; i >= 0; i--)
++        {
++            var instruction = block.Instructions[i];
++            if (instruction.Destination is LocalVariable destination
++                && destination.Register.Name == regName)
++                return destination;
++        }
++
++        foreach (var pred in block.Predecessors)
++        {
++            var result = FindActiveRegisterLocal(pred, pred.Instructions.Count, regName, visited);
++            if (result != null)
++                return result;
++        }
++
++        return null;
++    }
++}
+diff --git a/Cpp2IL.Core/Analysis/HfaReturnRecovery.cs b/Cpp2IL.Core/Analysis/HfaReturnRecovery.cs
+new file mode 100644
+index 0000000..cafb052
+--- /dev/null
++++ b/Cpp2IL.Core/Analysis/HfaReturnRecovery.cs
+@@ -0,0 +1,68 @@
++using System.Collections.Generic;
++using System.Linq;
++using Cpp2IL.Core.ISIL;
++using Cpp2IL.Core.Model.Contexts;
++using Cpp2IL.Core.Utils;
++
++namespace Cpp2IL.Core.Analysis;
++
++/// <summary>
++/// ARM64 returns a homogeneous float aggregate (Vector3, Quaternion) in consecutive SIMD
++/// registers V0..Vn-1. The call instruction itself conceptually produces one struct value, but the
++/// code after the call reads each component straight out of its own return register. The ARM64
++/// lifter marks those registers as implicit definitions of the call so SSA gives every post-call
++/// read a fresh version; this pass then materialises those values by loading the matching field
++/// from the call's struct result.
++/// </summary>
++public static class HfaReturnRecovery
++{
++    public static void Run(MethodAnalysisContext method)
++    {
++        foreach (var block in method.ControlFlowGraph!.Blocks)
++        {
++            for (var i = 0; i < block.Instructions.Count; i++)
++            {
++                var instruction = block.Instructions[i];
++                if (instruction.OpCode != OpCode.Call)
++                    continue;
++                if (instruction.Operands[0] is not MethodAnalysisContext callee)
++                    continue;
++
++                var fields = HomogeneousFloatAggregate.ElementFields(callee.ReturnType);
++                if (fields == null || instruction.Operands.Count < 2 || instruction.Operands[1] is not LocalVariable result)
++                    continue;
++
++                // Calls resolved after SSA construction did not get implicit-definition registers,
++                // so leave them alone instead of guessing their register flow.
++                if (instruction.ImplicitDefinitions.Count != fields.Count)
++                    continue;
++
++                result.Type ??= callee.ReturnType;
++
++                var inserts = new List<Instruction>();
++                for (var fieldIndex = 0; fieldIndex < fields.Count; fieldIndex++)
++                {
++                    var reg = instruction.ImplicitDefinitions[fieldIndex];
++                    var component = method.Locals.FirstOrDefault(l =>
++                        l.Register.Number == reg.Number && l.Register.Version == reg.Version);
++                    if (component == null)
++                        continue; // this return component is never read
++
++                    var field = fields[fieldIndex];
++                    var offset = (int)(field.BackingData?.FieldOffset ?? 0);
++                    inserts.Add(new Instruction(instruction.Index, OpCode.Move, new List<IOperand>
++                    {
++                        component,
++                        new FieldReference(field, result, offset, 4)
++                    }));
++                }
++
++                if (inserts.Count == 0)
++                    continue;
++
++                block.Instructions.InsertRange(i + 1, inserts);
++                i += inserts.Count;
++            }
++        }
++    }
++}
+\ No newline at end of file
 diff --git a/Cpp2IL.Core/Analysis/InjectedCheckRemover.cs b/Cpp2IL.Core/Analysis/InjectedCheckRemover.cs
 index ae10f0e..5329631 100644
 --- a/Cpp2IL.Core/Analysis/InjectedCheckRemover.cs
@@ -2185,7 +2435,7 @@ index 8e2bf1a..d087908 100644
  
      private static void RewriteBox(Instruction instruction)
 diff --git a/Cpp2IL.Core/Analysis/LocalVariables.cs b/Cpp2IL.Core/Analysis/LocalVariables.cs
-index 0c148d2..ccd4ef3 100644
+index 0c148d2..ebd8311 100644
 --- a/Cpp2IL.Core/Analysis/LocalVariables.cs
 +++ b/Cpp2IL.Core/Analysis/LocalVariables.cs
 @@ -1,3 +1,4 @@
@@ -2215,17 +2465,31 @@ index 0c148d2..ccd4ef3 100644
          SeedRuntimeClassTypes(method);
          SeedNewobjResults(method);
          SeedMethodInfoTypes(method);
-@@ -258,12 +265,330 @@ public static class LocalVariables
-             changed |= MetadataResolver.ResolveAmbiguousCalls(method);
-             changed |= MetadataResolver.ResolveVirtualCalls(method);
-             changed |= PropagateFromCallParameters(method);
-+            changed |= PropagateValueTypePartAliases(method);
-             changed |= MetadataResolver.ResolveFieldOffsets(method);
-             changed |= RgctxResolver.Run(method);
-             changed |= PropagateStaticFieldStorage(method);
-             changed |= TypeAddressedLocals(method);
-             changed |= PropagateTypesOnce(method);
-         }
+@@ -254,16 +261,446 @@ public static class LocalVariables
+                 throw new DecompilerException($"Type and field resolution not settling! (looped {MaxTypePropagationLoopCount} times)");
+ 
+             changed = false;
+-            changed |= MetadataResolver.ResolveCallsViaMethodInfo(method);
+-            changed |= MetadataResolver.ResolveAmbiguousCalls(method);
+-            changed |= MetadataResolver.ResolveVirtualCalls(method);
+-            changed |= PropagateFromCallParameters(method);
+-            changed |= MetadataResolver.ResolveFieldOffsets(method);
+-            changed |= RgctxResolver.Run(method);
+-            changed |= PropagateStaticFieldStorage(method);
+-            changed |= TypeAddressedLocals(method);
+-            changed |= PropagateTypesOnce(method);
++            var f1 = MetadataResolver.ResolveCallsViaMethodInfo(method);
++            var f2 = MetadataResolver.ResolveAmbiguousCalls(method);
++            var f3 = MetadataResolver.ResolveVirtualCalls(method);
++            var f4 = PropagateFromCallParameters(method);
++            var f5 = PropagateValueTypePartAliases(method);
++            var f6 = MetadataResolver.ResolveFieldOffsets(method);
++            var f7 = RgctxResolver.Run(method);
++            var f8 = PropagateStaticFieldStorage(method);
++            var f9 = TypeAddressedLocals(method);
++            var f10 = PropagateTypesOnce(method);
++            changed = f1 || f2 || f3 || f4 || f5 || f6 || f7 || f8 || f9 || f10;
++        }
 +
 +        RecoverValueTypeParameterFields(method);
 +        RecoverStackStructFields(method);
@@ -2383,7 +2647,7 @@ index 0c148d2..ccd4ef3 100644
 +            if (negative) text = text.Substring(1);
 +            var value = Convert.ToInt32(text, 16);
 +            return negative ? -value : value;
-+        }
+         }
 +        catch { return null; }
 +    }
 +
@@ -2543,10 +2807,133 @@ index 0c148d2..ccd4ef3 100644
 +                }
 +            }
 +        }
++
++        CollapseWholeStructStackCopies(method);
++    }
++
++    // ARM64 copies a struct into an address-taken stack slot in 16-byte chunks. The leading SIMD
++    // chunk is resolved as a whole-struct field load and typed as S, while the remaining chunks are
++    // mapped to individual fields of that same stack local. If the leading chunk is the whole field
++    // copy `whole = src.field`, the tail field writes are just duplicate bytes of the same field.
++    // Drop those tails and assign the address-taken base slot from the whole copy so AddressOf(base)
++    // observes the complete struct rather than a default/partial one.
++    private static void CollapseWholeStructStackCopies(MethodAnalysisContext method)
++    {
++        var cfg = method.ControlFlowGraph!;
++        var instructions = cfg.Instructions;
++        var defOf = new Dictionary<LocalVariable, Instruction>();
++        foreach (var ins in instructions)
++            if (ins.Destination is LocalVariable def && !defOf.ContainsKey(def))
++                defOf[def] = ins;
++
++        var pointerSize = method.AppContext.Binary.PointerSizeBytes;
++        foreach (var copy in instructions.ToList())
++        {
++            if (copy.OpCode != OpCode.Move || copy.Operands.Count < 2)
++                continue;
++            if (copy.Operands[0] is not LocalVariable whole || copy.Operands[1] is not LocalVariable sourceLocal)
++                continue;
++            if (whole.Type is not { IsValueType: true } structType
++                || sourceLocal.Type == null || sourceLocal.Type.FullName != structType.FullName
++                || !whole.Register.Name.StartsWith("stack_", System.StringComparison.Ordinal))
++                continue;
++            if (!defOf.TryGetValue(sourceLocal, out var sourceDef) || sourceDef.OpCode != OpCode.Move
++                || sourceDef.Operands.Count < 2 || sourceDef.Operands[1] is not FieldReference sourceField)
++                continue;
++
++            var baseLocal = method.Locals.FirstOrDefault(l =>
++                l.Register.Name == whole.Register.Name && l.Register.Version == -1
++                && l.Type?.FullName == structType.FullName);
++            if (baseLocal == null || ReferenceEquals(baseLocal, whole))
++                continue;
++            if (!instructions.Any(ins => ins.Operands.Any(o => o is AddressOf { Target: LocalVariable target } && ReferenceEquals(target, baseLocal))))
++                continue;
++
++            var fieldSize = TypeSizes.UnboxedSize(sourceField.Field.FieldType, pointerSize);
++            if (fieldSize == 0)
++                fieldSize = GenericInstanceFieldLayout.GetValueTypeSize(sourceField.Field.FieldType, pointerSize);
++            if (fieldSize <= 0 || fieldSize > int.MaxValue)
++                continue;
++
++            var droppedAny = false;
++            foreach (var store in instructions.ToList())
++            {
++                if (store.OpCode != OpCode.Move || store.Operands.Count < 2)
++                    continue;
++                if (store.Operands[0] is not FieldReference dstField || !ReferenceEquals(dstField.Local, whole))
++                    continue;
++
++                Instruction? load = null;
++                var srcOperand = store.Operands[1];
++                if (srcOperand is LocalVariable srcLocal
++                    && defOf.TryGetValue(srcLocal, out var candidate)
++                    && candidate.OpCode == OpCode.Move && candidate.Operands.Count >= 2)
++                {
++                    load = candidate;
++                    srcOperand = candidate.Operands[1];
++                }
++
++                if (!IsStructChunkOfSource(srcOperand, sourceField, (int)fieldSize))
++                    continue;
++
++                store.OpCode = OpCode.Nop;
++                store.SetOperands();
++                if (load != null && load.Operands[0] is LocalVariable loaded
++                    && !instructions.Any(i => i.Operands.Any(o => o is LocalVariable used && ReferenceEquals(used, loaded))))
++                {
++                    load.OpCode = OpCode.Nop;
++                    load.SetOperands();
++                }
++                droppedAny = true;
++            }
++
++            if (!droppedAny)
++                continue;
++
++            var assignment = new Instruction(copy.Index, OpCode.Move, new List<IOperand> { baseLocal, whole });
++            foreach (var block in cfg.Blocks)
++            {
++                var idx = block.Instructions.IndexOf(copy);
++                if (idx < 0) continue;
++                block.Instructions.Insert(idx + 1, assignment);
++                break;
++            }
++        }
++    }
++
++    private static bool IsStructChunkOfSource(IOperand operand, FieldReference sourceField, int fieldSize)
++    {
++        if (operand is FieldReference field)
++        {
++            var width = field.Width > 0 ? field.Width : 8;
++            return ReferenceEquals(field.Local, sourceField.Local)
++                && field.Offset >= sourceField.Offset
++                && field.Offset + width <= sourceField.Offset + fieldSize;
++        }
++        if (operand is MemoryOperand memory && ReferenceEquals(memory.Base, sourceField.Local)
++            && memory.Index == null && memory.Scale == 0)
++        {
++            var width = memory.Width > 0 ? memory.Width : 8;
++            return memory.Addend >= sourceField.Offset
++                && memory.Addend + width <= sourceField.Offset + fieldSize;
++        }
++        return false;
      }
  
      // A type-metadata global load (Move local, typeof(T)) puts the runtime class pointer for T into
-@@ -383,6 +708,18 @@ public static class LocalVariables
+@@ -372,6 +809,11 @@ public static class LocalVariables
+         return changed;
+     }
+ 
++    private static bool IsScalarPrimitive(TypeAnalysisContext? type) => type?.FullName is
++        "System.Boolean" or "System.Byte" or "System.SByte" or "System.Int16" or "System.UInt16"
++        or "System.Int32" or "System.UInt32" or "System.Int64" or "System.UInt64"
++        or "System.Single" or "System.Double" or "System.Char" or "System.IntPtr" or "System.UIntPtr";
++
+     // Fills in a local's type only when it is currently unknown, keeping propagation monotonic (a
+     // type, once set, is never changed) so the fixpoint terminates. Returns whether it set anything.
+     private static bool SetTypeIfUnknown(LocalVariable local, TypeAnalysisContext? type)
+@@ -383,6 +825,18 @@ public static class LocalVariables
          return true;
      }
  
@@ -2565,7 +2952,7 @@ index 0c148d2..ccd4ef3 100644
      private static bool PropagateStaticFieldStorage(MethodAnalysisContext method)
      {
          var staticFieldsOffset = method.AppContext.Binary.is32Bit ? StaticFieldsOffset32 : StaticFieldsOffset64;
-@@ -410,6 +747,11 @@ public static class LocalVariables
+@@ -410,6 +864,11 @@ public static class LocalVariables
      }
  
      // A single propagation sweep over every move and phi. Returns whether it filled in any type.
@@ -2577,7 +2964,7 @@ index 0c148d2..ccd4ef3 100644
      private static bool PropagateTypesOnce(MethodAnalysisContext method)
      {
          var changed = false;
-@@ -419,18 +761,27 @@ public static class LocalVariables
+@@ -419,18 +878,27 @@ public static class LocalVariables
              switch (instruction.OpCode)
              {
                  case OpCode.Move:
@@ -2608,7 +2995,7 @@ index 0c148d2..ccd4ef3 100644
                      or OpCode.ShiftLeft or OpCode.ShiftRight:
                      changed |= PropagateIntegerResult(instruction, method);
                      break;
-@@ -469,12 +820,39 @@ public static class LocalVariables
+@@ -469,12 +937,39 @@ public static class LocalVariables
          return SetTypeIfUnknown(destination, floatType);
      }
  
@@ -2648,7 +3035,7 @@ index 0c148d2..ccd4ef3 100644
          for (var i = 1; i < instruction.Operands.Count; i++)
              if (IntegerResultType(instruction.Operands[i], method) is { } integerType)
                  return SetTypeIfUnknown(destination, integerType);
-@@ -510,8 +888,9 @@ public static class LocalVariables
+@@ -510,8 +1005,9 @@ public static class LocalVariables
              _ => null,
          };
  
@@ -2659,7 +3046,7 @@ index 0c148d2..ccd4ef3 100644
          var destination = move.Operands[0];
          var source = move.Operands[1];
  
-@@ -519,14 +898,30 @@ public static class LocalVariables
+@@ -519,14 +1015,33 @@ public static class LocalVariables
          if (destination is LocalVariable destLocal && source is LocalVariable sourceLocal)
              return SetTypeIfUnknown(destLocal, sourceLocal.Type) || SetTypeIfUnknown(sourceLocal, destLocal.Type);
  
@@ -2681,18 +3068,23 @@ index 0c148d2..ccd4ef3 100644
 +
          // Move local, field: a field load types its result with the field's type. This is the edge
          // that lets the loaded value go on to be the base of a further field access.
-         if (destination is LocalVariable loadDest && source is FieldReference loadField)
+-        if (destination is LocalVariable loadDest && source is FieldReference loadField)
 -            return SetTypeIfUnknown(loadDest, loadField.Field.FieldType);
++        // A narrower load from a struct field (e.g. ldr x8 from Vector3.zero) is only one chunk
++        // of the struct, not the whole value; typing it as Vector3 would fight the int store that
++        // consumes the chunk and make the propagation fixpoint oscillate.
++        if (destination is LocalVariable loadDest && source is FieldReference loadField && CoversWholeField(loadField, method))
 +            return SetTypeExact(loadDest, loadField.Field.FieldType);
  
          // Move field, local: a field store types the stored value with the field's type.
-         if (destination is FieldReference storeField && source is LocalVariable storeSource)
+-        if (destination is FieldReference storeField && source is LocalVariable storeSource)
 -            return SetTypeIfUnknown(storeSource, storeField.Field.FieldType);
++        if (destination is FieldReference storeField && source is LocalVariable storeSource && CoversWholeField(storeField, method))
 +            return SetTypeExact(storeSource, storeField.Field.FieldType);
  
          // An element of T[] is a T, whether we loaded it (reference arrays) or only computed its address
          if (destination is LocalVariable { Type: null } elementDest
-@@ -547,6 +942,12 @@ public static class LocalVariables
+@@ -547,9 +1062,35 @@ public static class LocalVariables
              && !baseType.IsValueType)
              return SetTypeIfUnknown(klassDest, new RuntimeClassTypeAnalysisContext(baseType, baseType.DeclaringAssembly));
  
@@ -2705,6 +3097,99 @@ index 0c148d2..ccd4ef3 100644
          return false;
      }
  
++
++    private static bool CoversWholeField(FieldReference reference, MethodAnalysisContext method)
++    {
++        var fieldType = reference.Field.FieldType;
++        if (fieldType == null || !fieldType.IsValueType)
++            return true;
++
++        var pointerSize = method.AppContext.Binary.PointerSizeBytes;
++        var size = TypeSizes.UnboxedSize(fieldType, pointerSize);
++        if (size == 0)
++            size = GenericInstanceFieldLayout.GetValueTypeSize(fieldType, pointerSize);
++        if (size <= 0 || reference.Width == 0)
++            return true;
++
++        // A 16-byte SIMD load is how ARM64 starts a struct copy in this codebase; the remaining
++        // chunks are handled by the struct-copy passes, so let the leading chunk carry the
++        // aggregate type (larger than 16 bytes). Narrow 8-byte scalar chunks still must not.
++        return reference.Width >= size || reference.Width >= 16;
++    }
++
+     // A phi is a copy from each predecessor's value, so types flow both ways across it - mirroring
+     // the bidirectional Move copies it decays into once SSA is destroyed.
+     private static bool PropagatePhi(Instruction phi)
+@@ -559,17 +1100,28 @@ public static class LocalVariables
+ 
+         var changed = false;
+ 
+-        // Forward: an untyped phi result takes the type of any typed input.
+-        if (destination.Type == null)
++        // Forward: a phi result takes a typed input's type. If inputs disagree because a stack slot
++        // is zero-initialised as a scalar on one edge and holds a struct on another, the struct type
++        // is the real storage type (the scalar is only its first word), so prefer it over the primitive.
++        if (destination.Type == null || (IsScalarPrimitive(destination.Type) && destination.Register.Name.StartsWith("stack_", System.StringComparison.Ordinal)))
+         {
++            TypeAnalysisContext? chosen = destination.Type;
+             for (var i = 1; i < phi.Operands.Count; i++)
+             {
+-                if (phi.Operands[i] is LocalVariable { Type: { } inputType })
++                if (phi.Operands[i] is not LocalVariable { Type: { } inputType })
++                    continue;
++                if (chosen == null || (IsScalarPrimitive(chosen) && inputType.IsValueType && !IsScalarPrimitive(inputType)))
+                 {
+-                    changed = SetTypeIfUnknown(destination, inputType);
+-                    break;
++                    chosen = inputType;
++                    if (!IsScalarPrimitive(inputType))
++                        break;
+                 }
+             }
++            if (chosen != null && destination.Type?.FullName != chosen.FullName)
++            {
++                destination.Type = chosen;
++                changed = true;
++            }
+         }
+ 
+         // Backward: a typed phi result types each of its still-untyped inputs.
+@@ -672,6 +1224,16 @@ public static class LocalVariables
+                     continue;
+                 }
+ 
++                // A value type larger than two registers (e.g. Key, 40 bytes) is passed by the ARM64
++                // ABI as a pointer to a caller-made copy, which is modelled as AddressOf(local). The
++                // addressed local is the real Key value, not a ByRef parameter.
++                if (parameterType is not ByRefTypeAnalysisContext && parameterType.IsValueType
++                    && Addressed(instruction.Operands[i]) is { } byValueTarget)
++                {
++                    changed |= SetTypeIfUnknown(byValueTarget, parameterType);
++                    continue;
++                }
++
+                 if (instruction.Operands[i] is LocalVariable local)
+                     changed |= SetTypeIfUnknown(local, parameterType);
+             }
+@@ -716,9 +1278,18 @@ public static class LocalVariables
+     private static void PropagateFromReturn(MethodAnalysisContext method)
+     {
+         var returns = method.ControlFlowGraph!.Instructions.Where(i => i.OpCode == OpCode.Return);
++        var hfaFields = HomogeneousFloatAggregate.ElementFields(method.ReturnType);
+ 
+         foreach (var instruction in returns)
+         {
++            if (hfaFields != null && instruction.Operands.Count == hfaFields.Count)
++            {
++                for (var i = 0; i < hfaFields.Count; i++)
++                    if (instruction.Operands[i] is LocalVariable component)
++                        component.Type = hfaFields[i].FieldType;
++                continue;
++            }
++
+             if (instruction.Operands.Count == 1 && instruction.Operands[0] is LocalVariable local)
+                 local.Type = method.ReturnType;
+         }
 diff --git a/Cpp2IL.Core/Analysis/MetadataInitGuardRemover.cs b/Cpp2IL.Core/Analysis/MetadataInitGuardRemover.cs
 index dd78ec8..68e1fd5 100644
 --- a/Cpp2IL.Core/Analysis/MetadataInitGuardRemover.cs
@@ -2744,7 +3229,7 @@ index dd78ec8..68e1fd5 100644
          // Either successor could be the init entry; the other is then the merge.
          var first = guard.Successors[0];
 diff --git a/Cpp2IL.Core/Analysis/MetadataResolver.cs b/Cpp2IL.Core/Analysis/MetadataResolver.cs
-index de03988..afb310c 100644
+index de03988..10848a5 100644
 --- a/Cpp2IL.Core/Analysis/MetadataResolver.cs
 +++ b/Cpp2IL.Core/Analysis/MetadataResolver.cs
 @@ -67,6 +67,7 @@ public static class MetadataResolver
@@ -2922,7 +3407,7 @@ index de03988..afb310c 100644
 +                    // value-type field layout and build an access chain instead of leaving the
 +                    // load unmanaged. Only do this for scalar-width accesses; wider SIMD copies of
 +                    // a struct are not a single field access.
-+                    if (memory.Width <= 8)
++                    if (memory.Width <= 16)
 +                    {
 +                        var chain = FindNestedFieldPath(owner, (int)memory.Addend, 0, []);
 +                        if (chain is { Count: >= 2 })
@@ -3061,7 +3546,19 @@ index de03988..afb310c 100644
      private static void ResolveCalls(MethodAnalysisContext method)
      {
          foreach (var block in method.ControlFlowGraph!.Blocks)
-@@ -231,7 +440,9 @@ public static class MetadataResolver
+@@ -227,11 +436,21 @@ public static class MetadataResolver
+             //Non-key function call. Try to find a single match
+             if (!method.AppContext.MethodsByAddress.TryGetValue(target, out var targetMethods))
+             {
++                if (NativeMethodAliasRecovery.TryResolve(method.AppContext, target) is { } aliasMethod)
++                {
++                    callInstruction.SetOperand(0, aliasMethod);
++                    aliasMethod.AppContext.InstructionSet.CallingConventionResolver?.RemapRawArguments(callInstruction, aliasMethod);
++                    TryUseHiddenReturnBuffer(method, callInstruction, aliasMethod);
++                    continue;
++                }
++
+                 // Not a managed method at all. It may be one of the runtime helpers built around an exception
                  // type, which either throw it themselves or build it and hand it back for the caller to raise.
                  if (ThrowHelperRecovery.GetThrownException(method.AppContext, target) is { } thrown)
                  {
@@ -3072,7 +3569,7 @@ index de03988..afb310c 100644
                      {
                          callInstruction.OpCode = OpCode.Newobj;
                          callInstruction.SetOperands(produced, thrown);
-@@ -240,11 +451,18 @@ public static class MetadataResolver
+@@ -240,11 +459,18 @@ public static class MetadataResolver
                      {
                          callInstruction.OpCode = OpCode.Throw;
                          callInstruction.SetOperands(thrown);
@@ -3091,7 +3588,7 @@ index de03988..afb310c 100644
                  // Otherwise it may be one of the raisers, which throw the exception they are given
                  var raisedIndex = callInstruction.OpCode == OpCode.CallVoid ? 1 : 2;
  
-@@ -254,6 +472,7 @@ public static class MetadataResolver
+@@ -254,6 +480,7 @@ public static class MetadataResolver
  
                      callInstruction.OpCode = OpCode.Throw;
                      callInstruction.SetOperands(raised);
@@ -3099,7 +3596,7 @@ index de03988..afb310c 100644
                  }
  
                  continue;
-@@ -263,8 +482,16 @@ public static class MetadataResolver
+@@ -263,8 +490,16 @@ public static class MetadataResolver
              if (targetMethods is not [{ } singleTargetMethod])
                  continue;
  
@@ -3116,7 +3613,7 @@ index de03988..afb310c 100644
          }
  
          method.ControlFlowGraph.MergeCallBlocks();
-@@ -303,6 +530,7 @@ public static class MetadataResolver
+@@ -303,6 +538,7 @@ public static class MetadataResolver
                  var preferred = PreferredOf(candidates);
                  instruction.SetOperand(0, preferred);
                  preferred.AppContext.InstructionSet.CallingConventionResolver?.RemapRawArguments(instruction, preferred);
@@ -3124,7 +3621,7 @@ index de03988..afb310c 100644
                  changed = true;
                  continue;
              }
-@@ -316,7 +544,8 @@ public static class MetadataResolver
+@@ -316,7 +552,8 @@ public static class MetadataResolver
              // Handle methods with shared bodies
              var match = default(MethodAnalysisContext);
  
@@ -3134,7 +3631,7 @@ index de03988..afb310c 100644
              {
                  var matches = candidates.Where(c => !c.IsStatic && IsSameType(c.DeclaringType, type)).ToList();
  
-@@ -334,6 +563,7 @@ public static class MetadataResolver
+@@ -334,6 +571,7 @@ public static class MetadataResolver
  
              instruction.SetOperand(0, match);
              match.AppContext.InstructionSet.CallingConventionResolver?.RemapRawArguments(instruction, match);
@@ -3142,7 +3639,7 @@ index de03988..afb310c 100644
              changed = true;
          }
  
-@@ -436,6 +666,7 @@ public static class MetadataResolver
+@@ -436,6 +674,7 @@ public static class MetadataResolver
  
              instruction.SetOperand(0, constructor);
              constructor.AppContext.InstructionSet.CallingConventionResolver?.RemapRawArguments(instruction, constructor);
@@ -3150,7 +3647,7 @@ index de03988..afb310c 100644
              changed = true;
          }
  
-@@ -494,7 +725,9 @@ public static class MetadataResolver
+@@ -494,7 +733,9 @@ public static class MetadataResolver
      {
          var changed = false;
  
@@ -3161,7 +3658,7 @@ index de03988..afb310c 100644
          {
              if (!instruction.IsCall)
                  continue;
-@@ -506,7 +739,6 @@ public static class MetadataResolver
+@@ -506,7 +747,6 @@ public static class MetadataResolver
              if (GetMethodInfoArgument(instruction) is not { RepresentedMethod: { } representedMethod })
                  //No MethodInfo to work with
                  continue;
@@ -3169,7 +3666,7 @@ index de03988..afb310c 100644
              if (!method.AppContext.MethodsByAddress.TryGetValue(target.UnsignedValue, out var candidates))
              {
                  // Some shared generic bodies aren't in the address map at all (todo investigate?).
-@@ -524,28 +756,132 @@ public static class MetadataResolver
+@@ -524,28 +764,132 @@ public static class MetadataResolver
                      || AsMethodInfo(instruction.Operands[hiddenParamIndex]) == null)
                      continue;
  
@@ -3306,7 +3803,7 @@ index de03988..afb310c 100644
      // Offset of Il2CppClass::vtable, VirtualInvokeData entries of {methodPtr, MethodInfo*}.
      // TODO this is almost certainly not correct on every version
      private const long VTableOffset64 = 0x138;
-@@ -591,6 +927,7 @@ public static class MetadataResolver
+@@ -591,6 +935,7 @@ public static class MetadataResolver
              instruction.OpCode = OpCode.Call; // same operand layout as IndirectCall, and we've resolved it now
              instruction.SetOperand(0, resolved);
              resolved.AppContext.InstructionSet.CallingConventionResolver?.RemapRawArguments(instruction, resolved);
@@ -3314,7 +3811,7 @@ index de03988..afb310c 100644
  
              // the MethodInfo field is also the same method, name it, for cleanliness and so it can
              // serve as a hidden final parameter if needed
-@@ -626,7 +963,8 @@ public static class MetadataResolver
+@@ -626,7 +971,8 @@ public static class MetadataResolver
              return implementation;
  
          // an abstract method has no implementation, try to resolve it
@@ -3324,6 +3821,71 @@ index de03988..afb310c 100644
          {
              if (declarer.Methods.FirstOrDefault(m => m.Definition?.slot == slot) is { } declaration)
                  return declaration;
+diff --git a/Cpp2IL.Core/Analysis/NativeMethodAliasRecovery.cs b/Cpp2IL.Core/Analysis/NativeMethodAliasRecovery.cs
+new file mode 100644
+index 0000000..7fed9b7
+--- /dev/null
++++ b/Cpp2IL.Core/Analysis/NativeMethodAliasRecovery.cs
+@@ -0,0 +1,59 @@
++using System;
++using System.Collections.Generic;
++using System.Linq;
++using Cpp2IL.Core.Model.Contexts;
++
++namespace Cpp2IL.Core.Analysis;
++
++/// <summary>
++/// Resolves native call targets that are not present in the metadata method-pointer table but are
++/// compiler-generated copies/clones of a metadata method. These show up in stripped IL2CPP binaries
++/// after LTO/outlining (same managed ABI and semantics, no managed MethodDef entry). The built-in
++/// entries are tied to the verified 719 input; additional entries can be supplied through
++/// CPP2IL_NATIVE_ALIASES="0xADDR=Namespace.Type::Method;..." for other binaries.
++/// </summary>
++public static class NativeMethodAliasRecovery
++{
++    private static readonly Dictionary<ulong, string> BuiltInAliases = new()
++    {
++        // 0x8E0AB4C is a compiler-emitted duplicate of System.Numerics.Vector3.Lerp:
++        // 7-float HFA args (two Vector3 + float), Vector3 HFA return in S0..S2, constructs
++        // System.Numerics.Vector3 via 0x73091F0/0x73091FC, called only by CourseLaneAnim.GetPosition.
++        [0x8E0AB4CUL] = "System.Numerics.Vector3::Lerp",
++    };
++
++    private static readonly Dictionary<ulong, string> Aliases = LoadAliases();
++
++    private static Dictionary<ulong, string> LoadAliases()
++    {
++        var result = new Dictionary<ulong, string>(BuiltInAliases);
++        var env = Environment.GetEnvironmentVariable("CPP2IL_NATIVE_ALIASES");
++        if (string.IsNullOrWhiteSpace(env))
++            return result;
++
++        foreach (var entry in env.Split(new[] { ';' }, StringSplitOptions.RemoveEmptyEntries))
++        {
++            var eq = entry.IndexOf('=');
++            if (eq <= 0 || !ulong.TryParse(entry.Substring(0, eq).Trim(), out var address))
++                continue;
++
++            result[address] = entry.Substring(eq + 1).Trim();
++        }
++
++        return result;
++    }
++
++    public static MethodAnalysisContext? TryResolve(ApplicationAnalysisContext context, ulong target)
++    {
++        if (!Aliases.TryGetValue(target, out var name))
++            return null;
++
++        var split = name.Split(new[] { "::" }, StringSplitOptions.None);
++        if (split.Length != 2)
++            return null;
++
++        return context.MethodsByAddress.Values
++            .SelectMany(methods => methods)
++            .FirstOrDefault(m => m.DeclaringType.FullName == split[0] && m.Name == split[1]);
++    }
++}
 diff --git a/Cpp2IL.Core/Analysis/Simplifier.cs b/Cpp2IL.Core/Analysis/Simplifier.cs
 index b266486..a66257a 100644
 --- a/Cpp2IL.Core/Analysis/Simplifier.cs
@@ -3393,6 +3955,45 @@ index b266486..a66257a 100644
                          // A local with several definitions is not in SSA form, so its value at a join
                          // depends on the path taken; don't carry this definition across that join.
                          var stopAtJoins = definitionCounts.TryGetValue(local, out var defs) && defs > 1;
+diff --git a/Cpp2IL.Core/Analysis/SsaForm.cs b/Cpp2IL.Core/Analysis/SsaForm.cs
+index 5ba03f7..7a48627 100644
+--- a/Cpp2IL.Core/Analysis/SsaForm.cs
++++ b/Cpp2IL.Core/Analysis/SsaForm.cs
+@@ -109,6 +109,14 @@ public class SsaForm
+                 continuePastBlock = false;
+                 return false;
+             }
++
++            foreach (var implicitDef in instruction.ImplicitDefinitions)
++            {
++                if (implicitDef.Number != register.Number)
++                    continue;
++                continuePastBlock = false;
++                return false;
++            }
+         }
+ 
+         return false;
+@@ -150,6 +158,9 @@ public class SsaForm
+         if (instruction.ImplicitDefinition is { } clobbered)
+             yield return clobbered;
+ 
++        foreach (var implicitDef in instruction.ImplicitDefinitions)
++            yield return implicitDef;
++
+         foreach (var operand in instruction.Operands)
+         {
+             if (operand is Register register)
+@@ -277,6 +288,9 @@ public class SsaForm
+                 if (instruction.ImplicitDefinition is { } clobbered)
+                     instruction.ImplicitDefinition = NewName(clobbered, definedHere);
+ 
++                for (var i = 0; i < instruction.ImplicitDefinitions.Count; i++)
++                    instruction.ImplicitDefinitions[i] = NewName(instruction.ImplicitDefinitions[i], definedHere);
++
+                 for (var i = 0; i < instruction.Operands.Count; i++)
+                 {
+                     // Taking a slot's address lets the callee assign it, so the slot stops holding anything that reached this point, UNLESS
 diff --git a/Cpp2IL.Core/Analysis/SsaSimplifier.cs b/Cpp2IL.Core/Analysis/SsaSimplifier.cs
 index 239f4c9..573d386 100644
 --- a/Cpp2IL.Core/Analysis/SsaSimplifier.cs
@@ -3700,10 +4301,21 @@ index 0000000..e0c333d
 +    }
 +}
 diff --git a/Cpp2IL.Core/Graphs/ISILControlFlowGraph.cs b/Cpp2IL.Core/Graphs/ISILControlFlowGraph.cs
-index 45bb262..3ede362 100644
+index 45bb262..de89b43 100644
 --- a/Cpp2IL.Core/Graphs/ISILControlFlowGraph.cs
 +++ b/Cpp2IL.Core/Graphs/ISILControlFlowGraph.cs
-@@ -278,6 +278,40 @@ public class ISILControlFlowGraph
+@@ -265,6 +265,10 @@ public class ISILControlFlowGraph
+                 if (instruction.ImplicitDefinition is { } clobbered && !def.Contains(clobbered))
+                     def.Add(clobbered);
+ 
++                foreach (var implicitDef in instruction.ImplicitDefinitions)
++                    if (!def.Contains(implicitDef))
++                        def.Add(implicitDef);
++
+                 if (clobberingAddressTakes?.Contains(instruction) == true)
+                 {
+                     foreach (var operand in instruction.Operands)
+@@ -278,6 +282,40 @@ public class ISILControlFlowGraph
          }
      }
  
@@ -3766,10 +4378,22 @@ index c6546eb..771eb81 100644
      public override string ToString() => $"{Local.Name}.{Field.Name} ({Field.FieldType.FullName})";
  }
 diff --git a/Cpp2IL.Core/ISIL/Instruction.cs b/Cpp2IL.Core/ISIL/Instruction.cs
-index 7f9bdce..f0148ec 100644
+index 7f9bdce..551cc48 100644
 --- a/Cpp2IL.Core/ISIL/Instruction.cs
 +++ b/Cpp2IL.Core/ISIL/Instruction.cs
-@@ -92,6 +92,8 @@ public class Instruction : IOperand
+@@ -31,6 +31,11 @@ public class Instruction : IOperand
+     // Exists to clear the return register after a CallVoid, basically.
+     public Register? ImplicitDefinition;
+ 
++    // Additional registers defined by this instruction beyond Destination. ARM64 HFA returns come
++    // back in consecutive SIMD registers (Vector3 in V0..V2, Quaternion in V0..V3), so the other
++    // return registers need to be versioned as definitions at the call site just like Destination.
++    public List<Register> ImplicitDefinitions = new();
++
+     public bool IsFallThrough =>
+         OpCode switch
+         {
+@@ -92,6 +97,8 @@ public class Instruction : IOperand
          switch (OpCode)
          {
              case OpCode.Move:
@@ -3778,7 +4402,7 @@ index 7f9bdce..f0148ec 100644
              case OpCode.Phi:
              case OpCode.Add:
              case OpCode.Subtract:
-@@ -149,7 +151,7 @@ public class Instruction : IOperand
+@@ -149,7 +156,7 @@ public class Instruction : IOperand
      {
          var sources = OpCode switch
          {
@@ -3787,7 +4411,18 @@ index 7f9bdce..f0148ec 100644
                  or OpCode.ShiftStack or OpCode.Not or OpCode.Negate
                  or OpCode.Newobj
                  => [_operands[1]],
-@@ -224,7 +226,7 @@ public class Instruction : IOperand
+@@ -176,8 +183,8 @@ public class Instruction : IOperand
+             _ => []
+         };
+ 
+-        if (OpCode == OpCode.Return && _operands.Count == 1)
+-            sources.Add(_operands[0]);
++        if (OpCode == OpCode.Return && _operands.Count > 0)
++            sources.AddRange(_operands);
+ 
+         if (constantsOnly)
+             sources = sources.Where(o => !IsConstantValue(o)).ToList();
+@@ -224,7 +231,7 @@ public class Instruction : IOperand
          operand switch
          {
              Register or StackOffset or LocalVariable => false,
@@ -3848,10 +4483,18 @@ index b2cb5e9..074ffa0 100644
      Phi,
  
 diff --git a/Cpp2IL.Core/IlGenerator.cs b/Cpp2IL.Core/IlGenerator.cs
-index 8562038..1422caf 100644
+index 8562038..888079d 100644
 --- a/Cpp2IL.Core/IlGenerator.cs
 +++ b/Cpp2IL.Core/IlGenerator.cs
-@@ -125,6 +125,10 @@ public static class IlGenerator
+@@ -8,6 +8,7 @@ using AsmResolver.PE.DotNet.Cil;
+ using Cpp2IL.Core.Graphs;
+ using Cpp2IL.Core.ISIL;
+ using Cpp2IL.Core.Model.Contexts;
++using Cpp2IL.Core.Utils;
+ using Cpp2IL.Core.Utils.AsmResolver;
+ 
+ namespace Cpp2IL.Core;
+@@ -125,6 +126,10 @@ public static class IlGenerator
          body.Instructions.Add(CilOpCodes.Ldstr, "-------------------------------------------------------------------------");
          body.Instructions.Add(CilOpCodes.Call, _importer!.ImportMethod(_writeLine!)); */
  
@@ -3862,7 +4505,7 @@ index 8562038..1422caf 100644
          // Generate IL
          Dictionary<Instruction, List<CilInstruction>> instructionMap = [];
          Dictionary<Block, CilInstruction> blockEntryMap = [];
-@@ -288,10 +292,21 @@ public static class IlGenerator
+@@ -288,10 +293,21 @@ public static class IlGenerator
                  break;
  
              case OpCode.Move:
@@ -3885,7 +4528,7 @@ index 8562038..1422caf 100644
  
                      LoadOperand(instruction.Operands[1], method, locals, writeLine, field.Field.FieldType);
                      instructions.Add(field.Field.IsStatic ? CilOpCodes.Stsfld : CilOpCodes.Stfld, field.Field.ToFieldDescriptor());
-@@ -309,10 +324,34 @@ public static class IlGenerator
+@@ -309,10 +325,34 @@ public static class IlGenerator
                      break;
                  }
  
@@ -3920,7 +4563,7 @@ index 8562038..1422caf 100644
              case OpCode.NewArr:
                  if (instruction.Operands is [_, SzArrayTypeAnalysisContext { ElementType: { } newArrayElement }, { } length])
                  {
-@@ -336,7 +375,23 @@ public static class IlGenerator
+@@ -336,7 +376,23 @@ public static class IlGenerator
                      for (var i = 0; i < constructorArgs.Count; i++)
                          LoadOperand(constructorArgs[i], method, locals, writeLine, constructor.Parameters[i].ParameterType);
  
@@ -3945,7 +4588,67 @@ index 8562038..1422caf 100644
                      StoreToOperand(instruction.Operands[0], method, locals, writeLine);
  
                      constructorCall.OpCode = OpCode.Nop;
-@@ -688,7 +743,7 @@ public static class IlGenerator
+@@ -405,7 +461,14 @@ public static class IlGenerator
+                 if (!targetMethod.IsStatic) // Load 'this' param
+                 {
+                     if ((instruction.Operands.Count - 1) >= thisParamIndex)
+-                        LoadOperand(instruction.Operands[thisParamIndex], method, locals, writeLine, targetMethod.DeclaringType);
++                    {
++                        var receiver = instruction.Operands[thisParamIndex];
++                        if (targetMethod.DeclaringType is { IsValueType: true } and not ByRefTypeAnalysisContext
++                            && receiver is LocalVariable { Type: { IsValueType: true } and not ByRefTypeAnalysisContext })
++                            LoadFieldReceiver((LocalVariable)receiver, method, locals);
++                        else
++                            LoadOperand(receiver, method, locals, writeLine, targetMethod.DeclaringType);
++                    }
+                     else
+                     {
+                         instructions.Add(CilOpCodes.Ldstr, Diagnostic($"Non static method called without 'this' param ({instruction})"));
+@@ -425,7 +488,17 @@ public static class IlGenerator
+                     var parameterType = targetMethod.Parameters[i].ParameterType;
+ 
+                     if (i < availableArgs)
+-                        LoadOperand(instruction.Operands[callParamIndex + i], method, locals, writeLine, parameterType);
++                    {
++                        var argument = instruction.Operands[callParamIndex + i];
++                        // Large non-HFA value types (e.g. Key) are passed by pointer at the ABI level.
++                        // The CIL call site wants the value itself, so dereference the ABI address-of
++                        // back to the ordinary local holding the copy.
++                        if (parameterType is not ByRefTypeAnalysisContext && parameterType.IsValueType
++                            && argument is AddressOf { Target: LocalVariable byValueSource })
++                            LoadOperand(byValueSource, method, locals, writeLine, parameterType);
++                        else
++                            LoadOperand(argument, method, locals, writeLine, parameterType);
++                    }
+                     else
+                         PushDefaultOf(parameterType, instructions);
+                 }
+@@ -452,7 +525,23 @@ public static class IlGenerator
+             case OpCode.Return:
+                 if (!context.IsVoid)
+                 {
+-                    if (instruction.Operands.Count == 1)
++                    var hfaFields = HomogeneousFloatAggregate.ElementFields(context.ReturnType);
++                    if (hfaFields != null && instruction.Operands.Count == hfaFields.Count)
++                    {
++                        for (var i = 0; i < hfaFields.Count; i++)
++                            LoadOperand(instruction.Operands[i], method, locals, writeLine, hfaFields[i].FieldType);
++
++                        var hfaCtor = context.ReturnType.Methods.FirstOrDefault(m =>
++                            m.Name == ".ctor" && !m.IsStatic && m.Parameters.Count == hfaFields.Count
++                            && m.Parameters.Select(p => p.ParameterType.FullName)
++                                .SequenceEqual(hfaFields.Select(f => f.FieldType.FullName)));
++
++                        if (hfaCtor != null)
++                            instructions.Add(CilOpCodes.Newobj, hfaCtor.ToMethodDescriptor());
++                        else
++                            PushDefaultOf(context.ReturnType, instructions);
++                    }
++                    else if (instruction.Operands.Count == 1)
+                         LoadOperand(instruction.Operands[0], method, locals, writeLine, context.ReturnType);
+                     else
+                         instructions.Add(CilOpCodes.Ldnull); // ret still pops a value even if we lost track of it
+@@ -688,7 +777,7 @@ public static class IlGenerator
                      break;
                  }
  
@@ -3954,7 +4657,7 @@ index 8562038..1422caf 100644
                  instructions.Add(CilOpCodes.Ldfld, field.Field.ToFieldDescriptor());
                  break;
              case MemoryOperand memory:
-@@ -841,6 +896,98 @@ public static class IlGenerator
+@@ -841,6 +930,98 @@ public static class IlGenerator
              _ => null
          };
  
@@ -4053,7 +4756,7 @@ index 8562038..1422caf 100644
      private static void LoadLocal(LocalVariable local, MethodDefinition method, Dictionary<LocalVariable, CilLocalVariable> locals)
      {
          var instructions = method.CilMethodBody!.Instructions;
-@@ -885,7 +1032,7 @@ public static class IlGenerator
+@@ -885,7 +1066,7 @@ public static class IlGenerator
                  method.CilMethodBody!.LocalVariables.Add(scratch);
  
                  instructions.Add(CilOpCodes.Stloc, scratch);
@@ -4063,10 +4766,28 @@ index 8562038..1422caf 100644
                  instructions.Add(CilOpCodes.Stfld, fieldDescriptor);
                  break;
 diff --git a/Cpp2IL.Core/InstructionSets/NewArmV8InstructionSet.cs b/Cpp2IL.Core/InstructionSets/NewArmV8InstructionSet.cs
-index 0ba9188..c5c53da 100644
+index 0ba9188..e7a777b 100644
 --- a/Cpp2IL.Core/InstructionSets/NewArmV8InstructionSet.cs
 +++ b/Cpp2IL.Core/InstructionSets/NewArmV8InstructionSet.cs
-@@ -84,53 +84,68 @@ public class NewArmV8InstructionSet : Cpp2IlInstructionSet
+@@ -37,6 +37,17 @@ public class NewArmV8InstructionSet : Cpp2IlInstructionSet
+ 
+     private static Register Reg(Arm64Register reg) => new(null, NormalizeRegister(reg));
+ 
++    // An HFA return (Vector3 -> V0..V2, Quaternion -> V0..V3) places each field in its own SIMD
++    // register. Keep all of them as operands on the Return instruction so SSA versions each one.
++    private static List<IOperand> GetReturnOperands(MethodAnalysisContext context)
++    {
++        var fields = HomogeneousFloatAggregate.ElementFields(context.ReturnType);
++        if (fields != null)
++            return fields.Select((_, i) => (IOperand)new Register(null, "V" + i)).ToList();
++
++        return [CallingConventions.ReturnRegister(context)];
++    }
++
+     // integer register 31 is SP or ZR depending on context, callers must decide which
+     private static bool IsReg31(Arm64Register reg) => reg is Arm64Register.X31 or Arm64Register.W31;
+ 
+@@ -84,53 +95,68 @@ public class NewArmV8InstructionSet : Cpp2IlInstructionSet
          const int maxInstructions = 48;
  
          var binary = context.Binary;
@@ -4173,7 +4894,7 @@ index 0ba9188..c5c53da 100644
          }
  
          return (dataReferences, callTargets);
-@@ -138,7 +153,17 @@ public class NewArmV8InstructionSet : Cpp2IlInstructionSet
+@@ -138,7 +164,17 @@ public class NewArmV8InstructionSet : Cpp2IlInstructionSet
  
      public override List<Instruction> GetIsilFromMethod(MethodAnalysisContext context)
      {
@@ -4192,7 +4913,20 @@ index 0ba9188..c5c53da 100644
  
          if (adrpOffsets == null) // initializers for ThreadStatic fields only run on the first thread
              adrpOffsets = new();
-@@ -185,10 +210,42 @@ public class NewArmV8InstructionSet : Cpp2IlInstructionSet
+@@ -159,7 +195,11 @@ public class NewArmV8InstructionSet : Cpp2IlInstructionSet
+             if (context.IsVoid)
+                 instructions.Add(new Instruction(index, OpCode.Return));
+             else
+-                instructions.Add(new Instruction(index, OpCode.Return, CallingConventions.ReturnRegister(context)));
++            {
++                var ret = new Instruction(index, OpCode.Return);
++                ret.AddOperands(GetReturnOperands(context));
++                instructions.Add(ret);
++            }
+         }
+ 
+         // fix branches
+@@ -185,10 +225,42 @@ public class NewArmV8InstructionSet : Cpp2IlInstructionSet
              instruction.SetOperand(0, targetInstruction);
          }
  
@@ -4235,7 +4969,7 @@ index 0ba9188..c5c53da 100644
      private void ConvertInstructionStatement(Arm64Instruction instruction, List<Instruction> instructions, List<ulong> addresses, MethodAnalysisContext context)
      {
          var address = instruction.Address;
-@@ -201,6 +258,30 @@ public class NewArmV8InstructionSet : Cpp2IlInstructionSet
+@@ -201,6 +273,30 @@ public class NewArmV8InstructionSet : Cpp2IlInstructionSet
              return newInstruction;
          }
  
@@ -4266,7 +5000,33 @@ index 0ba9188..c5c53da 100644
          void AddCallAt(ulong target)
          {
              if (context.AppContext.MethodsByAddress.TryGetValue(target, out var possibleMethods) && possibleMethods.Count > 0)
-@@ -264,28 +345,46 @@ public class NewArmV8InstructionSet : Cpp2IlInstructionSet
+@@ -231,6 +327,13 @@ public class NewArmV8InstructionSet : Cpp2IlInstructionSet
+                     : Add(address, OpCode.Call, Imm(target), CallingConventions.ReturnRegister(ctx));
+ 
+                 call.AddOperands(CallingConventions.ResolveForManaged(ctx));
++
++                if (!ctx.IsVoid)
++                {
++                    var hfaCount = HomogeneousFloatAggregate.Count(ctx.ReturnType);
++                    for (var i = 0; i < hfaCount; i++)
++                        call.ImplicitDefinitions.Add(new Register(null, "V" + i));
++                }
+             }
+             else
+             {
+@@ -245,7 +348,10 @@ public class NewArmV8InstructionSet : Cpp2IlInstructionSet
+             if (context.IsVoid)
+                 Add(address, OpCode.Return);
+             else
+-                Add(address, OpCode.Return, CallingConventions.ReturnRegister(context));
++            {
++                var ret = Add(address, OpCode.Return);
++                ret.AddOperands(GetReturnOperands(context));
++            }
+         }
+ 
+         // for pre/post indexed accesses, apply the base register update on the correct side of the access
+@@ -264,28 +370,46 @@ public class NewArmV8InstructionSet : Cpp2IlInstructionSet
          }
  
          // the memory operand for the current instruction's access, offset by extraOffset (for the second reg of a pair)
@@ -4318,7 +5078,7 @@ index 0ba9188..c5c53da 100644
          var flagN = new Register(null, "N");
          var flagZ = new Register(null, "Z");
          var flagC = new Register(null, "C");
-@@ -398,8 +497,29 @@ public class NewArmV8InstructionSet : Cpp2IlInstructionSet
+@@ -398,8 +522,29 @@ public class NewArmV8InstructionSet : Cpp2IlInstructionSet
              case Arm64Mnemonic.SXTW:
              case Arm64Mnemonic.UXTB:
              case Arm64Mnemonic.UXTH:
@@ -4349,7 +5109,7 @@ index 0ba9188..c5c53da 100644
              case Arm64Mnemonic.FCVTZS:
              case Arm64Mnemonic.FCVTZU:
              case Arm64Mnemonic.FCVTMS:
-@@ -410,6 +530,17 @@ public class NewArmV8InstructionSet : Cpp2IlInstructionSet
+@@ -410,6 +555,17 @@ public class NewArmV8InstructionSet : Cpp2IlInstructionSet
              case Arm64Mnemonic.FCVTPU:
              case Arm64Mnemonic.FCVTAS:
              case Arm64Mnemonic.FCVTAU:
@@ -4367,7 +5127,7 @@ index 0ba9188..c5c53da 100644
              case Arm64Mnemonic.SCVTF:
              case Arm64Mnemonic.UCVTF:
                  if (instruction.Op0Kind == Arm64OperandKind.Register && IsReg31(instruction.Op0Reg))
-@@ -418,7 +549,10 @@ public class NewArmV8InstructionSet : Cpp2IlInstructionSet
+@@ -418,7 +574,10 @@ public class NewArmV8InstructionSet : Cpp2IlInstructionSet
                      break;
                  }
  
@@ -4379,7 +5139,7 @@ index 0ba9188..c5c53da 100644
                  break;
              case Arm64Mnemonic.MOVI:
              case Arm64Mnemonic.MVNI when instruction.Op1Kind == Arm64OperandKind.Immediate:
-@@ -468,9 +602,62 @@ public class NewArmV8InstructionSet : Cpp2IlInstructionSet
+@@ -468,9 +627,62 @@ public class NewArmV8InstructionSet : Cpp2IlInstructionSet
                      EmitWriteback(beforeAccess: true);
  
                      // ldr with a pc-relative literal is an absolute load
@@ -4445,7 +5205,7 @@ index 0ba9188..c5c53da 100644
  
                      if (instruction.Op0Kind == Arm64OperandKind.Register && IsReg31(instruction.Op0Reg))
                          Add(address, OpCode.Nop); // load to xzr = prefetch, discard
-@@ -487,7 +674,7 @@ public class NewArmV8InstructionSet : Cpp2IlInstructionSet
+@@ -487,7 +699,7 @@ public class NewArmV8InstructionSet : Cpp2IlInstructionSet
              case Arm64Mnemonic.STURB:
              case Arm64Mnemonic.STURH:
                  EmitWriteback(beforeAccess: true);
@@ -4454,7 +5214,7 @@ index 0ba9188..c5c53da 100644
                  EmitWriteback(beforeAccess: false);
                  break;
              case Arm64Mnemonic.LDP:
-@@ -507,13 +694,13 @@ public class NewArmV8InstructionSet : Cpp2IlInstructionSet
+@@ -507,13 +719,13 @@ public class NewArmV8InstructionSet : Cpp2IlInstructionSet
  
                      if (instruction.Mnemonic == Arm64Mnemonic.STP)
                      {
@@ -4472,7 +5232,7 @@ index 0ba9188..c5c53da 100644
                      }
  
                      EmitWriteback(beforeAccess: false);
-@@ -544,6 +731,22 @@ public class NewArmV8InstructionSet : Cpp2IlInstructionSet
+@@ -544,6 +756,22 @@ public class NewArmV8InstructionSet : Cpp2IlInstructionSet
  
                      var src1 = ConvertOperand(instruction, 1);
                      var src2 = ConvertOperand(instruction, 2);
@@ -4495,7 +5255,7 @@ index 0ba9188..c5c53da 100644
                      // a discarded result means this is only about the flags
                      var dest = IsReg31(instruction.Op0Reg) ? new Register(null, "TEMP") : ConvertOperand(instruction, 0);
  
-@@ -744,6 +947,21 @@ public class NewArmV8InstructionSet : Cpp2IlInstructionSet
+@@ -744,6 +972,21 @@ public class NewArmV8InstructionSet : Cpp2IlInstructionSet
              case Arm64Mnemonic.FADD:
                  Add(address, OpCode.Add, ConvertOperand(instruction, 0), ConvertOperand(instruction, 1), ConvertOperand(instruction, 2));
                  break;
@@ -4517,7 +5277,7 @@ index 0ba9188..c5c53da 100644
              case Arm64Mnemonic.FSUB:
                  Add(address, OpCode.Subtract, ConvertOperand(instruction, 0), ConvertOperand(instruction, 1), ConvertOperand(instruction, 2));
                  break;
-@@ -883,6 +1101,25 @@ public class NewArmV8InstructionSet : Cpp2IlInstructionSet
+@@ -883,6 +1126,25 @@ public class NewArmV8InstructionSet : Cpp2IlInstructionSet
                  Add(address, OpCode.Move, ConvertOperand(instruction, 0), new Register(null, "SYSREG"));
                  break;
              default:
@@ -4543,8 +5303,59 @@ index 0ba9188..c5c53da 100644
                  Add(address, OpCode.NotImplemented, new StringLiteral($"Instruction {instruction.Mnemonic} not yet implemented."));
                  break;
          }
+diff --git a/Cpp2IL.Core/Model/Contexts/ApplicationAnalysisContext.cs b/Cpp2IL.Core/Model/Contexts/ApplicationAnalysisContext.cs
+index c1c62cb..8b9d64e 100644
+--- a/Cpp2IL.Core/Model/Contexts/ApplicationAnalysisContext.cs
++++ b/Cpp2IL.Core/Model/Contexts/ApplicationAnalysisContext.cs
+@@ -132,6 +132,7 @@ public class ApplicationAnalysisContext : ContextWithDataStorage
+         }
+ 
+         SystemTypes = new(this);
++        NormalizeSystemNumericsSignatures();
+ 
+         _allKnownFunctionStarts =
+         [
+@@ -146,6 +147,38 @@ public class ApplicationAnalysisContext : ContextWithDataStorage
+         HasFinishedInitializing = true;
+     }
+ 
++    /// <summary>
++    /// In this IL2CPP metadata, System.Numerics struct methods (Vector3.Lerp, Quaternion.Lerp, ...)
++    /// reference the identically-laid-out UnityEngine structs in their signatures (Unity's metadata
++    /// type-equivalence rewrite). Restore the declaring System.Numerics type for parameters/returns
++    /// so call typing and HFA argument assembly use the managed type the source actually passed.
++    /// </summary>
++    private void NormalizeSystemNumericsSignatures()
++    {
++        var asm = Assemblies.FirstOrDefault(a => a.Name.Contains("System.Numerics", StringComparison.Ordinal));
++        if (asm == null)
++            return;
++
++        var bySimpleName = asm.Types.GroupBy(t => t.Name).ToDictionary(g => g.Key, g => g.ToList());
++        foreach (var type in asm.Types)
++        {
++            if (!type.FullName.StartsWith("System.Numerics."))
++                continue;
++            if (!bySimpleName.TryGetValue(type.Name, out var sameName) || sameName.Count != 1)
++                continue;
++            var ownType = sameName[0];
++
++            foreach (var method in type.Methods)
++            {
++                if (method.ReturnType.FullName.StartsWith("UnityEngine.") && method.ReturnType.Name == ownType.Name)
++                    method.OverrideReturnType = ownType;
++                foreach (var parameter in method.Parameters)
++                    if (parameter.ParameterType.FullName.StartsWith("UnityEngine.") && parameter.ParameterType.Name == ownType.Name)
++                        parameter.OverrideParameterType = ownType;
++            }
++        }
++    }
++
+     /// <summary>
+     /// Populates the <see cref="MethodsByAddress"/> dictionary with all the methods in the application, including concrete generic ones.
+     /// </summary>
 diff --git a/Cpp2IL.Core/Model/Contexts/MethodAnalysisContext.cs b/Cpp2IL.Core/Model/Contexts/MethodAnalysisContext.cs
-index d47abce..899d38a 100644
+index d47abce..061152f 100644
 --- a/Cpp2IL.Core/Model/Contexts/MethodAnalysisContext.cs
 +++ b/Cpp2IL.Core/Model/Contexts/MethodAnalysisContext.cs
 @@ -70,7 +70,13 @@ public class MethodAnalysisContext : HasGenericParameters, IMethodInfoProvider,
@@ -4562,10 +5373,13 @@ index d47abce..899d38a 100644
  
      public List<ParameterAnalysisContext> Parameters = [];
  
-@@ -380,10 +386,25 @@ public class MethodAnalysisContext : HasGenericParameters, IMethodInfoProvider,
+@@ -380,10 +386,28 @@ public class MethodAnalysisContext : HasGenericParameters, IMethodInfoProvider,
          // Create locals
          SsaForm.Build(this);
          LocalVariables.CreateAll(this);
++        // Rebuild HFA arguments before the early DCE, which otherwise deletes the component
++        // register moves that only the first SIMD register of the call operand references.
++        HfaArgumentRecovery.Run(this);
 +        DumpIsil("after-locals");
 +
 +        void DumpIsil(string stage)
@@ -4588,15 +5402,17 @@ index d47abce..899d38a 100644
          FlagConditionRecovery.Run(this);
          DeadCodeEliminator.Run(this);
  
-@@ -391,6 +412,7 @@ public class MethodAnalysisContext : HasGenericParameters, IMethodInfoProvider,
+@@ -391,6 +415,9 @@ public class MethodAnalysisContext : HasGenericParameters, IMethodInfoProvider,
          // field-resolution fixpoint - all while still in SSA form, so every local is
          // single-assignment and a type, once known, is stable for that value.
          MetadataResolver.ResolveAll(this);
++        HfaArgumentRecovery.Run(this);
++        HfaReturnRecovery.Run(this);
 +        DumpIsil("after-resolve");
  
          // Resolve KeyFunctionAddress calls, then collect what removing the write barriers left dead.
          KeyFunctionRecovery.Run(this);
-@@ -407,6 +429,8 @@ public class MethodAnalysisContext : HasGenericParameters, IMethodInfoProvider,
+@@ -407,6 +434,8 @@ public class MethodAnalysisContext : HasGenericParameters, IMethodInfoProvider,
          InterfaceDispatchRecovery.Run(this);
  
          LocalVariables.ResolveTypesAndFields(this);
@@ -4605,7 +5421,7 @@ index d47abce..899d38a 100644
  
          // Needs the MethodInfo* receivers typed, so runs after resolution unlike the class-init guards
          MetadataInitGuardRemover.RunRgctx(this);
-@@ -431,8 +455,13 @@ public class MethodAnalysisContext : HasGenericParameters, IMethodInfoProvider,
+@@ -431,8 +460,13 @@ public class MethodAnalysisContext : HasGenericParameters, IMethodInfoProvider,
  
          SsaForm.Remove(this);
  
@@ -4619,7 +5435,7 @@ index d47abce..899d38a 100644
  
          // Now out of SSA: clean up the per-edge copies that phi removal introduced (a local can have
          // several definitions merging at a join here, so this pass propagates conservatively), then
-@@ -443,12 +472,26 @@ public class MethodAnalysisContext : HasGenericParameters, IMethodInfoProvider,
+@@ -443,12 +477,26 @@ public class MethodAnalysisContext : HasGenericParameters, IMethodInfoProvider,
          FloatLiteralRecovery.Run(this);
  
          // Runs late so the array type and length reach the allocation call as operands after copy propagation has inlined them
@@ -4982,6 +5798,38 @@ index 0bc54da..d9da1dd 100644
              }
              case SzArrayTypeAnalysisContext szArrayTypeAnalysisContext:
              {
+diff --git a/Cpp2IL.Core/Utils/HomogeneousFloatAggregate.cs b/Cpp2IL.Core/Utils/HomogeneousFloatAggregate.cs
+index 006bd43..ec4ebeb 100644
+--- a/Cpp2IL.Core/Utils/HomogeneousFloatAggregate.cs
++++ b/Cpp2IL.Core/Utils/HomogeneousFloatAggregate.cs
+@@ -45,6 +45,27 @@ public static class HomogeneousFloatAggregate
+         return total is > 0 and <= MaxElements ? total : 0;
+     }
+ 
++    /// <summary>
++    /// The direct instance fields occupying the consecutive SIMD return registers, in ABI order.
++    /// Returns null for nested aggregates whose leaves are not top-level fields (those would need
++    /// a field-receiver chain to load); all game-side Vector3/Quaternion HFA types are flat.
++    /// </summary>
++    public static List<FieldAnalysisContext>? ElementFields(TypeAnalysisContext type)
++    {
++        if (Count(type) == 0)
++            return null;
++
++        var fields = InstanceFields(type);
++        if (fields.Count == 0 || fields.Count > MaxElements)
++            return null;
++
++        foreach (var field in fields)
++            if (field.FieldType == null || !BaseCallingConventionResolver.IsFloatingPoint(field.FieldType))
++                return null;
++
++        return fields;
++    }
++
+     private static bool TryFlatten(TypeAnalysisContext type, ref ElementKind kind, ref int total, int depth)
+     {
+         if (depth > MaxDepth)
 diff --git a/Cpp2IL.Core/Utils/NewArm64Utils.cs b/Cpp2IL.Core/Utils/NewArm64Utils.cs
 index 2274624..24295c1 100644
 --- a/Cpp2IL.Core/Utils/NewArm64Utils.cs

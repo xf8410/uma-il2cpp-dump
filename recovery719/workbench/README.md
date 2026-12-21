@@ -30,8 +30,10 @@
 | `../artifacts/libil2cpp_original_719.so.gz` | 719 原始 `libil2cpp.so` 压缩包（解压后 243,506,672 B，sha256 `e6ca38d10a89c425650537db9bbda252c24bd57c488277f5935e11e45f1c645b8`） |
 | `../out/umamusume.runtime_skill_slice.rt60.cs` | 上一版 rt60 技能切片源码（15 issues，详见 `docs/2026-12-21-metadata-nested-field-rt60.md`） |
 | `../out/umamusume.runtime_skill_slice.rt60.dll` | rt60 切片生成的 .NET DLL（可用 ILSpy/csdecomp 直接反编译） |
-| `../out/umamusume.runtime_skill_slice.rt65.cs` | 最新 rt65 技能切片源码（2 issues，详见 `docs/2026-12-21-rt60-to-rt65-array-conversion.md`） |
+| `../out/umamusume.runtime_skill_slice.rt65.cs` | 上一版 rt65 技能切片源码（2 issues，详见 `docs/2026-12-21-rt60-to-rt65-array-conversion.md`） |
 | `../out/umamusume.runtime_skill_slice.rt65.dll` | rt65 切片生成的 .NET DLL |
+| `../out/umamusume.runtime_skill_slice.rt66.cs` | 最新 rt66 技能切片源码（0 NoteDecompilerIssue，768/773 成功，详见 `docs/2026-12-22-rt66-hfa-alias.md`） |
+| `../out/umamusume.runtime_skill_slice.rt66.dll` | rt66 切片生成的 .NET DLL |
 
 ## 3. 工具（cwd 无关，压缩包可直接解压）
 
@@ -78,6 +80,7 @@ DOTNET_ROOT=/home/user/.dotnet PATH=/home/user/.dotnet:$PATH \
 - 2026-12-21 20:00 更新：已加入 Throw 终止边修复后的 `UnCompress` trace（`logs/2026-12-21-uncompress.idisp-trace-after-throwfix.err.log`）与 `CreatePool` 修复前后 trace；`tools/` 下源码/二进制压缩包已同步到最新补丁。
 - 2026-12-21 rt60 更新：`tools/` 下 Cpp2IL 源码/二进制压缩包同步到嵌套值类型字段路径修复版；metadata 与 `old_gpnames.pkl` 同步到命名空间基类 + 方法泛型返回/参数修复版；新产物 `out/umamusume.runtime_skill_slice.rt60.cs/.dll`（15 issues）。
 - 2026-12-21 rt65 更新：`tools/` 下 Cpp2IL 源码/二进制压缩包同步到字段精确类型、ArrayRecovery 负仿射下标/多定义临时量、标量解引用保护、ARM64 `ConvertToInt/ConvertToFloat` 修复版；新产物 `out/umamusume.runtime_skill_slice.rt65.cs/.dll`（2 issues）。
+- 2026-12-22 rt66 更新：`tools/` 同步 HFA 返回/参数、栈结构体整块拷贝、`NativeMethodAliasRecovery`、`System.Numerics` 签名归一化；新产物 `rt66.cs/.dll`（0 NoteDecompilerIssue，768/773 成功，5 个既有固定点跳过）。
 - 原始 `uma719_patched.so.gz`、合成 metadata、补丁、脚本和切片源码仍在 `recovery719/artifacts`、`patches`、`scripts`、`out`。
 - 本次未上传当时迭代产生的旧 metadata 备份（`*.bak` / `v1` / `v2` / `v3_old`）和多份 Cpp2IL 临时输出目录（每个约 23 MB）；它们可由上述输入重新生成，且不影响当前基线。
 - 本目录中的日志和二进制压缩包用于复现/审查，不替代仓库中已有的最终源码文本。
