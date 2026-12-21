@@ -51,3 +51,37 @@ private static List<SkillTriggerTag> CreateTriggerTagListForKeyword(string text)
 ```
 
 该方法内已无 `Unmanaged memory load` / `Indirect call` 占位；剩余打磨点是 `TryGetValue` 键、`SkillTriggerBuildInfo` 构造分配和 `op` 字段取值。
+
+## 第三轮：TriggerContext 栈结构体字段、构造器与字典键（t30）
+
+1. **值类型枚举大小回退**：strip metadata 缺少枚举底层字段时，`GenericInstanceFieldLayout.GetSizeAndAlignment` 回退到 `EnumUnderlyingType` 或 int32（4/4），使包含枚举字段的 `TriggerContext` 能算出 16 字节布局并触发栈结构体字段恢复。
+2. **非泛型栈结构体字段恢复**：`RecoverStackStructFields` 不再只支持 `GenericInstanceTypeAnalysisContext`，支持普通值类型；允许 address-taken 栈槽（unversioned base）的 SSA 版本别名映射到结构体首字段，并把 `stack_-28` 等子槽映射到 `TriggerContext.Op`。
+3. **默认构造器合成**：IL2CPP 把派生类默认构造内联为 `Object..ctor` 时，`IlGenerator` 的 `Newobj` 融合改为发射分配类型自身的 `.ctor` MemberReference，不再把 `SkillTriggerBuildInfo` 退化成 `new object()` 强转。
+4. **关键字与操作符恢复**：`Parse2Context(text, out retContext)` 现在传入真实 `retContext`；`TryGetValue` 的键为 `retContext.Keyword`；`new SkillTriggerBuildInfo()` 后赋 `op = retContext.Op`，再调用 `value.FuncGetTagList(buildInfo)`。
+
+t30 目标方法：
+
+```csharp
+private static List<SkillTriggerTag> CreateTriggerTagListForKeyword(string text)
+{
+    TriggerContext retContext = default;
+    retContext.Keyword = null;
+    retContext.Op = (SkillTriggerOperator)0;
+    if (Parse2Context(text, out retContext))
+    {
+        Dictionary<string, TriggerCreateFunc> static_ = global::SkillTriggerBase.static_8;
+        string keyword = retContext.Keyword;
+        if (static_.TryGetValue(keyword, out var value))
+        {
+            SkillTriggerOperator op = retContext.Op;
+            SkillTriggerBuildInfo skillTriggerBuildInfo = new SkillTriggerBuildInfo();
+            skillTriggerBuildInfo.op = op;
+            Func<SkillTriggerBuildInfo, List<SkillTriggerTag>> funcGetTagList = value.FuncGetTagList;
+            return funcGetTagList(skillTriggerBuildInfo);
+        }
+    }
+    return new List<SkillTriggerTag>();
+}
+```
+
+剩余：`SkillTriggerBuildInfo.valueRh` 未赋值（原 ARM64 `str x20,[x19,#0x10]` 是 op+valueRh 的 8 字节整体复制，目前字段化后只恢复 `op`）；`Parse2Context` 内部 `retContext.Keyword/Op/ValueRh` 的写入仍因 `ref TriggerContext` 指针强制转换丢失，以及字面量 `[LIT:...]` 缺失。

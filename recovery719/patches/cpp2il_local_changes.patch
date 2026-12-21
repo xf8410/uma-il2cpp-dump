@@ -280,7 +280,7 @@ index 1c00727..32bd136 100644
 +    }
  }
 diff --git a/Cpp2IL.Core/Analysis/GenericInstanceFieldLayout.cs b/Cpp2IL.Core/Analysis/GenericInstanceFieldLayout.cs
-index da2ade9..7659e47 100644
+index da2ade9..f668a21 100644
 --- a/Cpp2IL.Core/Analysis/GenericInstanceFieldLayout.cs
 +++ b/Cpp2IL.Core/Analysis/GenericInstanceFieldLayout.cs
 @@ -1,5 +1,7 @@
@@ -324,15 +324,13 @@ index da2ade9..7659e47 100644
                  return null;
  
              offset = (offset + alignment - 1) & ~(alignment - 1);
-@@ -36,23 +48,114 @@ public static class GenericInstanceFieldLayout
+@@ -36,23 +48,121 @@ public static class GenericInstanceFieldLayout
          return null;
      }
  
 -    private static (long Size, long Alignment)? GetSizeAndAlignment(TypeAnalysisContext fieldType, int pointerSize)
 +    public static long GetValueTypeSize(TypeAnalysisContext type, int pointerSize)
-     {
--        // TODO support user-defined value types
--        if (fieldType is GenericParameterTypeAnalysisContext or PointerTypeAnalysisContext || !fieldType.IsValueType)
++    {
 +        if (type is GenericInstanceTypeAnalysisContext instance)
 +        {
 +            if (instance.GenericType.Fields.Any(f => !f.IsStatic))
@@ -369,7 +367,9 @@ index da2ade9..7659e47 100644
 +    }
 +
 +    public static FieldAnalysisContext? FindFieldAtInstanceOffset(GenericInstanceTypeAnalysisContext instance, long targetOffset, int pointerSize)
-+    {
+     {
+-        // TODO support user-defined value types
+-        if (fieldType is GenericParameterTypeAnalysisContext or PointerTypeAnalysisContext || !fieldType.IsValueType)
 +        long offset = 0;
 +        foreach (var field in instance.GenericType.Fields)
 +        {
@@ -389,17 +389,15 @@ index da2ade9..7659e47 100644
 +            return null;
 +
 +        if (fieldType is PointerTypeAnalysisContext || !fieldType.IsValueType)
-+            return (pointerSize, pointerSize);
-+
-+        if (fieldType is GenericParameterTypeAnalysisContext)
              return (pointerSize, pointerSize);
  
-         if (fieldType.IsEnumType && fieldType.Fields.FirstOrDefault(f => !f.IsStatic) is { } underlying)
+-        if (fieldType.IsEnumType && fieldType.Fields.FirstOrDefault(f => !f.IsStatic) is { } underlying)
 -            return GetSizeAndAlignment(underlying.FieldType, pointerSize);
-+            return GetSizeAndAlignment(underlying.FieldType, pointerSize, depth + 1);
++        if (fieldType is GenericParameterTypeAnalysisContext)
++            return (pointerSize, pointerSize);
  
 -        return fieldType.FullName switch
-+        switch (fieldType.FullName)
++        if (fieldType.IsEnumType)
          {
 -            "System.Boolean" or "System.Byte" or "System.SByte" => (1, 1),
 -            "System.Int16" or "System.UInt16" or "System.Char" => (2, 2),
@@ -408,6 +406,16 @@ index da2ade9..7659e47 100644
 -            "System.IntPtr" or "System.UIntPtr" => (pointerSize, pointerSize),
 -            _ => null // an arbitrary struct needs its own layout computed, bail rather than guess
 -        };
++            if (fieldType.Fields.FirstOrDefault(f => !f.IsStatic) is { } underlying)
++                return GetSizeAndAlignment(underlying.FieldType, pointerSize, depth + 1);
++            // Stripped metadata may omit the enum's underlying field metadata; C# enums default to int32.
++            if (fieldType.EnumUnderlyingType is { } underlyingType)
++                return GetSizeAndAlignment(underlyingType, pointerSize, depth + 1);
++            return (4, 4);
++        }
++
++        switch (fieldType.FullName)
++        {
 +            case "System.Int32Enum":
 +                return (4, 4);
 +            case "System.Boolean":
@@ -452,7 +460,7 @@ index da2ade9..7659e47 100644
      }
  }
 diff --git a/Cpp2IL.Core/Analysis/LocalVariables.cs b/Cpp2IL.Core/Analysis/LocalVariables.cs
-index 0c148d2..2b99f35 100644
+index 0c148d2..e8b1cbb 100644
 --- a/Cpp2IL.Core/Analysis/LocalVariables.cs
 +++ b/Cpp2IL.Core/Analysis/LocalVariables.cs
 @@ -1,3 +1,4 @@
@@ -460,7 +468,7 @@ index 0c148d2..2b99f35 100644
  using System.Collections.Generic;
  using System.Linq;
  using Cpp2IL.Core.ISIL;
-@@ -264,6 +265,136 @@ public static class LocalVariables
+@@ -264,6 +265,167 @@ public static class LocalVariables
              changed |= TypeAddressedLocals(method);
              changed |= PropagateTypesOnce(method);
          }
@@ -500,6 +508,22 @@ index 0c148d2..2b99f35 100644
 +        }
 +    }
 +
++    private static FieldAnalysisContext? FindNonGenericFieldAtInstanceOffset(TypeAnalysisContext type, long targetOffset)
++    {
++        var pointerSize = type.AppContext.Binary.PointerSizeBytes;
++        foreach (var field in type.Fields)
++        {
++            if (field.IsStatic || (field.Attributes & System.Reflection.FieldAttributes.Literal) != 0) continue;
++            if (field.BackingData != null)
++            {
++                var fieldOffset = field.BackingData.FieldOffset;
++                if (fieldOffset == targetOffset)
++                    return field;
++            }
++        }
++        return null;
++    }
++
 +    private static void RecoverStackStructFields(MethodAnalysisContext method)
 +    {
 +        var instructions = method.ControlFlowGraph!.Instructions;
@@ -529,26 +553,40 @@ index 0c148d2..2b99f35 100644
 +            var baseOffset = ParseStackOffset(bases[0].Register) ?? 0;
 +            foreach (var baseLocal in bases)
 +            {
-+                if (baseLocal.Type is not GenericInstanceTypeAnalysisContext instance) continue;
++                if (baseLocal.Type is not { IsValueType: true } baseType) continue;
++                var instance = baseLocal.Type as GenericInstanceTypeAnalysisContext;
 +                var size = TypeSizes.UnboxedSize(baseLocal.Type, pointerSize);
 +                if (size == 0) size = Analysis.GenericInstanceFieldLayout.GetValueTypeSize(baseLocal.Type, pointerSize);
 +                if (size <= 0 || size > 256) continue;
 +
 +                foreach (var sub in locals)
 +                {
-+                    if (ReferenceEquals(sub, baseLocal) || sub.Register.Name == baseName) continue;
++                    if (ReferenceEquals(sub, baseLocal)) continue;
 +                    var subOff = ParseStackOffset(sub.Register);
 +                    if (subOff == null) continue;
 +                    var delta = subOff.Value - baseOffset;
-+                    if (delta <= 0 || delta >= size) continue;
-+                    if (sub.Register.Version != baseLocal.Register.Version)
++                    if (delta < 0 || delta >= size) continue;
++
++                    if (sub.Register.Name == baseName)
 +                    {
-+                        if (sub.Register.Version != -1 || bases.Count != 1) continue;
++                        // A zero-init or a scalar load of an address-taken struct stack slot is modeled as
++                        // an SSA version of the same slot. Delta 0 aliases the first struct field; per-field
++                        // sub-slots at other offsets are handled by the ordinary offset path below.
++                        if (delta != 0 || sub.Register.Version == baseLocal.Register.Version)
++                            continue;
++                    }
++                    else if (baseLocal.Register.Version != -1 && sub.Register.Version != baseLocal.Register.Version && sub.Register.Version != -1)
++                    {
++                        continue;
 +                    }
 +
-+                    var field = Analysis.GenericInstanceFieldLayout.FindFieldAtInstanceOffset(instance, delta, pointerSize);
++                    FieldAnalysisContext? field = instance != null
++                        ? Analysis.GenericInstanceFieldLayout.FindFieldAtInstanceOffset(instance, delta, pointerSize)
++                        : FindNonGenericFieldAtInstanceOffset(baseType, delta);
 +                    if (field == null) continue;
-+                    var concrete = new ConcreteGenericFieldAnalysisContext(field, instance);
++                    var concrete = instance != null
++                        ? new ConcreteGenericFieldAnalysisContext(field, instance)
++                        : field;
 +                    replacements[sub] = new FieldReference(concrete, baseLocal, (int)delta);
 +                }
 +            }
@@ -562,7 +600,8 @@ index 0c148d2..2b99f35 100644
 +        // lowering emits int<->struct moves and the IL is invalid.
 +        foreach (var kvp in baseLocals)
 +        {
-+            var structType = kvp.Value.Select(l => l.Type).OfType<GenericInstanceTypeAnalysisContext>().FirstOrDefault();
++            var structType = kvp.Value.Select(l => l.Type).FirstOrDefault(t => t is { IsValueType: true, IsGenericInstance: true })
++                ?? kvp.Value.Select(l => l.Type).FirstOrDefault(t => t is { IsValueType: true, Fields.Count: > 0 });
 +            if (structType == null) continue;
 +            foreach (var version in kvp.Value)
 +                version.Type = structType;
@@ -597,7 +636,7 @@ index 0c148d2..2b99f35 100644
      }
  
      // A type-metadata global load (Move local, typeof(T)) puts the runtime class pointer for T into
-@@ -410,6 +541,11 @@ public static class LocalVariables
+@@ -410,6 +572,11 @@ public static class LocalVariables
      }
  
      // A single propagation sweep over every move and phi. Returns whether it filled in any type.
@@ -609,7 +648,7 @@ index 0c148d2..2b99f35 100644
      private static bool PropagateTypesOnce(MethodAnalysisContext method)
      {
          var changed = false;
-@@ -419,18 +555,21 @@ public static class LocalVariables
+@@ -419,18 +586,21 @@ public static class LocalVariables
              switch (instruction.OpCode)
              {
                  case OpCode.Move:
@@ -634,7 +673,7 @@ index 0c148d2..2b99f35 100644
                      or OpCode.ShiftLeft or OpCode.ShiftRight:
                      changed |= PropagateIntegerResult(instruction, method);
                      break;
-@@ -469,6 +608,15 @@ public static class LocalVariables
+@@ -469,6 +639,15 @@ public static class LocalVariables
          return SetTypeIfUnknown(destination, floatType);
      }
  
@@ -650,7 +689,7 @@ index 0c148d2..2b99f35 100644
      // An integer operand makes the result an integer. Excludes bool operands so flag logic stays boolean.
      private static bool PropagateIntegerResult(Instruction instruction, MethodAnalysisContext method)
      {
-@@ -510,8 +658,9 @@ public static class LocalVariables
+@@ -510,8 +689,9 @@ public static class LocalVariables
              _ => null,
          };
  
@@ -661,7 +700,7 @@ index 0c148d2..2b99f35 100644
          var destination = move.Operands[0];
          var source = move.Operands[1];
  
-@@ -519,6 +668,22 @@ public static class LocalVariables
+@@ -519,6 +699,22 @@ public static class LocalVariables
          if (destination is LocalVariable destLocal && source is LocalVariable sourceLocal)
              return SetTypeIfUnknown(destLocal, sourceLocal.Type) || SetTypeIfUnknown(sourceLocal, destLocal.Type);
  
@@ -1134,7 +1173,7 @@ index 239f4c9..2de5fdc 100644
                              if (memory.Base is LocalVariable baseLocal)
                                  reads.Add(baseLocal);
 diff --git a/Cpp2IL.Core/IlGenerator.cs b/Cpp2IL.Core/IlGenerator.cs
-index 8562038..d9e0f07 100644
+index 8562038..c26b9ee 100644
 --- a/Cpp2IL.Core/IlGenerator.cs
 +++ b/Cpp2IL.Core/IlGenerator.cs
 @@ -291,7 +291,7 @@ public static class IlGenerator
@@ -1165,7 +1204,32 @@ index 8562038..d9e0f07 100644
                  LoadOperand(instruction.Operands[1], method, locals, writeLine, DestinationType(instruction.Operands[0]));
                  StoreToOperand(instruction.Operands[0], method, locals, writeLine);
                  break;
-@@ -688,7 +700,7 @@ public static class IlGenerator
+@@ -336,7 +348,23 @@ public static class IlGenerator
+                     for (var i = 0; i < constructorArgs.Count; i++)
+                         LoadOperand(constructorArgs[i], method, locals, writeLine, constructor.Parameters[i].ParameterType);
+ 
+-                    instructions.Add(CilOpCodes.Newobj, constructor.ToMethodDescriptor());
++                    if (constructor.DeclaringType is { Namespace: "System", Name: "Object" }
++                        && instruction.Operands.Count > 1
++                        && instruction.Operands[1] is TypeAnalysisContext allocatedType
++                        && allocatedType.FullName != "System.Object")
++                    {
++                        // IL2CPP inlines default derived constructors down to Object..ctor; the IL
++                        // newobj must still name the allocated type's own parameterless constructor.
++                        var ctorRef = new MemberReference(
++                            allocatedType.ToTypeSignature().ToTypeDefOrRef(),
++                            ".ctor",
++                            MethodSignature.CreateInstance(context.AppContext.SystemTypes.SystemVoidType.ToTypeSignature()));
++                        instructions.Add(CilOpCodes.Newobj, ctorRef);
++                    }
++                    else
++                    {
++                        instructions.Add(CilOpCodes.Newobj, constructor.ToMethodDescriptor());
++                    }
+                     StoreToOperand(instruction.Operands[0], method, locals, writeLine);
+ 
+                     constructorCall.OpCode = OpCode.Nop;
+@@ -688,7 +716,7 @@ public static class IlGenerator
                      break;
                  }
  
@@ -1174,7 +1238,7 @@ index 8562038..d9e0f07 100644
                  instructions.Add(CilOpCodes.Ldfld, field.Field.ToFieldDescriptor());
                  break;
              case MemoryOperand memory:
-@@ -841,6 +853,22 @@ public static class IlGenerator
+@@ -841,6 +869,22 @@ public static class IlGenerator
              _ => null
          };
  
@@ -1197,7 +1261,7 @@ index 8562038..d9e0f07 100644
      private static void LoadLocal(LocalVariable local, MethodDefinition method, Dictionary<LocalVariable, CilLocalVariable> locals)
      {
          var instructions = method.CilMethodBody!.Instructions;
-@@ -885,7 +913,7 @@ public static class IlGenerator
+@@ -885,7 +929,7 @@ public static class IlGenerator
                  method.CilMethodBody!.LocalVariables.Add(scratch);
  
                  instructions.Add(CilOpCodes.Stloc, scratch);
