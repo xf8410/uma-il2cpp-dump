@@ -2435,7 +2435,7 @@ index 8e2bf1a..d087908 100644
  
      private static void RewriteBox(Instruction instruction)
 diff --git a/Cpp2IL.Core/Analysis/LocalVariables.cs b/Cpp2IL.Core/Analysis/LocalVariables.cs
-index 0c148d2..dbc2653 100644
+index 0c148d2..eb708f7 100644
 --- a/Cpp2IL.Core/Analysis/LocalVariables.cs
 +++ b/Cpp2IL.Core/Analysis/LocalVariables.cs
 @@ -1,3 +1,4 @@
@@ -2465,7 +2465,7 @@ index 0c148d2..dbc2653 100644
          SeedRuntimeClassTypes(method);
          SeedNewobjResults(method);
          SeedMethodInfoTypes(method);
-@@ -254,16 +261,520 @@ public static class LocalVariables
+@@ -254,16 +261,524 @@ public static class LocalVariables
                  throw new DecompilerException($"Type and field resolution not settling! (looped {MaxTypePropagationLoopCount} times)");
  
              changed = false;
@@ -2489,6 +2489,9 @@ index 0c148d2..dbc2653 100644
 +            var f9 = TypeAddressedLocals(method);
 +            var f10 = PropagateTypesOnce(method);
 +            changed = f1 || f2 || f3 || f4 || f5 || f6 || f7 || f8 || f9 || f10;
++            if (System.Environment.GetEnvironmentVariable("CPP2IL_TRACE_FIXPOINT") == "1"
++                && (loopCount <= 12 || loopCount > MaxTypePropagationLoopCount - 5))
++                System.Console.Error.WriteLine($"[fixpoint] {method.FullName} loop={loopCount} changed={changed} f1={f1} f2={f2} f3={f3} f4={f4} f5={f5} f6={f6} f7={f7} f8={f8} f9={f9} f10={f10}");
 +        }
 +
 +        RecoverValueTypeParameterFields(method);
@@ -2497,6 +2500,7 @@ index 0c148d2..dbc2653 100644
 +    }
 +
 +    private static bool TraceParts => System.Environment.GetEnvironmentVariable("CPP2IL_TRACE_PARTS") == "1";
++    private static int _traceFixpointCount;
 +
 +    private static void MarkSplitStructParameters(MethodAnalysisContext method)
 +    {
@@ -2836,7 +2840,7 @@ index 0c148d2..dbc2653 100644
 +                if (ins.Operands[i] is LocalVariable l && replacements.TryGetValue(l, out var fr))
 +                    ins.SetOperand(i, fr);
 +            }
-+        }
+         }
 +
 +        // Refresh local types that were previously inferred from the scalar stack slots.
 +        for (var pass = 0; pass < 3; pass++)
@@ -2854,7 +2858,7 @@ index 0c148d2..dbc2653 100644
 +                    else if (dest2.Type != null && src2.Type == null) src2.Type = dest2.Type;
 +                }
 +            }
-         }
++        }
 +
 +        CollapseWholeStructStackCopies(method);
 +    }
@@ -2995,7 +2999,7 @@ index 0c148d2..dbc2653 100644
      }
  
      // A type-metadata global load (Move local, typeof(T)) puts the runtime class pointer for T into
-@@ -372,6 +883,11 @@ public static class LocalVariables
+@@ -372,6 +887,11 @@ public static class LocalVariables
          return changed;
      }
  
@@ -3007,7 +3011,7 @@ index 0c148d2..dbc2653 100644
      // Fills in a local's type only when it is currently unknown, keeping propagation monotonic (a
      // type, once set, is never changed) so the fixpoint terminates. Returns whether it set anything.
      private static bool SetTypeIfUnknown(LocalVariable local, TypeAnalysisContext? type)
-@@ -383,6 +899,18 @@ public static class LocalVariables
+@@ -383,6 +903,18 @@ public static class LocalVariables
          return true;
      }
  
@@ -3026,7 +3030,7 @@ index 0c148d2..dbc2653 100644
      private static bool PropagateStaticFieldStorage(MethodAnalysisContext method)
      {
          var staticFieldsOffset = method.AppContext.Binary.is32Bit ? StaticFieldsOffset32 : StaticFieldsOffset64;
-@@ -410,6 +938,11 @@ public static class LocalVariables
+@@ -410,6 +942,11 @@ public static class LocalVariables
      }
  
      // A single propagation sweep over every move and phi. Returns whether it filled in any type.
@@ -3038,7 +3042,7 @@ index 0c148d2..dbc2653 100644
      private static bool PropagateTypesOnce(MethodAnalysisContext method)
      {
          var changed = false;
-@@ -419,18 +952,27 @@ public static class LocalVariables
+@@ -419,18 +956,27 @@ public static class LocalVariables
              switch (instruction.OpCode)
              {
                  case OpCode.Move:
@@ -3069,7 +3073,7 @@ index 0c148d2..dbc2653 100644
                      or OpCode.ShiftLeft or OpCode.ShiftRight:
                      changed |= PropagateIntegerResult(instruction, method);
                      break;
-@@ -469,12 +1011,39 @@ public static class LocalVariables
+@@ -469,12 +1015,39 @@ public static class LocalVariables
          return SetTypeIfUnknown(destination, floatType);
      }
  
@@ -3109,7 +3113,7 @@ index 0c148d2..dbc2653 100644
          for (var i = 1; i < instruction.Operands.Count; i++)
              if (IntegerResultType(instruction.Operands[i], method) is { } integerType)
                  return SetTypeIfUnknown(destination, integerType);
-@@ -510,8 +1079,9 @@ public static class LocalVariables
+@@ -510,8 +1083,9 @@ public static class LocalVariables
              _ => null,
          };
  
@@ -3120,7 +3124,7 @@ index 0c148d2..dbc2653 100644
          var destination = move.Operands[0];
          var source = move.Operands[1];
  
-@@ -519,14 +1089,33 @@ public static class LocalVariables
+@@ -519,14 +1093,45 @@ public static class LocalVariables
          if (destination is LocalVariable destLocal && source is LocalVariable sourceLocal)
              return SetTypeIfUnknown(destLocal, sourceLocal.Type) || SetTypeIfUnknown(sourceLocal, destLocal.Type);
  
@@ -3148,17 +3152,29 @@ index 0c148d2..dbc2653 100644
 +        // of the struct, not the whole value; typing it as Vector3 would fight the int store that
 +        // consumes the chunk and make the propagation fixpoint oscillate.
 +        if (destination is LocalVariable loadDest && source is FieldReference loadField && CoversWholeField(loadField, method))
-+            return SetTypeExact(loadDest, loadField.Field.FieldType);
++        {
++            var oldType = loadDest.Type?.FullName;
++            var changed = SetTypeExact(loadDest, loadField.Field.FieldType);
++            if (changed && System.Environment.GetEnvironmentVariable("CPP2IL_TRACE_FIXPOINT") == "1" && _traceFixpointCount++ < 120)
++                System.Console.Error.WriteLine($"[move-field] {method.FullName} idx={move.Index:X4} local={loadDest.Register} old={oldType} new={loadField.Field.FieldType?.FullName} field={loadField.Field.DeclaringType?.FullName}::{loadField.Field.Name} off={loadField.Offset} w={loadField.Width}");
++            return changed;
++        }
  
          // Move field, local: a field store types the stored value with the field's type.
 -        if (destination is FieldReference storeField && source is LocalVariable storeSource)
 -            return SetTypeIfUnknown(storeSource, storeField.Field.FieldType);
 +        if (destination is FieldReference storeField && source is LocalVariable storeSource && CoversWholeField(storeField, method))
-+            return SetTypeExact(storeSource, storeField.Field.FieldType);
++        {
++            var oldType = storeSource.Type?.FullName;
++            var changed = SetTypeIfUnknown(storeSource, storeField.Field.FieldType);
++            if (changed && System.Environment.GetEnvironmentVariable("CPP2IL_TRACE_FIXPOINT") == "1" && _traceFixpointCount++ < 120)
++                System.Console.Error.WriteLine($"[field-move] {method.FullName} idx={move.Index:X4} local={storeSource.Register} old={oldType} new={storeField.Field.FieldType?.FullName} field={storeField.Field.DeclaringType?.FullName}::{storeField.Field.Name} off={storeField.Offset} w={storeField.Width}");
++            return changed;
++        }
  
          // An element of T[] is a T, whether we loaded it (reference arrays) or only computed its address
          if (destination is LocalVariable { Type: null } elementDest
-@@ -547,9 +1136,35 @@ public static class LocalVariables
+@@ -547,9 +1152,35 @@ public static class LocalVariables
              && !baseType.IsValueType)
              return SetTypeIfUnknown(klassDest, new RuntimeClassTypeAnalysisContext(baseType, baseType.DeclaringAssembly));
  
@@ -3194,7 +3210,7 @@ index 0c148d2..dbc2653 100644
      // A phi is a copy from each predecessor's value, so types flow both ways across it - mirroring
      // the bidirectional Move copies it decays into once SSA is destroyed.
      private static bool PropagatePhi(Instruction phi)
-@@ -559,17 +1174,28 @@ public static class LocalVariables
+@@ -559,17 +1190,28 @@ public static class LocalVariables
  
          var changed = false;
  
@@ -3228,7 +3244,7 @@ index 0c148d2..dbc2653 100644
          }
  
          // Backward: a typed phi result types each of its still-untyped inputs.
-@@ -672,6 +1298,16 @@ public static class LocalVariables
+@@ -672,6 +1314,16 @@ public static class LocalVariables
                      continue;
                  }
  
@@ -3245,7 +3261,7 @@ index 0c148d2..dbc2653 100644
                  if (instruction.Operands[i] is LocalVariable local)
                      changed |= SetTypeIfUnknown(local, parameterType);
              }
-@@ -716,9 +1352,18 @@ public static class LocalVariables
+@@ -716,9 +1368,18 @@ public static class LocalVariables
      private static void PropagateFromReturn(MethodAnalysisContext method)
      {
          var returns = method.ControlFlowGraph!.Instructions.Where(i => i.OpCode == OpCode.Return);
