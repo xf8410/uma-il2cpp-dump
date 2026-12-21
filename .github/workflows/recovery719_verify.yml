@@ -29,14 +29,18 @@ jobs:
           set -euo pipefail
           dotnet new console -o /tmp/tdump --force >/dev/null
           cp recovery719/ci_dump_types.cs /tmp/tdump/Program.cs
-          cd /tmp/tdump && dotnet build -c Release --nologo -v q 2>&1 | tail -3
+          cd /tmp/tdump && dotnet build -c Release --nologo -v q 2>&1 | tail -5
+          find /tmp/tdump -name 'tdump.dll' | grep -v '/ref' | head -3 | tee /tmp/tdump_path
+          test -s /tmp/tdump_path
       - name: decompile rt54 slice
         run: |
           set -euo pipefail
           CS=$(cat /tmp/csdecomp_path)
           DLL=recovery719/out/umamusume.runtime_skill_slice.rt54.dll
           mkdir -p /tmp/src_rt54
-          dotnet /tmp/tdump/bin/Release/net10.0/tdump.dll "$DLL" > /tmp/sel_auto.txt
+          TD=$(head -1 /tmp/tdump_path)
+          echo "tdump: $TD"
+          dotnet "$TD" "$DLL" > /tmp/sel_auto.txt
           wc -l /tmp/sel_auto.txt; head -3 /tmp/sel_auto.txt
           echo "--- 用切片自身索引反编译 ---"
           dotnet "$CS" "$DLL" /tmp/src_rt54 /tmp/sel_auto.txt rt54 2>&1 | tail -8
