@@ -1,0 +1,234 @@
+name: recovery719-full
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+defaults:
+  run:
+    shell: bash
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: build Cpp2IL from uploaded source tree
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/c2 /tmp/pkg
+          tar -xzf recovery719/workbench/tools/cpp2il_src_modified.tgz -C /tmp/c2
+          grep -q 'TerminateAtThrow' /tmp/c2/Cpp2IL.Core/Graphs/ISILControlFlowGraph.cs
+          grep -q 'TerminateAtThrow' /tmp/c2/Cpp2IL.Core/Analysis/MetadataResolver.cs
+          cd /tmp/c2
+          dotnet build Cpp2IL/Cpp2IL.csproj -c Release --nologo -v q -p:TreatWarningsAsErrors=false 2>&1 | tail -5
+          BIN=$(find /tmp/c2/Cpp2IL/bin -name 'Cpp2IL.dll' | grep -v '/ref' | head -1)
+          test -n "$BIN"
+          tar -czf /tmp/pkg/cpp2il-bin.tar.gz -C "$(dirname "$BIN")" .
+      - name: build issue counter
+        run: |
+          set -euo pipefail
+          dotnet new console -o /tmp/icount --force >/dev/null
+          cp recovery719/ci_issue_count.cs /tmp/icount/Program.cs
+          cd /tmp/icount && dotnet build -c Release --nologo -v q 2>&1 | tail -3
+          IC=$(find /tmp/icount -name 'icount.dll' | grep -v '/ref' | head -1)
+          test -n "$IC"
+          tar -czf /tmp/pkg/icount-bin.tar.gz -C "$(dirname "$IC")" .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cpp2il-tools
+          path: /tmp/pkg/*.tar.gz
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      chunks: ${{ steps.mk.outputs.chunks }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: mk
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import gzip, json, os
+          rows=[l.rstrip('\n').split('\t') for l in gzip.open('recovery719/workbench/uma_method_map.tsv.gz','rt',encoding='utf-8',errors='replace') if l.strip()]
+          rows=[r for r in rows if len(r)>=3]
+          CH=8000; ranges=[]; pos=0
+          while pos<len(rows):
+              start=pos
+              while pos<len(rows):
+                  t=rows[pos][1]
+                  while pos<len(rows) and rows[pos][1]==t: pos+=1
+                  if pos-start>=CH: break
+              ranges.append((start,pos-start))
+          with open(os.environ['GITHUB_OUTPUT'],'a') as f:
+              f.write('chunks='+json.dumps(list(range(len(ranges))))+'\n')
+          print('total',len(rows),'chunks',len(ranges))
+          PY
+  validate:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/download-artifact@v4
+        with:
+          name: cpp2il-tools
+          path: /tmp/pkg
+      - name: run UnCompress + 800-method slice with NEW source
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/c2bin /tmp/icount /tmp/r719 /tmp/v1 /tmp/v800
+          tar -xzf /tmp/pkg/cpp2il-bin.tar.gz -C /tmp/c2bin
+          tar -xzf /tmp/pkg/icount-bin.tar.gz -C /tmp/icount
+          gunzip -c recovery719/artifacts/libil2cpp_original_719.so.gz > /tmp/r719/libil2cpp.so
+          META="$GITHUB_WORKSPACE/recovery719/artifacts/uma719_global-metadata.dat"
+          common() { dotnet /tmp/c2bin/Cpp2IL.dll --force-binary-path /tmp/r719/libil2cpp.so --force-metadata-path "$META" --force-unity-version 2022.3.40 --output-as dll_il_recovery --low-memory-mode; }
+          echo "=== UnCompress single ==="
+          ( cd /tmp/v1 && env DOTNET_gcServer=0 CPP2IL_FILL_THREADS=1 CPP2IL_MAX_METHOD_BYTES=8000 CPP2IL_ONLY_ASSEMBLIES=umamusume CPP2IL_START_INDEX=112728 CPP2IL_COUNT=1 CPP2IL_TRACE_IDISP=1 CPP2IL_DUMP_ISIL=UnCompress common > cpp.log 2>&1 ) || true
+          grep -a '\[idisp\]' /tmp/v1/cpp.log | tee /tmp/v1/idisp.log || true
+          tail -3 /tmp/v1/cpp.log
+          echo "=== 800-method slice ==="
+          ( cd /tmp/v800 && env DOTNET_gcServer=0 CPP2IL_FILL_THREADS=4 CPP2IL_MAX_METHOD_BYTES=8000 CPP2IL_ONLY_ASSEMBLIES=umamusume CPP2IL_START_INDEX=112450 CPP2IL_COUNT=800 common > cpp.log 2>&1 ) || true
+          tail -3 /tmp/v800/cpp.log
+          D=$(find /tmp/v800 -name 'umamusume.dll' | head -1)
+          dotnet /tmp/icount/icount.dll "$D" /tmp/v800/issues.json
+          mkdir -p ci/r719/full
+          cp /tmp/v1/idisp.log ci/r719/full/validate_uncompress_idisp.log 2>/dev/null || true
+          cp /tmp/v800/issues.json ci/r719/full/validate_800_issues.json
+          grep -ac 'merge phis not dead' /tmp/v1/idisp.log > ci/r719/full/validate_merge_phis_count.txt || echo 0 > ci/r719/full/validate_merge_phis_count.txt
+          cat ci/r719/full/validate_merge_phis_count.txt
+      - name: commit validate
+        if: always()
+        run: |
+          git config user.name "recovery719-ci" && git config user.email "ci@users.noreply.github.com"
+          git add ci/r719/full 2>/dev/null || true
+          git diff --cached --quiet || (git commit -q -m "ci(recovery719): 新源码 validate（UnCompress+800切片）" && git push)
+  full:
+    needs: [build, plan, validate]
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        chunk: ${{ fromJson(needs.plan.outputs.chunks) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/download-artifact@v4
+        with:
+          name: cpp2il-tools
+          path: /tmp/pkg
+      - name: recover chunk ${{ matrix.chunk }}
+        run: |
+          set -euo pipefail
+          I=${{ matrix.chunk }}
+          mkdir -p /tmp/c2bin /tmp/icount /tmp/r719 /tmp/chunk /tmp/cs
+          tar -xzf /tmp/pkg/cpp2il-bin.tar.gz -C /tmp/c2bin
+          tar -xzf /tmp/pkg/icount-bin.tar.gz -C /tmp/icount
+          gunzip -c recovery719/artifacts/libil2cpp_original_719.so.gz > /tmp/r719/libil2cpp.so
+          tar -xzf recovery719/workbench/tools/csdecomp_linux-x64.tgz -C /tmp/r719
+          CS=$(find /tmp/r719/bin -name 'csdecomp.dll' | head -1)
+          META="$GITHUB_WORKSPACE/recovery719/artifacts/uma719_global-metadata.dat"
+          cd /tmp/chunk
+          env DOTNET_gcServer=0 CPP2IL_FILL_THREADS=4 CPP2IL_MAX_METHOD_BYTES=8000 \
+            CPP2IL_ONLY_ASSEMBLIES=umamusume CPP2IL_CHUNK_INDEX=$I CPP2IL_CHUNK_SIZE=8000 \
+            CPP2IL_SELECTED_TYPES_FILE=/tmp/chunk/sel.txt \
+            dotnet /tmp/c2bin/Cpp2IL.dll --force-binary-path /tmp/r719/libil2cpp.so \
+            --force-metadata-path "$META" --force-unity-version 2022.3.40 \
+            --output-as dll_il_recovery --output-to /tmp/chunk --low-memory-mode > cpp.log 2>&1 || true
+          D=$(find /tmp/chunk -name 'umamusume.dll' | head -1)
+          test -n "$D"
+          dotnet /tmp/icount/icount.dll "$D" /tmp/chunk/issues.json
+          dotnet "$CS" "$D" /tmp/cs /tmp/chunk/sel.txt "chunk$I" > csdecomp.log 2>&1 || true
+          find /tmp/cs -name '*.cs' | wc -l
+          gzip -r /tmp/cs
+          python3 - "$I" <<'PY'
+          import json,re,sys
+          i=sys.argv[1]; log=open('/tmp/chunk/cpp.log',encoding='utf-8',errors='replace').read()
+          prog=re.findall(r'\[Progress\] (\d+)/(\d+) methods.*successful=(\d+)',log)
+          filled,total,succ=(prog[-1] if prog else ('0','0','0'))
+          skips=re.findall(r'\[SkipMethod\] (\S+): (\w+)',log)
+          toobig=re.findall(r'Method (\S+) is too big \((\d+) bytes\)',log)
+          st={'chunk':int(i),'filled':int(filled),'chunk_total':int(total),'successful':int(succ),
+              'skip_method_errors':[{'m':m,'e':e} for m,e in skips],
+              'too_big_skipped':[{'m':m,'bytes':int(b)} for m,b in toobig]}
+          iss=json.load(open('/tmp/chunk/issues.json'))
+          st['issues_total']=iss['issues_total']; st['by_message']=iss['by_message']
+          json.dump(st,open(f'/tmp/chunk/stats_{i}.json','w'),ensure_ascii=False,indent=1)
+          print(json.dumps({k:st[k] for k in ['chunk','filled','successful','issues_total']},ensure_ascii=False),
+                'skipErr',len(skips),'tooBig',len(toobig))
+          PY
+          tail -2 cpp.log > log_tail.txt
+          tar -czf /tmp/chunk_$I.tar.gz -C /tmp chunk_$I 2>/dev/null || { mkdir -p /tmp/chunk_$I; cp "$D" /tmp/chunk/sel.txt /tmp/chunk/issues.json /tmp/chunk/stats_$I.json /tmp/chunk/log_tail.txt /tmp/chunk_$I/; tar -czf /tmp/chunk_$I.tar.gz -C /tmp chunk_$I; }
+          mkdir -p /tmp/cs_$I && mv /tmp/cs /tmp/cs_$I/cs && tar -czf /tmp/cs_$I.tar.gz -C /tmp cs_$I
+          ls -la /tmp/chunk_$I.tar.gz /tmp/cs_$I.tar.gz
+      - uses: actions/upload-artifact@v4
+        with:
+          name: chunk-${{ matrix.chunk }}
+          path: |
+            /tmp/chunk_${{ matrix.chunk }}.tar.gz
+            /tmp/cs_${{ matrix.chunk }}.tar.gz
+            /tmp/chunk/stats_${{ matrix.chunk }}.json
+  aggregate:
+    needs: [plan, full]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: chunk-*
+          merge-multiple: true
+          path: /tmp/all
+      - name: merge stats and report
+        run: |
+          set -euo pipefail
+          mkdir -p ci/r719/full
+          python3 - <<'PY'
+          import json,glob,collections,os
+          stats=[]
+          for p in sorted(glob.glob('/tmp/all/stats_*.json'),key=lambda x:int(x.split('_')[-1].split('.')[0])):
+              stats.append(json.load(open(p)))
+          by_msg=collections.Counter(); filled=succ=0; skips=[]; toobig=[]
+          for s in stats:
+              filled+=s['filled']; succ+=s['successful']
+              by_msg.update(s.get('by_message',{}))
+              skips+=s['skip_method_errors']; toobig+=s['too_big_skipped']
+          rep={'chunks_done':len(stats),'filled':filled,'successful':succ,
+               'skip_method_errors':len(skips),'too_big_skipped':len(toobig),
+               'issues_total':sum(by_msg.values()),'by_message':dict(by_msg.most_common()),
+               'skip_detail':skips[:500],'too_big_detail':toobig[:500]}
+          json.dump(rep,open('ci/r719/full/aggregate.json','w'),ensure_ascii=False,indent=1)
+          md=['# 719 全量方法体还原 · 聚合报告（自动生成）','',
+              f"- 完成块数：{len(stats)} / 26",'',
+              f"- 处理的方法数（各块 filled 之和）：{filled}",f"- 成功还原：{succ}",
+              f"- 异常跳过 [SkipMethod]：{len(skips)}",f"- 超大跳过 (>8000B)：{len(toobig)}",
+              f"- issue 总数：{sum(by_msg.values())}",'',
+              '## issue 按消息（前 30）','','| 消息 | 次数 |','|---|---|']
+          for k,v in by_msg.most_common(30): md.append(f'| `{k[:120]}` | {v} |')
+          md+=['','## 对账','208,096 = 成功 + 异常跳过 + 超大跳过 + 未覆盖（差额须解释）',
+               f"差额 = {208096 - succ - len(skips) - len(toobig)}"]
+          open('ci/r719/full/aggregate.md','w').write('\n'.join(md)+'\n')
+          print('\n'.join(md[:14]))
+          PY
+      - name: release with all chunk packages
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          TAG="full-recovery-${{ github.run_id }}"
+          gh release create "$TAG" --title "719 全量方法体还原 run ${{ github.run_id }}" --notes "26 块并行还原产物：每块 DLL+统计 与 反编译 C#（gz）。聚合报告见 ci/r719/full/aggregate.md" /tmp/all/chunk_*.tar.gz /tmp/all/cs_*.tar.gz ci/r719/full/aggregate.md || echo "release upload partial/failed"
+      - name: commit report
+        if: always()
+        run: |
+          git config user.name "recovery719-ci" && git config user.email "ci@users.noreply.github.com"
+          git add ci/r719/full 2>/dev/null || true
+          git diff --cached --quiet || (git commit -q -m "ci(recovery719): 全量还原聚合报告 $(date -u +%FT%TZ)" && git push)
