@@ -1,0 +1,99 @@
+name: recovery719-ci
+# 编译打过补丁的 Cpp2IL，跑技能切片(112450 起 800 个方法)，导出接口分派追踪与 UnCompress 的 ISIL
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/recovery719_ci.yml', 'recovery719/ci_post_patch.py']
+permissions:
+  contents: write
+jobs:
+  build-and-run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: inputs
+        run: |
+          mkdir -p /tmp/r719
+          gunzip -c recovery719/artifacts/uma719_patched.so.gz > /tmp/r719/libil2cpp.so
+          ls -l /tmp/r719/libil2cpp.so recovery719/artifacts/uma719_global-metadata.dat
+          sha256sum /tmp/r719/libil2cpp.so
+      - name: get Cpp2IL e57e5d5 and apply patch
+        run: |
+          git clone -q https://github.com/SamboyCoding/Cpp2IL.git /tmp/cpp2il
+          git -C /tmp/cpp2il checkout -q e57e5d5
+          git -C /tmp/cpp2il apply "$GITHUB_WORKSPACE/recovery719/patches/cpp2il_local_changes.patch" && echo "patch applied"
+          if [ -f recovery719/ci_post_patch.py ]; then python3 recovery719/ci_post_patch.py /tmp/cpp2il && echo "post patch applied"; fi
+          git -C /tmp/cpp2il diff --stat | tail -3
+      - name: build Cpp2IL
+        env:
+          DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+          DOTNET_NOLOGO: '1'
+        run: |
+          cd /tmp/cpp2il
+          time dotnet build Cpp2IL/Cpp2IL.csproj -c Release --nologo -v q -p:TreatWarningsAsErrors=false 2>&1 | tail -25
+          ls -l Cpp2IL/bin/Release/net10.0/Cpp2IL 2>/dev/null || find Cpp2IL/bin -name 'Cpp2IL' -o -name 'Cpp2IL.dll' | head
+      - name: run skill slice with interface-dispatch trace
+        env:
+          DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+          CPP2IL_TRACE_IDISP: '1'
+          CPP2IL_DUMP_ISIL: 'UnCompress,CreatePool,GetPosition,Compress'
+          CPP2IL_LOG_METHODS: '1'
+          DOTNET_gcServer: '0'
+          CPP2IL_FILL_THREADS: '1'
+          CPP2IL_MAX_METHOD_BYTES: '8000'
+          CPP2IL_ONLY_ASSEMBLIES: 'umamusume'
+          CPP2IL_START_INDEX: '112450'
+          CPP2IL_COUNT: '800'
+        run: |
+          mkdir -p out_r719 && cd out_r719
+          time dotnet /tmp/cpp2il/Cpp2IL/bin/Release/net10.0/Cpp2IL.dll \
+            --force-binary-path /tmp/r719/libil2cpp.so \
+            --force-metadata-path "$GITHUB_WORKSPACE/recovery719/artifacts/uma719_global-metadata.dat" \
+            --force-unity-version 2022.3.40 \
+            --output-as dll_il_recovery --output-to . --low-memory-mode > cpp.log 2>&1 || true
+          tail -15 cpp.log
+          ls -la
+      - name: collect
+        run: |
+          mkdir -p ci/r719
+          grep -a '\[idisp\]' out_r719/cpp.log > ci/r719/idisp_trace.log || true
+          wc -l ci/r719/idisp_trace.log
+          # 每个方法的追踪归类
+          python3 - <<'PY'
+          import re,collections,json
+          by=collections.defaultdict(collections.Counter)
+          for l in open('ci/r719/idisp_trace.log',encoding='utf-8',errors='replace'):
+            m=re.search(r'\[idisp\] ([^:]+): (.+?)($| \()',l)
+            if m: by[m.group(1)][m.group(2)[:60]]+=1
+          json.dump({k:dict(v) for k,v in by.items()},open('ci/r719/idisp_summary.json','w'),ensure_ascii=False,indent=1)
+          for k in ['UnCompress','CreatePool','GetPosition','Compress']:
+            print(k,dict(by.get(k,{})))
+          print('methods with traces:',len(by))
+          PY
+          # ISIL 导出（UnCompress 段）
+          python3 - <<'PY'
+          import re
+          t=open('out_r719/cpp.log',encoding='utf-8',errors='replace').read()
+          i=t.find('UnCompress')
+          open('ci/r719/isil_head.log','w').write(t[:4000])
+          for name in ['UnCompress','CreatePool','GetPosition','Compress']:
+              for m in re.finditer(name,t):
+                  s=t.rfind('\n',0,m.start()); e=t.find('\n\n',m.end())
+                  seg=t[s:e]
+                  if 'ISIL' in seg or 'ISIL' in t[max(0,s-200):s] or len(seg)>2000:
+                      open(f'ci/r719/isil_{name}.log','w').write(seg[:400000]); break
+          PY
+          ls -la ci/r719
+          du -sh ci/r719
+      - name: commit
+        if: always()
+        run: |
+          git config user.name "recovery719-ci" && git config user.email "ci@users.noreply.github.com"
+          git add ci/r719 2>/dev/null || true
+          git diff --cached --quiet || (git commit -q -m "ci(recovery719): Cpp2IL 构建与接口分派追踪导出 $(date -u +%FT%TZ)" && git push)
+          git diff --cached --stat | tail -3
