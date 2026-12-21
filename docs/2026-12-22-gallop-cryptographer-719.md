@@ -24,3 +24,11 @@
 - `GenerateKeyString` / `Encode` 中的 `$"{arg:x}"` / `$"{arg:x4}"` / `$"{arg,1:x}"` 的全部 boxing 调用均已恢复，`Cryptographer` 片段不再有 `Method not found @46E5B74`。
 - `Cryptographer.Random()` 仍有 `System.Random` 未托管内存加载/间接跳转，`Decode` 的 `char` 栈字段化仍有 1 处 `Unmanaged memory load`，以及 `m_value` 自赋值残留；`Encode/Decode/MakeMd5/ComputeHash/GenerateKeyString` 已可读。
 - 800 方法技能切片回归：`768 / 773` 成功，`NoteDecompilerIssue = 0`，与 rt66 源码逐字节一致；5 个既有固定点跳过方法不变。
+
+## 追加：Random() 尾调用恢复与 Char 栈槽/标量 m_value 清理
+
+- `Cryptographer.Random()` 的 `System.Random.Next(1, 9)` 是虚表槽 `IndirectJump` 尾调用；`MetadataResolver.ResolveVirtualCalls` 已扩展处理 `IndirectJump`（尾调用时重建 `virtualTailCallResult` 并追加 `Return`），`Random()` 现输出 `Random random = cRandom; return random.Next(1, 9);`（无 `IndirectCall/IndirectJump` 残留）。
+- `Encode/Decode` 的 `char` 栈槽被 `RecoverStackStructFields` 误按 `Int32.m_value` 处理：新增规则在 `RecoverStackStructFields` 中识别“地址传入值类型实例方法 `this` 的栈槽”（当前针对 `System.Char`，如 `Char.ToString(ref char)`），将同栈槽所有 SSA 版本统一为 `System.Char`。
+- `LocalVariables.FoldPrimitiveValueFields` 在 `CopyCoalescer + StructCopyPropagation` 之后运行：把标量栈槽上 offset 0 的 `int/float/char.m_value` 字段读写折叠回该本地变量本身，并删除 `Move x, x` 自拷贝；`Cryptographer` 片段 `m_value` 残留从多处降到 0，`Encode` 恢复为 `char c2 = (char)(num6 + 10); c = c2; string text3 = c.ToString();`。
+- 最新切片：`CPP2IL_START_INDEX=172438 CPP2IL_COUNT=10`，`successfully decompiled (10 / 10)`；`Decode` 仍保留 1 处 `Unmanaged memory load: [v266 @ X8_v14 (Il2CppClass<System.Char>)+E0]`，其余 `Random/GenerateIvString/GenerateKeyString/Encode` 无 `NoteDecompilerIssue`，片段内已无 `Method not found @46E5B74`、`m_value` 或 `char*` 栈字段化残留。
+- 最新 `recovery719/out/umamusume.cryptographer719.partial.cs` 已更新为本轮输出（6,149 B，284 行）。

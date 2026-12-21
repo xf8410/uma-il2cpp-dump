@@ -2435,7 +2435,7 @@ index 8e2bf1a..d087908 100644
  
      private static void RewriteBox(Instruction instruction)
 diff --git a/Cpp2IL.Core/Analysis/LocalVariables.cs b/Cpp2IL.Core/Analysis/LocalVariables.cs
-index 0c148d2..ebd8311 100644
+index 0c148d2..dbc2653 100644
 --- a/Cpp2IL.Core/Analysis/LocalVariables.cs
 +++ b/Cpp2IL.Core/Analysis/LocalVariables.cs
 @@ -1,3 +1,4 @@
@@ -2465,7 +2465,7 @@ index 0c148d2..ebd8311 100644
          SeedRuntimeClassTypes(method);
          SeedNewobjResults(method);
          SeedMethodInfoTypes(method);
-@@ -254,16 +261,446 @@ public static class LocalVariables
+@@ -254,16 +261,520 @@ public static class LocalVariables
                  throw new DecompilerException($"Type and field resolution not settling! (looped {MaxTypePropagationLoopCount} times)");
  
              changed = false;
@@ -2647,7 +2647,7 @@ index 0c148d2..ebd8311 100644
 +            if (negative) text = text.Substring(1);
 +            var value = Convert.ToInt32(text, 16);
 +            return negative ? -value : value;
-         }
++        }
 +        catch { return null; }
 +    }
 +
@@ -2706,6 +2706,54 @@ index 0c148d2..ebd8311 100644
 +        {
 +            foreach (var op in ins.Operands) CollectLocals(op, locals);
 +            if (ins.Destination is LocalVariable d) locals.Add(d);
++        }
++
++        // An address-taken stack slot passed as the `this` pointer of a value-type instance
++        // method is that value type. A zero-init or phi edge may have given the shared storage a
++        // scalar Int32 type first (e.g. `char c = default; Char.ToString(&c)`), so the call's
++        // receiver is ground truth here and all SSA versions of the slot must agree with it.
++        var addressPointees = new Dictionary<LocalVariable, LocalVariable>();
++        foreach (var ins in instructions)
++        {
++            if (ins.OpCode == OpCode.Move && ins.Operands[0] is LocalVariable pointer
++                && ins.Operands[1] is AddressOf { Target: LocalVariable pointee })
++                addressPointees[pointer] = pointee;
++        }
++        foreach (var ins in instructions)
++        {
++            if (TraceParts && ins.IsCall && ins.Operands[0] is MethodAnalysisContext dbgCalled && dbgCalled.DeclaringType?.FullName == "System.Char")
++            {
++                var dbgIdx = ins.OpCode == OpCode.CallVoid ? 1 : 2;
++                System.Console.Error.WriteLine($"[char-addr] {method.FullName} op={ins.OpCode} target={dbgCalled.FullName} n={ins.Operands.Count} idx={dbgIdx} arg={(dbgIdx < ins.Operands.Count ? ins.Operands[dbgIdx].GetType().Name + ":" + ins.Operands[dbgIdx] : "NONE")} pointee={(dbgIdx < ins.Operands.Count && ins.Operands[dbgIdx] is LocalVariable dbgPtr && addressPointees.TryGetValue(dbgPtr, out var dbgP) ? dbgP.ToString() : "NONE")}");
++            }
++            if (!ins.IsCall || ins.Operands[0] is not MethodAnalysisContext called
++                || called.IsStatic || called.DeclaringType is not { IsValueType: true } valueType
++                || valueType.FullName != "System.Char")
++                continue;
++            var thisIndex = ins.OpCode == OpCode.CallVoid ? 1 : 2;
++            if (thisIndex >= ins.Operands.Count)
++                continue;
++            LocalVariable? addressed = ins.Operands[thisIndex] switch
++            {
++                AddressOf { Target: LocalVariable direct } => direct,
++                LocalVariable pointer when addressPointees.TryGetValue(pointer, out var indirect) => indirect,
++                _ => null
++            };
++            if (addressed == null || !addressed.Register.Name.StartsWith("stack_-", StringComparison.Ordinal)
++                || (addressed.Type != null && !IsScalarPrimitive(addressed.Type)))
++                continue;
++            var matched = 0;
++            foreach (var l in locals)
++            {
++                if (l.Register.Name != addressed.Register.Name) continue;
++                if (l.Type == null || IsScalarPrimitive(l.Type))
++                {
++                    if (l.Type?.FullName != valueType.FullName) matched++;
++                    l.Type = valueType;
++                }
++            }
++            if (TraceParts)
++                System.Console.Error.WriteLine($"[char-addr] normalized {method.FullName} slot={addressed.Register.Name} to {valueType.FullName} count={matched}");
 +        }
 +
 +        var baseLocals = new Dictionary<string, List<LocalVariable>>();
@@ -2806,9 +2854,35 @@ index 0c148d2..ebd8311 100644
 +                    else if (dest2.Type != null && src2.Type == null) src2.Type = dest2.Type;
 +                }
 +            }
-+        }
+         }
 +
 +        CollapseWholeStructStackCopies(method);
++    }
++
++    // A primitive stack scalar is represented as its value type's single `m_value` field once
++    // SSA versions of an address-taken slot are unified (Int32/Char struct has one field). The
++    // storage is the local itself, so field reads/writes through `m_value` at offset 0 are just
++    // reads/writes of that local; keeping the field produces invalid C# like `c.m_value = ...`.
++    public static void FoldPrimitiveValueFields(MethodAnalysisContext method)
++    {
++        foreach (var ins in method.ControlFlowGraph!.Instructions)
++        {
++            for (var i = 0; i < ins.Operands.Count; i++)
++            {
++                if (ins.Operands[i] is not FieldReference { Field.Name: "m_value", Offset: 0, Local: { Type: { } localType } local } fieldRef)
++                    continue;
++                if (!IsScalarPrimitive(localType) || fieldRef.Field.DeclaringType?.FullName != localType.FullName)
++                    continue;
++                ins.SetOperand(i, local);
++            }
++            if (ins.OpCode == OpCode.Move && ins.Operands.Count >= 2
++                && ins.Operands[0] is LocalVariable dst && ins.Operands[1] is LocalVariable src
++                && ReferenceEquals(dst, src))
++            {
++                ins.OpCode = OpCode.Nop;
++                ins.SetOperands();
++            }
++        }
 +    }
 +
 +    // ARM64 copies a struct into an address-taken stack slot in 16-byte chunks. The leading SIMD
@@ -2921,7 +2995,7 @@ index 0c148d2..ebd8311 100644
      }
  
      // A type-metadata global load (Move local, typeof(T)) puts the runtime class pointer for T into
-@@ -372,6 +809,11 @@ public static class LocalVariables
+@@ -372,6 +883,11 @@ public static class LocalVariables
          return changed;
      }
  
@@ -2933,7 +3007,7 @@ index 0c148d2..ebd8311 100644
      // Fills in a local's type only when it is currently unknown, keeping propagation monotonic (a
      // type, once set, is never changed) so the fixpoint terminates. Returns whether it set anything.
      private static bool SetTypeIfUnknown(LocalVariable local, TypeAnalysisContext? type)
-@@ -383,6 +825,18 @@ public static class LocalVariables
+@@ -383,6 +899,18 @@ public static class LocalVariables
          return true;
      }
  
@@ -2952,7 +3026,7 @@ index 0c148d2..ebd8311 100644
      private static bool PropagateStaticFieldStorage(MethodAnalysisContext method)
      {
          var staticFieldsOffset = method.AppContext.Binary.is32Bit ? StaticFieldsOffset32 : StaticFieldsOffset64;
-@@ -410,6 +864,11 @@ public static class LocalVariables
+@@ -410,6 +938,11 @@ public static class LocalVariables
      }
  
      // A single propagation sweep over every move and phi. Returns whether it filled in any type.
@@ -2964,7 +3038,7 @@ index 0c148d2..ebd8311 100644
      private static bool PropagateTypesOnce(MethodAnalysisContext method)
      {
          var changed = false;
-@@ -419,18 +878,27 @@ public static class LocalVariables
+@@ -419,18 +952,27 @@ public static class LocalVariables
              switch (instruction.OpCode)
              {
                  case OpCode.Move:
@@ -2995,7 +3069,7 @@ index 0c148d2..ebd8311 100644
                      or OpCode.ShiftLeft or OpCode.ShiftRight:
                      changed |= PropagateIntegerResult(instruction, method);
                      break;
-@@ -469,12 +937,39 @@ public static class LocalVariables
+@@ -469,12 +1011,39 @@ public static class LocalVariables
          return SetTypeIfUnknown(destination, floatType);
      }
  
@@ -3035,7 +3109,7 @@ index 0c148d2..ebd8311 100644
          for (var i = 1; i < instruction.Operands.Count; i++)
              if (IntegerResultType(instruction.Operands[i], method) is { } integerType)
                  return SetTypeIfUnknown(destination, integerType);
-@@ -510,8 +1005,9 @@ public static class LocalVariables
+@@ -510,8 +1079,9 @@ public static class LocalVariables
              _ => null,
          };
  
@@ -3046,7 +3120,7 @@ index 0c148d2..ebd8311 100644
          var destination = move.Operands[0];
          var source = move.Operands[1];
  
-@@ -519,14 +1015,33 @@ public static class LocalVariables
+@@ -519,14 +1089,33 @@ public static class LocalVariables
          if (destination is LocalVariable destLocal && source is LocalVariable sourceLocal)
              return SetTypeIfUnknown(destLocal, sourceLocal.Type) || SetTypeIfUnknown(sourceLocal, destLocal.Type);
  
@@ -3084,7 +3158,7 @@ index 0c148d2..ebd8311 100644
  
          // An element of T[] is a T, whether we loaded it (reference arrays) or only computed its address
          if (destination is LocalVariable { Type: null } elementDest
-@@ -547,9 +1062,35 @@ public static class LocalVariables
+@@ -547,9 +1136,35 @@ public static class LocalVariables
              && !baseType.IsValueType)
              return SetTypeIfUnknown(klassDest, new RuntimeClassTypeAnalysisContext(baseType, baseType.DeclaringAssembly));
  
@@ -3120,7 +3194,7 @@ index 0c148d2..ebd8311 100644
      // A phi is a copy from each predecessor's value, so types flow both ways across it - mirroring
      // the bidirectional Move copies it decays into once SSA is destroyed.
      private static bool PropagatePhi(Instruction phi)
-@@ -559,17 +1100,28 @@ public static class LocalVariables
+@@ -559,17 +1174,28 @@ public static class LocalVariables
  
          var changed = false;
  
@@ -3154,7 +3228,7 @@ index 0c148d2..ebd8311 100644
          }
  
          // Backward: a typed phi result types each of its still-untyped inputs.
-@@ -672,6 +1224,16 @@ public static class LocalVariables
+@@ -672,6 +1298,16 @@ public static class LocalVariables
                      continue;
                  }
  
@@ -3171,7 +3245,7 @@ index 0c148d2..ebd8311 100644
                  if (instruction.Operands[i] is LocalVariable local)
                      changed |= SetTypeIfUnknown(local, parameterType);
              }
-@@ -716,9 +1278,18 @@ public static class LocalVariables
+@@ -716,9 +1352,18 @@ public static class LocalVariables
      private static void PropagateFromReturn(MethodAnalysisContext method)
      {
          var returns = method.ControlFlowGraph!.Instructions.Where(i => i.OpCode == OpCode.Return);
@@ -3229,7 +3303,7 @@ index dd78ec8..68e1fd5 100644
          // Either successor could be the init entry; the other is then the merge.
          var first = guard.Successors[0];
 diff --git a/Cpp2IL.Core/Analysis/MetadataResolver.cs b/Cpp2IL.Core/Analysis/MetadataResolver.cs
-index de03988..95d2a16 100644
+index de03988..dddfcd5 100644
 --- a/Cpp2IL.Core/Analysis/MetadataResolver.cs
 +++ b/Cpp2IL.Core/Analysis/MetadataResolver.cs
 @@ -67,6 +67,7 @@ public static class MetadataResolver
@@ -3816,15 +3890,70 @@ index de03988..95d2a16 100644
      // Offset of Il2CppClass::vtable, VirtualInvokeData entries of {methodPtr, MethodInfo*}.
      // TODO this is almost certainly not correct on every version
      private const long VTableOffset64 = 0x138;
-@@ -591,6 +941,7 @@ public static class MetadataResolver
-             instruction.OpCode = OpCode.Call; // same operand layout as IndirectCall, and we've resolved it now
-             instruction.SetOperand(0, resolved);
-             resolved.AppContext.InstructionSet.CallingConventionResolver?.RemapRawArguments(instruction, resolved);
+@@ -569,9 +919,10 @@ public static class MetadataResolver
+                 loads[destination] = load;
+         }
+ 
+-        foreach (var instruction in method.ControlFlowGraph.Instructions)
++        foreach (var block in method.ControlFlowGraph.Blocks.ToList())
++        foreach (var instruction in block.Instructions.ToList())
+         {
+-            if (instruction.OpCode != OpCode.IndirectCall)
++            if (instruction.OpCode is not (OpCode.IndirectCall or OpCode.IndirectJump))
+                 continue;
+ 
+             if (SlotLoad(instruction.Operands[0]) is not { } target
+@@ -587,10 +938,30 @@ public static class MetadataResolver
+                 continue;
+ 
+             var assembly = resolved.DeclaringType?.DeclaringAssembly ?? method.DeclaringType?.DeclaringAssembly;
++            var isTailCall = instruction.OpCode == OpCode.IndirectJump;
++            var callingConventions = resolved.AppContext.InstructionSet.CallingConventionResolver;
++
++            if (isTailCall)
++            {
++                // An IndirectJump's operand[1] is the stale return register, which may alias a real
++                // argument (e.g. this in X0); rebuild the call operands with a fresh result local.
++                var operands = new List<IOperand> { resolved };
++                if (!resolved.IsVoid)
++                    operands.Add(new LocalVariable("virtualTailCallResult", callingConventions?.ReturnRegister(resolved) ?? new Register(null, "X0"), resolved.ReturnType));
++                operands.AddRange(instruction.Operands.Skip(2));
++                instruction.SetOperands(operands);
++                instruction.OpCode = resolved.IsVoid ? OpCode.CallVoid : OpCode.Call;
++            }
++            else
++            {
++                if (resolved.IsVoid)
++                    instruction.RemoveOperandAt(1);
++                instruction.OpCode = OpCode.Call;
++                instruction.SetOperand(0, resolved);
++            }
+ 
+-            instruction.OpCode = OpCode.Call; // same operand layout as IndirectCall, and we've resolved it now
+-            instruction.SetOperand(0, resolved);
+-            resolved.AppContext.InstructionSet.CallingConventionResolver?.RemapRawArguments(instruction, resolved);
++            callingConventions?.RemapRawArguments(instruction, resolved);
 +            TryUseHiddenReturnBuffer(method, instruction, resolved);
  
              // the MethodInfo field is also the same method, name it, for cleanliness and so it can
              // serve as a hidden final parameter if needed
-@@ -626,7 +977,8 @@ public static class MetadataResolver
+@@ -602,6 +973,15 @@ public static class MetadataResolver
+                     instruction.SetOperand(i, new RuntimeMethodInfoAnalysisContext(resolved, assembly));
+             }
+ 
++            if (isTailCall)
++            {
++                var returnOperands = !method.IsVoid && !resolved.IsVoid
++                    ? new List<IOperand> { instruction.Operands[1] }
++                    : [];
++                block.AddInstruction(new Instruction(-1, OpCode.Return, returnOperands));
++                block.CalculateBlockType();
++            }
++
+             changed = true;
+         }
+ 
+@@ -626,7 +1006,8 @@ public static class MetadataResolver
              return implementation;
  
          // an abstract method has no implementation, try to resolve it
@@ -5401,7 +5530,7 @@ index c1c62cb..8b9d64e 100644
      /// Populates the <see cref="MethodsByAddress"/> dictionary with all the methods in the application, including concrete generic ones.
      /// </summary>
 diff --git a/Cpp2IL.Core/Model/Contexts/MethodAnalysisContext.cs b/Cpp2IL.Core/Model/Contexts/MethodAnalysisContext.cs
-index d47abce..061152f 100644
+index d47abce..d867769 100644
 --- a/Cpp2IL.Core/Model/Contexts/MethodAnalysisContext.cs
 +++ b/Cpp2IL.Core/Model/Contexts/MethodAnalysisContext.cs
 @@ -70,7 +70,13 @@ public class MethodAnalysisContext : HasGenericParameters, IMethodInfoProvider,
@@ -5467,7 +5596,7 @@ index d47abce..061152f 100644
  
          // Needs the MethodInfo* receivers typed, so runs after resolution unlike the class-init guards
          MetadataInitGuardRemover.RunRgctx(this);
-@@ -431,8 +460,13 @@ public class MethodAnalysisContext : HasGenericParameters, IMethodInfoProvider,
+@@ -431,8 +460,16 @@ public class MethodAnalysisContext : HasGenericParameters, IMethodInfoProvider,
  
          SsaForm.Remove(this);
  
@@ -5477,11 +5606,14 @@ index d47abce..061152f 100644
 +        DumpIsil("before-coalesce");
          CopyCoalescer.Run(this);
 +        StructCopyPropagation.Run(this);
++        // Escaped stack slots are one physical local now, so primitive `m_value` field accesses
++        // on them are direct reads/writes of that local (`c.m_value` is not valid C#).
++        LocalVariables.FoldPrimitiveValueFields(this);
 +        DumpIsil("after-coalesce");
  
          // Now out of SSA: clean up the per-edge copies that phi removal introduced (a local can have
          // several definitions merging at a join here, so this pass propagates conservatively), then
-@@ -443,12 +477,26 @@ public class MethodAnalysisContext : HasGenericParameters, IMethodInfoProvider,
+@@ -443,12 +480,26 @@ public class MethodAnalysisContext : HasGenericParameters, IMethodInfoProvider,
          FloatLiteralRecovery.Run(this);
  
          // Runs late so the array type and length reach the allocation call as operands after copy propagation has inlined them

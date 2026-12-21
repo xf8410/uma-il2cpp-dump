@@ -16,39 +16,25 @@ public class Cryptographer
 
 	private static int Random()
 	{
-		//IL_000d: Expected I, but got Obj
-		//IL_001d: Expected Obj, but got I
-		//IL_002d: Expected Obj, but got I
-		while (true)
-		{
-			Random random = cRandom;
-			nint num = (nint)random;
-			Cpp2ILHelpers.NoteDecompilerIssue("Unmanaged memory load: [v45 @ X8_v5 (Il2CppClass<System.Random>)+198]");
-			object obj = 0;
-			Cpp2ILHelpers.NoteDecompilerIssue("Unmanaged memory load: [v45 @ X8_v5 (Il2CppClass<System.Random>)+1A0]");
-			object obj2 = 0;
-			Cpp2ILHelpers.NoteDecompilerIssue("Indirect jump: v50 @ X4_v1 (should have been resolved before IL gen)");
-		}
+		Random random = cRandom;
+		return random.Next(1, 9);
 	}
 
 	public static string GenerateIvString()
 	{
 		int num = 32;
-		int num2 = default;
-		num2.m_value = num2.m_value;
 		string text = "";
 		string text3;
 		bool flag;
 		do
 		{
-			int num3 = Random();
-			num2 = num3;
-			object arg = num2;
+			int num2 = Random();
+			int num3 = num2;
+			object arg = num3;
 			string text2 = $"{arg}";
 			text3 = text + text2;
 			num--;
 			flag = num != 1;
-			num2.m_value = num2;
 			text = text3;
 		}
 		while (flag);
@@ -58,119 +44,88 @@ public class Cryptographer
 	public static string GenerateKeyString()
 	{
 		int num = 32;
-		int num2 = default;
-		num2.m_value = num2.m_value;
 		string text2;
-		bool flag;
 		do
 		{
 			Random random = cRandom;
-			int num3 = random.Next(0, 65535);
-			num2 = num3;
-			object arg = num2;
+			int num2 = random.Next(0, 65535);
+			int num3 = num2;
+			object arg = num3;
 			string text = $"{arg:x}";
 			text2 = "" + text;
 			num--;
-			flag = num != 1;
-			num2.m_value = num2;
 		}
-		while (flag);
+		while (num != 1);
 		Encoding aSCII = Encoding.get_ASCII();
 		string s = text2.ToString();
 		byte[] bytes = aSCII.GetBytes(s);
 		string text3 = Convert.ToBase64String(bytes);
-		string result = text3.Substring(0, 32);
-		num2.m_value = num2;
-		return result;
+		return text3.Substring(0, 32);
 	}
 
-	public unsafe static string Encode(string dat)
+	public static string Encode(string dat)
 	{
-		int num = default;
-		((char*)(&num))->m_value = '\0';
+		char c = '\0';
 		int stringLength = dat._stringLength;
-		int num2 = default;
-		object arg = num2;
+		int num = default;
+		object arg = num;
 		string encodeBuf = $"{arg:x4}";
 		_encodeBuf = encodeBuf;
 		int stringLength2 = dat._stringLength;
 		bool flag = stringLength2 < 1;
-		int num3 = default;
-		num3.m_value = num3.m_value;
-		((char*)(&num))->m_value = ((char*)(&num))->m_value;
-		int num4 = default;
-		num4.m_value = num4.m_value;
-		num2.m_value = stringLength;
+		num = stringLength;
 		if (!flag)
 		{
-			num3.m_value = num3.m_value;
-			((char*)(&num))->m_value = ((char*)(&num))->m_value;
-			num4.m_value = num4.m_value;
-			num2.m_value = stringLength;
-			int num5 = 0;
-			bool flag2;
+			num = stringLength;
+			int num2 = 0;
+			int stringLength3;
 			do
 			{
-				char value = dat.get_Chars(num5);
+				char value = dat.get_Chars(num2);
 				string encodeBuf2 = _encodeBuf;
-				int num6 = Random();
-				num2 = num6;
-				object arg2 = num2;
+				int num3 = Random();
+				num = num3;
+				object arg2 = num;
 				string text = $"{arg2,1:x}";
 				string encodeBuf3 = encodeBuf2 + text;
 				_encodeBuf = encodeBuf3;
 				string encodeBuf4 = _encodeBuf;
-				int num7 = Random();
-				num4 = num7;
-				object arg3 = num4;
+				int num4 = Random();
+				int num5 = num4;
+				object arg3 = num5;
 				string text2 = $"{arg3,1:x}";
 				string encodeBuf5 = encodeBuf4 + text2;
 				_encodeBuf = encodeBuf5;
 				string encodeBuf6 = _encodeBuf;
-				int num8 = Convert.ToInt32(value);
-				char value2 = (char)(num8 + 10);
-				((char*)(&num))->m_value = value2;
-				string text3 = ((char*)(&num))->ToString();
+				int num6 = Convert.ToInt32(value);
+				char c2 = (char)(num6 + 10);
+				c = c2;
+				string text3 = c.ToString();
 				string encodeBuf7 = encodeBuf6 + text3;
 				_encodeBuf = encodeBuf7;
 				string encodeBuf8 = _encodeBuf;
-				int num9 = Random();
-				num3 = num9;
-				object arg4 = num3;
+				int num7 = Random();
+				int num8 = num7;
+				object arg4 = num8;
 				string text4 = $"{arg4,1:x}";
 				string encodeBuf9 = encodeBuf8 + text4;
-				num5++;
+				num2++;
 				_encodeBuf = encodeBuf9;
-				int stringLength3 = dat._stringLength;
-				flag2 = num5 < stringLength3;
-				num3.m_value = num3;
-				((char*)(&num))->m_value = ((char*)(&num))->m_value;
-				num4.m_value = num4;
-				num2.m_value = num2;
-				num3.m_value = num3;
-				((char*)(&num))->m_value = ((char*)(&num))->m_value;
-				num4.m_value = num4;
-				num2.m_value = num2;
+				stringLength3 = dat._stringLength;
 			}
-			while (flag2);
+			while (num2 < stringLength3);
 		}
 		string encodeBuf10 = _encodeBuf;
 		string text5 = GenerateIvString();
 		string encodeBuf11 = encodeBuf10 + text5;
 		_encodeBuf = encodeBuf11;
-		string encodeBuf12 = _encodeBuf;
-		num3.m_value = num3.m_value;
-		num.m_value = ((char*)(&num))->m_value;
-		num4.m_value = num4.m_value;
-		num2.m_value = num2.m_value;
-		return encodeBuf12;
+		return _encodeBuf;
 	}
 
 	public static string Decode(string dat)
 	{
-		//IL_0121: Expected I, but got Obj
-		char value = default;
-		value.m_value = '\0';
+		//IL_00fd: Expected I, but got Obj
+		char c = '\0';
 		string text2;
 		if (dat != null)
 		{
@@ -184,65 +139,48 @@ public class Cryptographer
 				string text = dat.Substring(4, length);
 				int stringLength3 = text._stringLength;
 				bool flag = stringLength3 < 1;
-				value.m_value = value.m_value;
 				text2 = "";
 				if (!flag)
 				{
-					value.m_value = value.m_value;
 					int num2 = 0;
 					text2 = "";
-					while (true)
+					int stringLength5;
+					do
 					{
 						int num3 = num2 + 2;
-						char value2 = text.get_Chars(num2);
-						int num4 = num3 & 3;
-						bool flag2 = num4 == 0;
-						bool flag3 = !flag2;
-						value.m_value = value.m_value;
-						if (!flag3)
+						char value = text.get_Chars(num2);
+						if ((num3 & 3) == 0)
 						{
-							int num5 = Convert.ToInt32(value2);
-							nint num6 = (nint)typeof(char);
-							int num7 = num5 - 10;
-							value = (char)num7;
+							int num4 = Convert.ToInt32(value);
+							nint num5 = (nint)typeof(char);
+							char c2 = (char)(num4 - 10);
+							c = c2;
 							Cpp2ILHelpers.NoteDecompilerIssue("Unmanaged memory load: [v266 @ X8_v14 (Il2CppClass<System.Char>)+E0]");
 							stringLength2 = 0;
-							string text3 = value.ToString();
+							string text3 = c.ToString();
 							string text4 = text2 + text3;
-							value.m_value = value;
 							text2 = text4;
 						}
 						int stringLength4 = text2._stringLength;
-						bool flag4 = stringLength4 >= num;
-						value.m_value = value.m_value;
-						if (flag4)
+						if (stringLength4 >= num)
 						{
 							break;
 						}
-						int stringLength5 = text._stringLength;
+						stringLength5 = text._stringLength;
 						num2++;
-						bool flag5 = num2 < stringLength5;
-						value.m_value = value.m_value;
-						if (!flag5)
-						{
-							value.m_value = value.m_value;
-							break;
-						}
 					}
+					while (num2 < stringLength5);
 				}
 			}
 			else
 			{
-				value.m_value = value.m_value;
 				text2 = dat;
 			}
 		}
 		else
 		{
-			value.m_value = value.m_value;
 			text2 = null;
 		}
-		value.m_value = value.m_value;
 		return text2;
 	}
 
@@ -303,7 +241,7 @@ public class Cryptographer
 		byte[] bytes = uTF.GetBytes(s);
 		byte[] array = mD5CryptoServiceProvider.ComputeHash(bytes);
 		int num2 = array.Length;
-		int num5;
+		int num6;
 		string result;
 		if (num2 >= 1)
 		{
@@ -313,26 +251,26 @@ public class Cryptographer
 			bool flag;
 			do
 			{
-				int value = array[num3];
-				num.m_value = value;
+				int num4 = array[num3];
+				num = num4;
 				string text2 = ((byte*)(&num))->ToString("x2");
 				text3 = text + text2;
-				int num4 = array.Length;
+				int num5 = array.Length;
 				num3++;
-				flag = num3 < num4;
+				flag = num3 < num5;
 				text = text3;
 			}
 			while (flag);
-			num5 = 0;
+			num6 = 0;
 			result = text3;
 		}
 		else
 		{
-			num5 = 0;
+			num6 = 0;
 			result = "";
 		}
 		((IDisposable)mD5CryptoServiceProvider)?.Dispose();
-		if (num5 == 0)
+		if (num6 == 0)
 		{
 			return result;
 		}
@@ -344,3 +282,4 @@ public class Cryptographer
 		Random random = new Random();
 		cRandom = random;
 	}
+}
