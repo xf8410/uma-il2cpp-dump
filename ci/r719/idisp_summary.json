@@ -1,0 +1,166 @@
+{
+ "excise ShowHorseUI": {
+  "ok region=5": 2
+ },
+ "excise SetHorseUIAnchorX": {
+  "ok region=5": 4
+ },
+ "excise SetHorseUIBgWidth": {
+  "ok region=5": 2
+ },
+ "excise set_IsDebuff": {
+  "ok region=5": 3
+ },
+ "excise set_Category": {
+  "ok region=5": 3
+ },
+ "excise set_IconCategory": {
+  "ok region=5": 3
+ },
+ "excise get_IsDebuff": {
+  "ok region=5": 13
+ },
+ "excise get_Category": {
+  "ok region=5": 10
+ },
+ "excise set_SkillEffectName": {
+  "ok region=5": 3
+ },
+ "excise set_ActivateEffectName": {
+  "ok region=5": 3
+ },
+ "excise set_MainCueName": {
+  "ok region=5": 3
+ },
+ "excise set_ActivateCueName": {
+  "ok region=5": 3
+ },
+ "excise InitSkillEffect": {
+  "ok region=5": 1
+ },
+ "excise InitSkillSE": {
+  "ok region=5": 1
+ },
+ "excise PlaySkillEffect": {
+  "ok region=5": 2
+ },
+ "excise ClearDelayPlayEffect": {
+  "ok region=5": 1
+ },
+ "excise StopEffect": {
+  "ok region=5": 1
+ },
+ "excise PauseEffect": {
+  "ok region=5": 1
+ },
+ "excise ResumeEffect": {
+  "ok region=5": 1
+ },
+ "excise SetEffectSpeed": {
+  "ok region=5": 1
+ },
+ "excise UpdateEffectVisible": {
+  "ok region=5": 1
+ },
+ "excise SetEffectInterlockOwnerUpdateInvisible": {
+  "ok region=5": 1
+ },
+ "excise PlaySkillSE": {
+  "ok region=5": 1
+ },
+ "excise StopSE": {
+  "ok region=5": 1
+ },
+ "excise Update": {
+  "ok region=5": 1
+ },
+ "excise Borrow": {
+  "ok region=5": 1
+ },
+ "excise Return": {
+  "ok region=5": 1
+ },
+ "mergePhis": {
+  "phi v315 @ X2_v3 used by Phi: -1 Phi v105 @ X2_v6, v408 @ X2": 1,
+  "loaded v527 @ X2_v11 used by Phi: -1 Phi v408 @ X2_v12, v550": 1,
+  "phi v104 @ X2_v13 used by Phi: -1 Phi v408 @ X2_v12, v550 @ ": 1,
+  "loaded v374 @ X1_v10 used by Phi: -1 Phi v288 @ X1_v7, v374 ": 1,
+  "loaded v554 @ X1_v6 used by Phi: -1 Phi v118 @ X1_v4, v554 @": 1,
+  "loaded v443 @ X1_v18 used by Phi: -1 Phi v416 @ X1_v12, v443": 1,
+  "loaded v517 @ X1_v16 used by Phi: -1 Phi v358 @ X1_v13, v517": 1,
+  "loaded v771 @ X1_v12 used by Phi: -1 Phi v262 @ X1_v10, v771": 1,
+  "loaded v1065 @ X1_v8 used by Phi: -1 Phi v386 @ X1_v6, v1065": 1,
+  "loaded v601 @ X1_v29 used by Phi: -1 Phi v600 @ X1_v18, v601": 1,
+  "loaded v827 @ X1_v26 used by Phi: -1 Phi v711 @ X1_v23, v827": 1,
+  "loaded v850 @ X1_v22 used by Phi: -1 Phi v553 @ X1_v20, v850": 1,
+  "phi v125 @ X2_v12 used by CallVoid: 254 CallVoid SkillManage": 1,
+  "phi v93 @ X2_v1 used by Call: 78 Call RaceHorseAccessorSimpl": 1
+ },
+ "excise GetHorseNumber": {
+  "merge phis not dead": 1,
+  "ok region=5": 2
+ },
+ "excise GetHorseInfo": {
+  "merge phis not dead": 1
+ },
+ "excise get_SkillManager": {
+  "merge phis not dead": 2,
+  "ok region=5": 1
+ },
+ "excise get_ActivateEffectName": {
+  "ok region=5": 3
+ },
+ "excise get_SkillEffectName": {
+  "ok region=5": 3
+ },
+ "excise Apply": {
+  "ok region=5": 3
+ },
+ "excise get_HorseIndex": {
+  "ok region=5": 14
+ },
+ "excise GetModelTransform": {
+  "ok region=5": 1
+ },
+ "excise GetModelController": {
+  "ok region=5": 2
+ },
+ "excise Dispose": {
+  "merge phis not dead": 9,
+  "ok region=5": 1
+ },
+ "excise get_TeamId": {
+  "ok region=5": 2,
+  "merge phis not dead": 1
+ },
+ "excise get_SkillId": {
+  "ok region=5": 2
+ },
+ "excise get_SkillLevel": {
+  "ok region=5": 1
+ },
+ "excise IsFinished": {
+  "ok region=5": 1
+ },
+ "excise GetSkill": {
+  "ok region=5": 1
+ },
+ "excise IsPlayerHorse": {
+  "ok region=5": 1
+ },
+ "excise get_CurOrder": {
+  "ok region=5": 5
+ },
+ "excise get_FinishOrder": {
+  "ok region=5": 1
+ },
+ "excise get_Popularity": {
+  "ok region=5": 1
+ },
+ "excise get_RunningStyle": {
+  "ok region=5": 2
+ },
+ "excise get_HorseData": {
+  "ok region=5": 2
+ }
+}

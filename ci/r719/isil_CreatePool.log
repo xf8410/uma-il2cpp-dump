@@ -1,0 +1,778 @@
+
+[M] 130 Gallop.ISkillEffectPool.CreatePool
+[M] 131 Gallop.ISkillEffectPool.ReleasePool
+[M] 132 Gallop.ISkillEffectPool.Borrow
+[M] 133 Gallop.ISkillEffectPool.Return
+[M] 134 Gallop.ISkillEffectPool.StartWarmUp
+[M] 135 Gallop.ISkillEffectPool.EndWarmUp
+[M] 136 Gallop.ISkillEffectPool.SetStencilMask
+[M] 137 Gallop.ISkillEffectPool.ResetStencilMask
+[M] 138 Gallop.ISkillView.Update
+[M] 139 Gallop.ISkillView.InitSkillEffect
+[M] 140 Gallop.ISkillView.PlaySkillEffect
+[M] 141 Gallop.ISkillView.PlaySkillEffect
+[M] 142 Gallop.ISkillView.ClearDelayPlayEffect
+[M] 143 Gallop.ISkillView.StopEffect
+[M] 144 Gallop.ISkillView.PauseEffect
+[M] 145 Gallop.ISkillView.ResumeEffect
+[M] 146 Gallop.ISkillView.SetEffectSpeed
+[M] 147 Gallop.ISkillView.UpdateEffectVisible
+[M] 148 Gallop.ISkillView.SetEffectInterlockOwnerUpdateInvisible
+[M] 149 Gallop.ISkillView.InitSkillSE
+[M] 150 Gallop.ISkillView.PlaySkillSE
+[M] 151 Gallop.ISkillView.StopSE
+[M] 152 <>c..cctor
+[M] 153 <>c..ctor
+[M] 154 <>c.<Initialize>b__35_0
+[M] 155 <>c.<Initialize>b__35_1
+[M] 156 Gallop.SkillEffect.get_IsToEnd
+[M] 157 Gallop.SkillEffect.set_IsToEnd
+[M] 158 Gallop.SkillEffect.get_IsCompleteEnd
+[M] 159 Gallop.SkillEffect.set_IsCompleteEnd
+[M] 160 Gallop.SkillEffect.get_EffectName
+[M] 161 Gallop.SkillEffect.set_EffectName
+[M] 162 Gallop.SkillEffect.get_EffectObject
+[M] 163 Gallop.SkillEffect.get_IsCharaScale
+[M] 164 Gallop.SkillEffect.get_AppearTransform
+[M] 165 Gallop.SkillEffect.Initialize
+[M] 166 Gallop.SkillEffect.Play
+[M] 167 Gallop.SkillEffect.Update
+[M] 168 Gallop.SkillEffect.CheckEnd
+[M] 169 Gallop.SkillEffect.UpdateProbeColor
+[M] 170 Gallop.SkillEffect.StopImmediately
+[M] 171 Gallop.SkillEffect.StopSelf
+[M] 172 Gallop.SkillEffect.VisibleCheck
+[idisp] Gallop.SkillEffect::VisibleCheck: targetLoad mismatch ([v123 @ X8_v8+188])
+[M] 173 Gallop.SkillEffect.ToEnd
+[M] 174 Gallop.SkillEffect.CheckCompleteEnd
+[M] 175 Gallop.SkillEffect.SetSpeed
+[M] 176 Gallop.SkillEffect.Pause
+[M] 177 Gallop.SkillEffect.Resume
+[M] 178 Gallop.SkillEffect.SetVisible
+[M] 179 Gallop.SkillEffect.SetInterlockOwnerUpdateInvisible
+[M] 180 Gallop.SkillEffect.UpdateVisibleInternal
+[M] 181 Gallop.SkillEffect.UpdateVisible
+[M] 182 Gallop.SkillEffect..ctor
+[M] 183 DelayPlayInfo..ctor
+[M] 184 DelayPlayInfo.Dispose
+[M] 185 Gallop.SkillEffectPlayer..ctor
+[M] 186 Gallop.SkillEffectPlayer.PlaySkillEffect
+[M] 187 Gallop.SkillEffectPlayer.PlayInternal
+[idisp] excise Borrow: ok region=5
+[M] 188 Gallop.SkillEffectPlayer.CheckPlayable
+[M] 189 Gallop.SkillEffectPlayer.GetAppearTrnsform
+[M] 190 Gallop.SkillEffectPlayer.ClearDelayPlay
+[M] 191 Gallop.SkillEffectPlayer.Stop
+[idisp] excise Return: ok region=5
+[M] 192 Gallop.SkillEffectPlayer.Pause
+[M] 193 Gallop.SkillEffectPlayer.Resume
+[M] 194 Gallop.SkillEffectPlayer.SetSpeed
+[M] 195 Gallop.SkillEffectPlayer.UpdateVisible
+[M] 196 Gallop.SkillEffectPlayer.SetInterlockOwnerUpdateInvisible
+[M] 197 Gallop.SkillEffectPlayer.Update
+[M] 198 Gallop.SkillEffectPlayer.UpdateDelayPlay
+[M] 199 Gallop.SkillEffectPlayer.UpdatePlaying
+[M] 200 Gallop.SkillEffectPlayer.UpdateElapsedTime
+[M] 201 EffectInfo..ctor
+[M] 202 EffectCache..ctor
+[M] 203 EffectCacheMakeWork..ctor
+[M] 204 Gallop.SkillEffectPool..ctor
+[M] 205 Gallop.SkillEffectPool.CreatePool
+[idisp] mergePhis: phi v315 @ X2_v3 used by Phi: -1 Phi v105 @ X2_v6, v408 @ X2_v12, v315 @ X2_v3
+[idisp] excise GetHorseNumber: merge phis not dead
+[idisp] mergePhis: loaded v527 @ X2_v11 used by Phi: -1 Phi v408 @ X2_v12, v550 @ X2_v15, v104 @ X2_v13, v527 @ X2_v11 | Phi: -1 Phi v104 @ X2_v13, v527 @ X2_v11, v612 @ X2_v16
+[idisp] excise GetHorseInfo: merge phis not dead
+[idisp] mergePhis: phi v104 @ X2_v13 used by Phi: -1 Phi v408 @ X2_v12, v550 @ X2_v15, v104 @ X2_v13, v527 @ X2_v11
+[idisp] excise get_SkillManager: merge phis not dead
+[M] 206 Gallop.SkillEffectPool.CreateEffectCache
+[M] 207 Gallop.SkillEffectPool.CreateDrawInMaskMaterials
+[M] 208 Gallop.SkillEffectPool.InitializeEffectObject
+[M] 209 Gallop.SkillEffectPool.MakeEffectCacheWorkSkill
+[M] 210 Gallop.SkillEffectPool.MakeEffectCacheWorkSkillDetail
+[idisp] excise get_ActivateEffectName: ok region=5
+[idisp] excise get_ActivateEffectName: ok region=5
+[idisp] excise GetHorseNumber: ok region=5
+[idisp] excise get_SkillEffectName: ok region=5
+[idisp] excise get_SkillEffectName: ok region=5
+[idisp] excise GetHorseNumber: ok region=5
+[M] 211 Gallop.SkillEffectPool.FindOrAddEffectCacheMakeWork
+[M] 212 Gallop.SkillEffectPool.FindEffectCacheMakeWork
+[M] 213 Gallop.SkillEffectPool.FindInfo
+[M] 214 Gallop.SkillEffectPool.FindEmptyInfo
+[M] 215 Gallop.SkillEffectPool.ReleasePool
+[M] 216 Gallop.SkillEffectPool.Borrow
+[M] 217 Gallop.SkillEffectPool.Return
+[M] 218 Gallop.SkillEffectPool.StartWarmUp
+[M] 219 Gallop.SkillEffectPool.EndWarmUp
+[M] 220 Gallop.SkillEffectPool.SetStencilMask
+[M] 221 Gallop.SkillEffectPool.ResetStencilMask
+[M] 222 Gallop.SkillEffectPoolNull.CreatePool
+[M] 223 Gallop.SkillEffectPoolNull.ReleasePool
+[M] 224 Gallop.SkillEffectPoolNull.Borrow
+[M] 225 Gallop.SkillEffectPoolNull.Return
+[M] 226 Gallop.SkillEffectPoolNull.StartWarmUp
+[M] 227 Gallop.SkillEffectPoolNull.EndWarmUp
+[M] 228 Gallop.SkillEffectPoolNull.SetStencilMask
+[M] 229 Gallop.SkillEffectPoolNull.ResetStencilMask
+[M] 230 Gallop.SkillEffectPoolNull..ctor
+[M] 231 Gallop.SkillModifierReceiver.ApplyModifier
+[idisp] excise Apply: ok region=5
+[M] 232 Gallop.SkillModifierReceiver.ApplyModifier
+[idisp] excise Apply: ok region=5
+[M] 233 Gallop.SkillModifierReceiver.ApplyOneTimeSkillModifier
+[idisp] excise Apply: ok region=5
+[M] 234 Gallop.SkillModifierReceiver..ctor
+[M] 235 DelayPlayInfo..ctor
+[M] 236 DelayPlayInfo.Dispose
+[M] 237 Gallop.SkillSEPlayer..ctor
+[M] 238 Gallop.SkillSEPlayer.Play
+[M] 239 Gallop.SkillSEPlayer.PlayInternal
+[idisp] excise get_HorseIndex: ok region=5
+[idisp] excise GetModelTransform: ok region=5
+[M] 240 Gallop.SkillSEPlayer.CheckPlayable
+[M] 241 Gallop.SkillSEPlayer.OnStop
+[M] 242 Gallop.SkillSEPlayer.Stop
+[M] 243 Gallop.SkillSEPlayer.Update
+[M] 244 Gallop.SkillSEPlayer.UpdateDelayPlay
+[M] 245 Gallop.SkillSEPlayer.UpdateElapsedTime
+[M] 246 Gallop.SkillView..ctor
+[M] 247 Gallop.SkillView.Update
+[M] 248 Gallop.SkillView.InitSkillEffect
+[M] 249 Gallop.SkillView.InitSkillSE
+[M] 250 Gallop.SkillView.PlaySkillEffect
+[idisp] excise get_HorseIndex: ok region=5
+[idisp] excise GetModelController: ok region=5
+[idisp] excise GetModelController: ok region=5
+[idisp] excise get_SkillManager: ok region=5
+[M] 251 Gallop.SkillView.PlaySkillEffect
+[M] 252 Gallop.SkillView.ClearDelayPlayEffect
+[M] 253 Gallop.SkillView.StopEffect
+[M] 254 Gallop.SkillView.PauseEffect
+[M] 255 Gallop.SkillView.ResumeEffect
+[M] 256 Gallop.SkillView.SetEffectSpeed
+[M] 257 Gallop.SkillView.UpdateEffectVisible
+[M] 258 Gallop.SkillView.SetEffectInterlockOwnerUpdateInvisible
+[M] 259 Gallop.SkillView.PlaySkillSE
+[M] 260 Gallop.SkillView.StopSE
+[M] 261 Gallop.SkillViewNull.Update
+[M] 262 Gallop.SkillViewNull.InitSkillEffect
+[M] 263 Gallop.SkillViewNull.InitSkillSE
+[M] 264 Gallop.SkillViewNull.PlaySkillEffect
+[M] 265 Gallop.SkillViewNull.PlaySkillEffect
+[M] 266 Gallop.SkillViewNull.ClearDelayPlayEffect
+[M] 267 Gallop.SkillViewNull.StopEffect
+[M] 268 Gallop.SkillViewNull.PauseEffect
+[M] 269 Gallop.SkillViewNull.ResumeEffect
+[M] 270 Gallop.SkillViewNull.SetEffectSpeed
+[M] 271 Gallop.SkillViewNull.UpdateEffectVisible
+[M] 272 Gallop.SkillViewNull.SetEffectInterlockOwnerUpdateInvisible
+[M] 273 Gallop.SkillViewNull.PlaySkillSE
+[M] 274 Gallop.SkillViewNull.StopSE
+[M] 275 Gallop.SkillViewNull..ctor
+[M] 276 Gallop.AroundHorse..ctor
+[M] 277 Gallop.CompressUtil.Compress
+[idisp] Gallop.CompressUtil::Compress: targetLoad mismatch ([v132 @ X8_v30+378])
+[idisp] Gallop.CompressUtil::Compress: targetLoad mismatch ([v140 @ X8_v31+268])
+[idisp] Gallop.CompressUtil::Compress: targetLoad mismatch ([v172 @ X8_v32+3D8])
+[idisp] mergePhis: loaded v374 @ X1_v10 used by Phi: -1 Phi v288 @ X1_v7, v374 @ X1_v10, v242 @ X1_v11
+[idisp] excise Dispose: merge phis not dead
+[idisp] mergePhis: loaded v554 @ X1_v6 used by Phi: -1 Phi v118 @ X1_v4, v554 @ X1_v6, v506 @ X1_v3
+[idisp] excise Dispose: merge phis not dead
+[idisp] mergePhis: loaded v443 @ X1_v18 used by Phi: -1 Phi v416 @ X1_v12, v443 @ X1_v18, v242 @ X1_v11, v416 @ X1_v12
+[idisp] excise Dispose: merge phis not dead
+[idisp] excise Dispose: ok region=5
+[M] 278 Gallop.CompressUtil.UnCompress
+[idisp] Gallop.CompressUtil::UnCompress: targetLoad mismatch ([v184 @ X8_v48+348])
+[idisp] Gallop.CompressUtil::UnCompress: targetLoad mismatch ([v183 @ X8_v50+378])
+[idisp] Gallop.CompressUtil::UnCompress: targetLoad mismatch ([v279 @ X8_v49+3D8])
+[idisp] mergePhis: loaded v517 @ X1_v16 used by Phi: -1 Phi v358 @ X1_v13, v517 @ X1_v16, v324 @ X1_v17
+[idisp] excise Dispose: merge phis not dead
+[idisp] mergePhis: loaded v771 @ X1_v12 used by Phi: -1 Phi v262 @ X1_v10, v771 @ X1_v12, v735 @ X1_v9
+[idisp] excise Dispose: merge phis not dead
+[idisp] mergePhis: loaded v1065 @ X1_v8 used by Phi: -1 Phi v386 @ X1_v6, v1065 @ X1_v8, v986 @ X1_v5
+[idisp] excise Dispose: merge phis not dead
+[idisp] mergePhis: loaded v601 @ X1_v29 used by Phi: -1 Phi v600 @ X1_v18, v601 @ X1_v29, v324 @ X1_v17, v553 @ X1_v20
+[idisp] excise Dispose: merge phis not dead
+[idisp] mergePhis: loaded v827 @ X1_v26 used by Phi: -1 Phi v711 @ X1_v23, v827 @ X1_v26, v600 @ X1_v18, v711 @ X1_v23
+[idisp] excise Dispose: merge phis not dead
+[idisp] mergePhis: loaded v850 @ X1_v22 used by Phi: -1 Phi v553 @ X1_v20, v850 @ X1_v22, v710 @ X1_v19
+[idisp] excise Dispose: merge phis not dead
+[M] 279 Key.get_Rotation
+[M] 280 Key.get_RotationLength
+[M] 281 Key.GetRotation
+[M] 282 Gallop.CourseLaneAnim.GetRotation
+[M] 283 Gallop.CourseLaneAnim.GetPosition
+[M] 284 Gallop.CourseLaneAnim.Sample
+[M] 285 Gallop.CourseLaneAnim.Sample
+[M] 286 Gallop.CourseLaneAnim.Distance2Time
+[M] 287 Gallop.CourseLaneAnim..ctor
+[M] 288 Gallop.CourseSetInfoShared..ctor
+[M] 289 GroundModifierParam..ctor
+[M] 290 Gallop.RaceDefine..cctor
+[M] 291 Gallop.RaceEnumConverter.Text
+[idisp] Gallop.RaceEnumConverter::Text: targetLoad mismatch
+[M] 292 Gallop.RaceEnumConverter.Text
+[M] 293 Gallop.RaceEnumConverter.ShortText
+[M] 294 Gallop.RaceEnumConverter.Text
+[idisp] Gallop.RaceEnumConverter::Text: targetLoad mismatch
+[M] 295 Gallop.RaceEnumConverter.Text
+[idisp] Gallop.RaceEnumConverter::Text: targetLoad mismatch
+[M] 296 Gallop.RaceEnumConverter.Text
+[M] 297 Gallop.RaceEnumConverter.GetTextId
+[M] 298 Gallop.RaceEnumConverter.Text
+[M] 299 Gallop.RaceEnumConverter.Text
+[M] 300 Gallop.RaceEnumConverter.ShortText
+[idisp] Gallop.RaceEnumConverter::ShortText: targetLoad mismatch
+[M] 301 Gallop.RaceEnumConverter.Text
+[M] 302 Gallop.RaceEnumConverter.Text
+[M] 303 Gallop.RaceEnumConverter.Text
+[idisp] Gallop.RaceEnumConverter::Text: targetLoad mismatch
+[M] 304 Gallop.RaceEnumConverter.Text
+[idisp] Gallop.RaceEnumConverter::Text: targetLoad mismatch
+[M] 305 Gallop.RaceEnumConverter.Text
+[idisp] Gallop.RaceEnumConverter::Text: targetLoad mismatch
+[M] 306 Gallop.RaceEnumConverter.Description
+[idisp] Gallop.RaceEnumConverter::Description: targetLoad mismatch
+[M] 307 Gallop.RaceEnumConverter.Text
+[idisp] Gallop.RaceEnumConverter::Text: targetLoad mismatch
+[M] 308 RaceGlobalParam..ctor
+[M] 309 PhaseAccelCoef..ctor
+[M] 310 SpeedParam..ctor
+[M] 311 CoefAndThreshold..ctor
+[M] 312 CourseSetAdjustParam..ctor
+[M] 313 SlopeParam..ctor
+[M] 314 PhaseBaseTargetSpeedPer..ctor
+[M] 315 BaseTargetSpeedParam..ctor
+[M] 316 ExtraTargetSpeedPer..ctor
+[M] 317 ExtraTargetSpeedParam..ctor
+[M] 318 BlockParam..ctor
+[M] 319 NearParam..ctor
+[M] 320 HpParam..ctor
+[M] 321 PositionKeepParam.get_PositionKeepContinueSectionExIntArray
+[M] 322 PositionKeepParam..ctor
+[M] 323 ConservePowerRunningStyleCoef..ctor
+[M] 324 ConservePowerIncreaseCoef..ctor
+[M] 325 ConservePowerDecreaseCoef..ctor
+[M] 326 ReleaseConservePowerActivityTimeDistanceTypeCoef..ctor
+[M] 327 ReleaseConservePowerAccelRunningStyleAndDistanceTypeCoef..ctor
+[M] 328 ConservePowerParam..ctor
+[M] 329 CompeteBeforeSpurtRunningStyleFarFromTopThreshold..ctor
+[M] 330 CompeteBeforeSpurtSpeedUpRunningStyleCoef..ctor
+[M] 331 CompeteBeforeSpurtMinorBonusRunningStyleCoef..ctor
+[M] 332 CompeteBeforeSpurtConsumeStaminaRunningStyleCoef..ctor
+[M] 333 CompeteBeforeSpurtConsumeStaminaCourseDistanceCoef..ctor
+[M] 334 CompeteBeforeSpurtParam..ctor
+[M] 335 SecureLeadSafetyLeadMyRunningStyleDistance..ctor
+[M] 336 SecureLeadSafetyLeadOpponentRunningStyleDistanceThreshold..ctor
+[M] 337 SecureLeadSpeedUpRunningStyleCoef..ctor
+[M] 338 SecureLeadMinorBonusRunningStyleCoef..ctor
+[M] 339 SecureLeadConsumeStaminaRunningStyleCoef..ctor
+[M] 340 SecureLeadConsumeStaminaCourseDistanceCoef..ctor
+[M] 341 SecureLeadParam..ctor
+[M] 342 StaminaLimitBreakBuffDistanceCoef..ctor
+[M] 343 StaminaLimitBreakBuffParam..ctor
+[M] 344 StaminaLimitBreakBuffTargetSpeedRandomTable.Copy
+[M] 345 StaminaLimitBreakBuffTargetSpeedRandomTable..ctor
+[M] 346 RunningStyleParam..ctor
+[M] 347 PhaseParam..ctor
+[M] 348 WizCoef..ctor
+[M] 349 CourseDistanceCoef..ctor
+[M] 350 SkillSelectionRule.get_IsExcludeSuccessionSkillBoolean
+[M] 351 SkillSelectionRule..ctor
+[M] 352 SkillSelectionRuleByRarity..ctor
+[M] 353 WizLimitBreakBuffParam.get_TargetAbilityTypeIntArray
+[M] 354 WizLimitBreakBuffParam..ctor
+[M] 355 TemptationParam..ctor
+[M] 356 CompeteTopParam..ctor
+[M] 357 CompeteFightParam..ctor
+[M] 358 SurroundedParam..ctor
+[M] 359 TeamTotalStatusCoef..ctor
+[M] 360 AbiiltyValueUsageRandom..ctor
+[M] 361 NearParam..ctor
+[M] 362 TimeRemainHpCoef..ctor
+[M] 363 RaceWinCoef..ctor
+[M] 364 OrderChangeCoef..ctor
+[M] 365 BaseStatusCoef..ctor
+[M] 366 SkillActivateTagGroup.get_TagIntArray
+[M] 367 SkillActivateTagGroup..ctor
+[M] 368 ActivateSpecificSkill.get_ActivateSkillIdIntArray
+[M] 369 ActivateSpecificSkill..ctor
+[M] 370 ActivateSpecificTagGroupSkillCountCoef..ctor
+[M] 371 ActivateSpecificSkillAbilityTypeGroupSkillCountCoef..ctor
+[M] 372 FanCountCoef..ctor
+[M] 373 AdditionalActivateAbilityMaxCount..ctor
+[M] 374 DistanceDiffTopCoef..ctor
+[M] 375 BlockedSideMaxContinueTimeCoef..ctor
+[M] 376 SpeedCoef..ctor
+[M] 377 ScenarioParameterCoef..ctor
+[M] 378 TopLeadAmountCoef..ctor
+[M] 379 PerformanceCountAndFansCoef..ctor
+[M] 380 RaceCourseDistanceTypeValue..ctor
+[M] 381 SkillParam.get_AbilityValueUsageTagGroup1IntArray
+[M] 382 SkillParam.get_AbilityValueUsageSkillAbilityTypeGroup1IntArray
+[M] 383 SkillParam..ctor
+[M] 384 PopularityParam..ctor
+[M] 385 DefeatParam..ctor
+[M] 386 DisableWinnerOverRunMotionCondition..ctor
+[M] 387 CameraParam..ctor
+[M] 388 CrossTime..ctor
+[M] 389 JikkyoParam.CreateDefaultCrossTimeArray
+[M] 390 JikkyoParam.GetCrossTime
+[M] 391 JikkyoParam.CreateCrossTimeArray
+[M] 392 JikkyoParam..ctor
+[M] 393 SoundParam..ctor
+[M] 394 Gallop.RaceParamDefine..ctor
+[M] 395 Gallop.RaceParamUtil.CalcPerformanceValue
+[M] 396 Gallop.SkillDefine..cctor
+[M] 397 <>c..cctor
+[M] 398 <>c..ctor
+[M] 399 <>c.<.ctor>b__2_0
+[M] 400 <>c.<.ctor>b__5_0
+[M] 401 <>c__DisplayClass3_0..ctor
+[M] 402 <>c__DisplayClass3_0.<.ctor>b__0
+[idisp] <>c__DisplayClass3_0::<.ctor>b__0: targetLoad mismatch ([v55 @ X8_v3+18])
+[M] 403 <>c__DisplayClass5_0..ctor
+[M] 404 <>c__DisplayClass5_0.<.ctor>b__1
+[idisp] <>c__DisplayClass5_0::<.ctor>b__1: targetLoad mismatch ([v55 @ X8_v3+18])
+[M] 405 Gallop.TriggerCreateFunc..ctor
+[M] 406 Gallop.TriggerCreateFunc..ctor
+[M] 407 Gallop.TriggerCreateFunc..ctor
+[M] 408 Gallop.TriggerCreateFunc..ctor
+[M] 409 Gallop.TriggerCreateFunc..ctor
+[M] 410 OverrideParam..ctor
+[M] 411 <>c__DisplayClass9_0..ctor
+[M] 412 <>c__DisplayClass9_0.<GetParamFromMobID>b__0
+[M] 413 Gallop.EpisodeMobTable.GetParamFromMobID
+[M] 414 Gallop.EpisodeMobTable..ctor
+[M] 415 Gallop.RaceCourseAttributeAccessorNull.GetStraightList
+[M] 416 Gallop.RaceCourseAttributeAccessorNull.GetStraightListByType
+[M] 417 Gallop.RaceCourseAttributeAccessorNull.SetStraightList
+[M] 418 Gallop.RaceCourseAttributeAccessorNull.GetCornerList
+[M] 419 Gallop.RaceCourseAttributeAccessorNull.SetCornerList
+[M] 420 Gallop.RaceCourseAttributeAccessorNull.GetSlopeList
+[M] 421 Gallop.RaceCourseAttributeAccessorNull.SetSlopeList
+[M] 422 Gallop.RaceCourseAttributeAccessorNull..ctor
+[M] 423 Gallop.IRaceEventPlayer.Update
+[M] 424 Gallop.IRaceEventPlayer.ChangeLastEventIndexByTime
+[M] 425 <>c__DisplayClass13_0..ctor
+[M] 426 <>c__DisplayClass13_0.<Update>b__0
+[idisp] excise get_HorseIndex: ok region=5
+[M] 427 <>c__DisplayClass13_1..ctor
+[M] 428 <>c__DisplayClass13_1.<Update>b__1
+[idisp] excise get_HorseIndex: ok region=5
+[M] 429 <>c__DisplayClass16_0..ctor
+[M] 430 <>c__DisplayClass16_0.<TryRequestCutIn>b__0
+[M] 431 Gallop.RaceEventPlayer..ctor
+[M] 432 Gallop.RaceEventPlayer.IsShowSkillEnemy
+[idisp] excise get_HorseIndex: ok region=5
+[idisp] excise get_TeamId: ok region=5
+[M] 433 Gallop.RaceEventPlayer.Update
+[idisp] Gallop.RaceEventPlayer::Update: targetLoad mismatch
+[idisp] Gallop.RaceEventPlayer::Update: targetLoad mismatch ([v321 @ X8_v39+9E8])
+[idisp] excise get_TeamId: ok region=5
+[idisp] excise get_SkillId: ok region=5
+[idisp] excise get_SkillLevel: ok region=5
+[idisp] excise get_IsDebuff: ok region=5
+[idisp] excise get_Category: ok region=5
+[M] 434 Gallop.RaceEventPlayer.GetSkillEffectNames
+[idisp] excise get_ActivateEffectName: ok region=5
+[idisp] excise get_SkillEffectName: ok region=5
+[M] 435 Gallop.RaceEventPlayer.IsPlayableCutIn
+[idisp] excise IsFinished: ok region=5
+[idisp] excise GetSkill: ok region=5
+[idisp] excise get_HorseIndex: ok region=5
+[M] 436 Gallop.RaceEventPlayer.TryRequestCutIn
+[idisp] excise get_HorseIndex: ok region=5
+[idisp] excise get_SkillId: ok region=5
+[M] 437 Gallop.RaceEventPlayer.ChangeLastEventIndexByTime
+[idisp] mergePhis: phi v125 @ X2_v12 used by CallVoid: 254 CallVoid SkillManager.AddUsedSkillId, v223 @ X0_v26, v412 @ X1_v17, v125 @ X2_v12
+[idisp] excise get_SkillManager: merge phis not dead
+[idisp] excise get_HorseIndex: ok region=5
+[M] 438 Gallop.RaceEventPlayer.GetSkillEventParam
+[M] 439 Gallop.RaceEventPlayer.GetScoreEventParam
+[M] 440 Gallop.RaceEventPlayer.GetChallengeMatchPointEventParam
+[M] 441 Gallop.RaceEventPlayer.GetCompeteTopEventParam
+[M] 442 Gallop.RaceEventPlayer.GetCompeteFightEventParam
+[M] 443 Gallop.RaceEventPlayer.GetReleaseConservePowerEventParam
+[M] 444 Gallop.RaceEventPlayer.GetCompeteBeforeSpurtEventParam
+[M] 445 Gallop.RaceEventPlayer.GetStaminaKeepEventParam
+[M] 446 Gallop.RaceEventPlayer.GetSecureLeadEventParam
+[M] 447 Gallop.RaceEventPlayer.GetStaminaLimitBreakBuffEventParam
+[M] 448 Gallop.RaceEventPlayer.GetRaceStatusEventParamCommon
+[M] 449 Gallop.RaceEventPlayer.IsCommonRaceStatusEventParam
+[M] 450 Gallop.RaceEventPlayer.GetPerformanceEventParam
+[M] 451 Gallop.RaceEventPlayer.GetReleaseRunAtFullSpeedEventParam
+[M] 452 Gallop.RaceEventPlayerNull.Update
+[M] 453 Gallop.RaceEventPlayerNull.ChangeLastEventIndexByTime
+[M] 454 Gallop.RaceEventPlayerNull..ctor
+[M] 455 Gallop.RaceEventRecorderNull.AddSkillEvent
+[M] 456 Gallop.RaceEventRecorderNull.UpdateSkillEvent
+[M] 457 Gallop.RaceEventRecorderNull.FinishSkillEvent
+[M] 458 Gallop.RaceEventRecorderNull.AddScoreEvent
+[M] 459 Gallop.RaceEventRecorderNull.AddChallengeMatchPointEvent
+[M] 460 Gallop.RaceEventRecorderNull.AddCompeteTopEvent
+[M] 461 Gallop.RaceEventRecorderNull.UpdateCompeteTopEvent
+[M] 462 Gallop.RaceEventRecorderNull.AddCompeteFightEvent
+[M] 463 Gallop.RaceEventRecorderNull.UpdateCompeteFightEvent
+[M] 464 Gallop.RaceEventRecorderNull.AddReleaseConservePowerEvent
+[M] 465 Gallop.RaceEventRecorderNull.UpdateReleaseConservePowerEvent
+[M] 466 Gallop.RaceEventRecorderNull.AddStaminaLimitBreakBuffEvent
+[M] 467 Gallop.RaceEventRecorderNull.UpdateStaminaLimitBreakBuffEvent
+[M] 468 Gallop.RaceEventRecorderNull.AddCompeteBeforeSpurtEvent
+[M] 469 Gallop.RaceEventRecorderNull.UpdateCompeteBeforeSpurtEvent
+[M] 470 Gallop.RaceEventRecorderNull.AddStaminaKeepEvent
+[M] 471 Gallop.RaceEventRecorderNull.UpdateStaminaKeepEvent
+[M] 472 Gallop.RaceEventRecorderNull.AddSecureLeadEvent
+[M] 473 Gallop.RaceEventRecorderNull.UpdateSecureLeadEvent
+[M] 474 Gallop.RaceEventRecorderNull.AddPerformanceEvent
+[M] 475 Gallop.RaceEventRecorderNull.AddLastSpurtEvent
+[M] 476 Gallop.RaceEventRecorderNull.AddTemptationEvent
+[M] 477 Gallop.RaceEventRecorderNull.UpdateTemptationEvent
+[M] 478 Gallop.RaceEventRecorderNull.AddBadStartEvent
+[M] 479 Gallop.RaceEventRecorderNull.AddRunAtFullSpeedEvent
+[M] 480 Gallop.RaceEventRecorderNull..ctor
+[M] 481 <>c..cctor
+[M] 482 <>c..ctor
+[M] 483 <>c.<InitHorseList>b__10_0
+[idisp] excise IsPlayerHorse: ok region=5
+[M] 484 <>c.<GetFirstHorseInfo>b__23_0
+[idisp] excise get_CurOrder: ok region=5
+[M] 485 <>c.<GetRunningStyleTopOrderHorse>b__36_0
+[idisp] excise get_CurOrder: ok region=5
+[M] 486 <>c.<GetRunningStyleLastOrderHorse>b__37_0
+[idisp] excise get_CurOrder: ok region=5
+[M] 487 <>c__DisplayClass25_0..ctor
+[M] 488 <>c__DisplayClass25_0.<GetHorseInfoByOrder>b__0
+[idisp] excise get_CurOrder: ok region=5
+[M] 489 <>c__DisplayClass26_0..ctor
+[M] 490 <>c__DisplayClass26_0.<GetHorseInfoByFinishOrder>b__0
+[idisp] excise get_FinishOrder: ok region=5
+[M] 491 <>c__DisplayClass27_0..ctor
+[M] 492 <>c__DisplayClass27_0.<GetHorseByPopularity>b__0
+[idisp] excise get_Popularity: ok region=5
+[M] 493 <>c__DisplayClass28_0..ctor
+[M] 494 <>c__DisplayClass28_0.<GetTeamMemberHorseInfoArray>b__0
+[M] 495 <>c__DisplayClass33_0..ctor
+[M] 496 <>c__DisplayClass33_0.<GetRunningStyleCount>b__0
+[idisp] excise get_RunningStyle: ok region=5
+[M] 497 <>c__DisplayClass34_0..ctor
+[M] 498 <>c__DisplayClass34_0.<GetRunningStyleHorses>b__0
+[idisp] excise get_RunningStyle: ok region=5
+[M] 499 Gallop.RaceHorseAccessorSimple.get_LastOrder
+[M] 500 Gallop.RaceHorseAccessorSimple.set_LastOrder
+[M] 501 Gallop.RaceHorseAccessorSimple..ctor
+[M] 502 Gallop.RaceHorseAccessorSimple.InitHorseList
+[M] 503 Gallop.RaceHorseAccessorSimple.ClearHorse
+[M] 504 Gallop.RaceHorseAccessorSimple.GetPlayerHorseIndex
+[idisp] excise get_HorseIndex: ok region=5
+[M] 505 Gallop.RaceHorseAccessorSimple.GetFirstHorseIndex
+[idisp] excise get_HorseIndex: ok region=5
+[M] 506 Gallop.RaceHorseAccessorSimple.GetLastHorseIndex
+[idisp] excise get_HorseIndex: ok region=5
+[M] 507 Gallop.RaceHorseAccessorSimple.GetHorseIndexByOrder
+[idisp] excise get_HorseIndex: ok region=5
+[M] 508 Gallop.RaceHorseAccessorSimple.GetHorseIndexByFinishOrder
+[idisp] excise get_HorseIndex: ok region=5
+[M] 509 Gallop.RaceHorseAccessorSimple.GetHorseIndexByPopularity
+[idisp] excise get_HorseIndex: ok region=5
+[M] 510 Gallop.RaceHorseAccessorSimple.GetHorseData
+[idisp] excise get_HorseData: ok region=5
+[M] 511 Gallop.RaceHorseAccessorSimple.GetPlayerHorseData
+[idisp] excise get_HorseData: ok region=5
+[M] 512 Gallop.RaceHorseAccessorSimple.GetHorseRaceInfos
+[M] 513 Gallop.RaceHorseAccessorSimple.GetHorseInfo
+[M] 514 Gallop.RaceHorseAccessorSimple.GetPlayerHorseInfo
+[M] 515 Gallop.RaceHorseAccessorSimple.GetFirstHorseInfo
+[M] 516 Gallop.RaceHorseAccessorSimple.GetLastHorseInfo
+[M] 517 Gallop.RaceHorseAccessorSimple.GetHorseInfoByOrder
+[M] 518 Gallop.RaceHorseAccessorSimple.GetHorseInfoByFinishOrder
+[M] 519 Gallop.RaceHorseAccessorSimple.GetHorseByPopularity
+[M] 520 Gallop.RaceHorseAccessorSimple.GetTeamMemberHorseInfoArray
+[M] 521 Gallop.RaceHorseAccessorSimple.GetTeamInfoList
+[M] 522 Gallop.RaceHorseAccessorSimple.GetPlayerTeamMemberHorseInfoArray
+[idisp] mergePhis: phi v93 @ X2_v1 used by Call: 78 Call RaceHorseAccessorSimple.GetTeamMemberHorseInfoArray, returnVal2 @ X0_v7, v161 @ X0_v6, v113 @ X1_v3, v93 @ X2_v1
+[idisp] excise get_TeamId: merge phis not dead
+[M] 523 Gallop.RaceHorseAccessorSimple.GetPlayerTeamTopFinishOrderHorse
+[M] 524 Gallop.RaceHorseAccessorSimple.GetHorseNumber
+[M] 525 Gallop.RaceHorseAccessorSimple.GetRunningStyleCount
+[M] 526 Gallop.RaceHorseAccessorSimple.GetRunningStyleHorses
+[M] 527 Gallop.RaceHorseAccessorSimple.GetRunningStyleOrderHorse
+[M] 528 Gallop.RaceHorseAccessorSimple.GetRunningStyleTopOrderHorse
+[M] 529 Gallop.RaceHorseAccessorSimple.GetRunningStyleLastOrderHorse
+[M] 530 Gallop.RaceHorseAccessorSimple.GetMostForwardRunningStyle
+[M] 531 Gallop.RaceHorseAccessorSimple.GetMostForwardRunningStyleHorseArray
+[M] 532 Gallop.RaceHorseAccessorSimple.GetRunningStyleTemptationHorse
+[M] 533 Gallop.RaceHorseAccessorSimple.GetTemptationHorseList
+[M] 534 Gallop.RaceHorseAccessorSimple.GetPrevActivateSkillHorseDict
+[M] 535 Gallop.RaceHorseAccessorSimple.GetActivateHealSkillHorseHistoryList
+[M] 536 Gallop.RaceHorseAccessorSimple.CheckOrderValid
+[M] 537 Gallop.RaceHorseAccessorSimple.CheckFinishOrderValid
+[M] 538 Gallop.RaceHorseAccessorSimple.CheckPopularityValid
+[M] 539 Gallop.RaceHorseAccessorSimple.<GetLastHorseInfo>b__24_0
+[idisp] excise get_CurOrder: ok region=5
+[M] 540 RaceRewardInfoSingle..ctor
+[M] 541 RaceReplayCheckInfoDaily.get_FirstRewardArray
+[M] 542 RaceReplayCheckInfoDaily.get_WinRewardArray
+[M] 543 RaceReplayCheckInfoDaily.get_DropRewardArray
+[M] 544 RaceReplayCheckInfoDaily.get_PlusBonusRewards
+[M] 545 RaceReplayCheckInfoDaily.get_IsItemNumLimit
+[M] 546 RaceReplayCheckInfoDaily..ctor
+[M] 547 RaceReplayCheckInfoLegend.get_FirstRewardArray
+[M] 548 RaceReplayCheckInfoLegend.set_FirstRewardArray
+[M] 549 RaceReplayCheckInfoLegend.get_WinRewardArray
+[M] 550 RaceReplayCheckInfoLegend.set_WinRewardArray
+[M] 551 RaceReplayCheckInfoLegend.get_DropRewardArray
+[M] 552 RaceReplayCheckInfoLegend.set_DropRewardArray
+[M] 553 RaceReplayCheckInfoLegend.get_CampaignBonusRewards
+[M] 554 RaceReplayCheckInfoLegend.get_IsItemNumLimit
+[M] 555 RaceReplayCheckInfoLegend..ctor
+[M] 556 RaceReplayCheckInfoChallengeMatch.get_FirstRewardArray
+[M] 557 RaceReplayCheckInfoChallengeMatch.set_FirstRewardArray
+[M] 558 RaceReplayCheckInfoChallengeMatch.get_WinRewardArray
+[M] 559 RaceReplayCheckInfoChallengeMatch.set_WinRewardArray
+[M] 560 RaceReplayCheckInfoChallengeMatch.get_DropRewardArray
+[M] 561 RaceReplayCheckInfoChallengeMatch.set_DropRewardArray
+[M] 562 RaceReplayCheckInfoChallengeMatch.get_IsItemNumLimit
+[M] 563 RaceReplayCheckInfoChallengeMatch..ctor
+[M] 564 RaceReplayCheckInfo..ctor
+[M] 565 <>c..cctor
+[M] 566 <>c..ctor
+[M] 567 <>c.<InitPlayerHorse>b__366_4
+[M] 568 <>c.<InitPlayerHorse>b__366_5
+[M] 569 <>c.<InitPlayerHorse>b__366_6
+[M] 570 <>c.<InitPlayerHorse>b__366_0
+[M] 571 <>c.<InitPlayerHorse>b__366_1
+[M] 572 <>c.<CacheHorseFinishOrder>b__371_0
+[M] 573 <>c.<DecidePlayerHorseIndexByFinishOrder>b__372_0
+[M] 574 <>c.<DecidePlayerHorseIndexByFinishOrder>b__372_1
+[M] 575 <>c.<DecidePlayerHorseIndexByFinishOrder>b__372_2
+[M] 576 <>c__DisplayClass366_0..ctor
+[M] 577 <>c__DisplayClass366_0.<InitPlayerHorse>b__2
+[M] 578 <>c__DisplayClass366_0.<InitPlayerHorse>b__3
+[M] 579 <>c__DisplayClass366_1..ctor
+[M] 580 <>c__DisplayClass366_1.<InitPlayerHorse>b__7
+[M] 581 <>c__DisplayClass366_2..ctor
+[M] 582 <>c__DisplayClass366_2.<InitPlayerHorse>b__8
+[M] 583 <>c__DisplayClass371_0..ctor
+[M] 584 <>c__DisplayClass371_0.<CacheHorseFinishOrder>b__1
+[M] 585 <>c__DisplayClass372_0..ctor
+[M] 586 <>c__DisplayClass372_0.<DecidePlayerHorseIndexByFinishOrder>b__3
+[M] 587 Gallop.RaceInfo.get_RaceType
+[M] 588 Gallop.RaceInfo.set_RaceType
+[M] 589 Gallop.RaceInfo.get_IsExistPlayerRace
+[M] 590 Gallop.RaceInfo.set_IsExistPlayerRace
+[M] 591 Gallop.RaceInfo.get_IsExistGhostRace
+[M] 592 Gallop.RaceInfo.set_IsExistGhostRace
+[M] 593 Gallop.RaceInfo.get_IsExistFollowRace
+[M] 594 Gallop.RaceInfo.set_IsExistFollowRace
+[M] 595 Gallop.RaceInfo.get_IsMultiplePlayerRace
+[M] 596 Gallop.RaceInfo.set_IsMultiplePlayerRace
+[M] 597 Gallop.RaceInfo.get_IsStoryRace
+[M] 598 Gallop.RaceInfo.get_RandomSeed
+[M] 599 Gallop.RaceInfo.set_RandomSeed
+[M] 600 Gallop.RaceInfo.get_RaceInstanceId
+[M] 601 Gallop.RaceInfo.get_RaceId
+[M] 602 Gallop.RaceInfo.get_SingleRaceProgramId
+[M] 603 Gallop.RaceInfo.set_SingleRaceProgramId
+[M] 604 Gallop.RaceInfo.get_OpponentEvaluate
+[M] 605 Gallop.RaceInfo.set_OpponentEvaluate
+[M] 606 Gallop.RaceInfo.get_SelfEvaluate
+[M] 607 Gallop.RaceInfo.set_SelfEvaluate
+[M] 608 Gallop.RaceInfo.get_SupportCardScoreBonus
+[M] 609 Gallop.RaceInfo.set_SupportCardScoreBonus
+[M] 610 Gallop.RaceInfo.get_ScoreCalcTeamId
+[M] 611 Gallop.RaceInfo.set_ScoreCalcTeamId
+[M] 612 Gallop.RaceInfo.get_RaceTitleName
+[M] 613 Gallop.RaceInfo.GetTeamStadiumRaceTitleName
+[M] 614 Gallop.RaceInfo.GetChampionsRaceTitleName
+[M] 615 Gallop.RaceInfo.get_RaceTableName
+[M] 616 Gallop.RaceInfo.get_RaceName
+[M] 617 Gallop.RaceInfo.get_RaceNameShort
+[M] 618 Gallop.RaceInfo.get_RaceGroup
+[M] 619 Gallop.RaceInfo.get_RaceNo
+[M] 620 Gallop.RaceInfo.set_RaceNo
+[M] 621 Gallop.RaceInfo.get_Grade
+[M] 622 Gallop.RaceInfo.get_RaceCourseSet
+[M] 623 Gallop.RaceInfo.set_RaceCourseSet
+[M] 624 Gallop.RaceInfo.get_FenceSet
+[M] 625 Gallop.RaceInfo.set_FenceSet
+[M] 626 Gallop.RaceInfo.get_RaceTrack
+[M] 627 Gallop.RaceInfo.set_RaceTrack
+[M] 628 Gallop.RaceInfo.get_GoalGate
+[M] 629 Gallop.RaceInfo.set_GoalGate
+[M] 630 Gallop.RaceInfo.get_GoalGateFlower
+[M] 631 Gallop.RaceInfo.set_GoalGateFlower
+[M] 632 Gallop.RaceInfo.get_RaceTrackId
+[M] 633 Gallop.RaceInfo.get_RaceTrackVariationId
+[M] 634 Gallop.RaceInfo.set_RaceTrackVariationId
+[M] 635 Gallop.RaceInfo.get_InitialLaneType
+[M] 636 Gallop.RaceInfo.set_InitialLaneType
+[M] 637 Gallop.RaceInfo.get_Inout
+[M] 638 Gallop.RaceInfo.get_Rotation
+[M] 639 Gallop.RaceInfo.get_RotationCategory
+[M] 640 Gallop.RaceInfo.set_RotationCategory
+[M] 641 Gallop.RaceInfo.get_GroundType
+[M] 642 Gallop.RaceInfo.get_ResultBoardConditionType
+[M] 643 Gallop.RaceInfo.set_ResultBoardConditionType
+[M] 644 Gallop.RaceInfo.get_CourseOnlyDistance
+[M] 645 Gallop.RaceInfo.get_RunUpDistance
+[M] 646 Gallop.RaceInfo.GetCourseDistanceWithRunUp
+[M] 647 Gallop.RaceInfo.get_CourseSectionDistance
+[M] 648 Gallop.RaceInfo.set_CourseSectionDistance
+[M] 649 Gallop.RaceInfo.get_CourseDistanceType
+[M] 650 Gallop.RaceInfo.set_CourseDistanceType
+[M] 651 Gallop.RaceInfo.get_CourseFurlongNum
+[M] 652 Gallop.RaceInfo.set_CourseFurlongNum
+[M] 653 Gallop.RaceInfo.get_MaxEntryNum
+[M] 654 Gallop.RaceInfo.get_FanfareCueSheetName
+[M] 655 Gallop.RaceInfo.get_FanfareCueName
+[M] 656 Gallop.RaceInfo.get_IsHalfGate
+[M] 657 Gallop.RaceInfo.set_IsHalfGate
+[M] 658 Gallop.RaceInfo.get_IsHorseNumVariationGate
+[M] 659 Gallop.RaceInfo.set_IsHorseNumVariationGate
+[M] 660 Gallop.RaceInfo.get_TurfVisionType
+[M] 661 Gallop.RaceInfo.set_TurfVisionType
+[M] 662 Gallop.RaceInfo.get_GroundCondition
+[M] 663 Gallop.RaceInfo.set_GroundCondition
+[M] 664 Gallop.RaceInfo.get_Weather
+[M] 665 Gallop.RaceInfo.set_Weather
+[M] 666 Gallop.RaceInfo.get_SubWeather
+[M] 667 Gallop.RaceInfo.set_SubWeather
+[M] 668 Gallop.RaceInfo.get_Season
+[M] 669 Gallop.RaceInfo.set_Season
+[M] 670 Gallop.RaceInfo.get_Time
+[M] 671 Gallop.RaceInfo.set_Time
+[M] 672 Gallop.RaceInfo.get_BaseSpeed
+[M] 673 Gallop.RaceInfo.set_BaseSpeed
+[M] 674 Gallop.RaceInfo.get_BorderTimeScaled
+[M] 675 Gallop.RaceInfo.set_BorderTimeScaled
+[M] 676 Gallop.RaceInfo.get_RaceDifficulty
+[M] 677 Gallop.RaceInfo.set_RaceDifficulty
+[M] 678 Gallop.RaceInfo.get_SpRuleDataId
+[M] 679 Gallop.RaceInfo.set_SpRuleDataId
+[M] 680 Gallop.RaceInfo.get_NumRaceHorses
+[M] 681 Gallop.RaceInfo.set_NumRaceHorses
+[M] 682 Gallop.RaceInfo.get_PostNumberMax
+[M] 683 Gallop.RaceInfo.set_PostNumberMax
+[M] 684 Gallop.RaceInfo.get_PlayerHorseIndex
+[M] 685 Gallop.RaceInfo.set_PlayerHorseIndex
+[M] 686 Gallop.RaceInfo.get_IsPlayerHorseIndexInitialized
+[M] 687 Gallop.RaceInfo.get_OverridePlayerHorseIndex
+[M] 688 Gallop.RaceInfo.set_OverridePlayerHorseIndex
+[M] 689 Gallop.RaceInfo.get_IsForceSoloModeRace
+[M] 690 Gallop.RaceInfo.get_OverWrittenRaceHorseNum
+[M] 691 Gallop.RaceInfo.set_OverWrittenRaceHorseNum
+[M] 692 Gallop.RaceInfo.get_PlayerTeamMemberArray
+[M] 693 Gallop.RaceInfo.set_PlayerTeamMemberArray
+[M] 694 Gallop.RaceInfo.get_PlayerTeamTopFinishOrderHorse
+[M] 695 Gallop.RaceInfo.set_PlayerTeamTopFinishOrderHorse
+[M] 696 Gallop.RaceInfo.get_IsGateInPopularityInitialized
+[M] 697 Gallop.RaceInfo.set_IsGateInPopularityInitialized
+[M] 698 Gallop.RaceInfo.get_RaceHorse
+[M] 699 Gallop.RaceInfo.set_RaceHorse
+[M] 700 Gallop.RaceInfo.get_OverWrittenHorseNumberArray
+[M] 701 Gallop.RaceInfo.set_OverWrittenHorseNumberArray
+[M] 702 Gallop.RaceInfo.get_LastOrder
+[M] 703 Gallop.RaceInfo.get_RaceBibMaster
+[M] 704 Gallop.RaceInfo.set_RaceBibMaster
+[M] 705 Gallop.RaceInfo.get_RaceMaster
+[M] 706 Gallop.RaceInfo.get_RaceInstanceMaster
+[M] 707 Gallop.RaceInfo.HasRaceSimData
+[M] 708 Gallop.RaceInfo.get_SimDataBase64
+[M] 709 Gallop.RaceInfo.set_SimDataBase64
+[M] 710 Gallop.RaceInfo.get_SimData
+[M] 711 Gallop.RaceInfo.set_SimData
+[M] 712 Gallop.RaceInfo.get_SimReader
+[M] 713 Gallop.RaceInfo.set_SimReader
+[M] 714 Gallop.RaceInfo.SetAndDeserializeBase64
+[idisp] Gallop.RaceInfo::SetAndDeserializeBase64: targetLoad mismatch ([v72 @ X8_v5+198])
+[M] 715 Gallop.RaceInfo.SetupSimulateData
+[M] 716 Gallop.RaceInfo.InitDefeat
+[M] 717 Gallop.RaceInfo.ReimportSimulateData
+[M] 718 Gallop.RaceInfo.IsEnableRaceAnalyze
+[M] 719 Gallop.RaceInfo.get_IsDoneSimulate
+[M] 720 Gallop.RaceInfo.get_EpisodeRaceReplayId
+[M] 721 Gallop.RaceInfo.set_EpisodeRaceReplayId
+[M] 722 Gallop.RaceInfo.get_IsNotSimulateExport
+[M] 723 Gallop.RaceInfo.set_IsNotSimulateExport
+[M] 724 Gallop.RaceInfo.get_CurSimulateExportType
+[M] 725 Gallop.RaceInfo.get_SlopeList
+[M] 726 Gallop.RaceInfo.set_SlopeList
+[M] 727 Gallop.RaceInfo.get_CornerList
+[M] 728 Gallop.RaceInfo.set_CornerList
+[M] 729 Gallop.RaceInfo.get_StraightList
+[M] 730 Gallop.RaceInfo.set_StraightList
+[M] 731 Gallop.RaceInfo.get_IsSkipMemberList
+[M] 732 Gallop.RaceInfo.set_IsSkipMemberList
+[M] 733 Gallop.RaceInfo.get_LaneDistanceMin
+[M] 734 Gallop.RaceInfo.get_LaneDistanceMax
+[M] 735 Gallop.RaceInfo.set_LaneDistanceMax
+[M] 736 Gallop.RaceInfo.get_ReplayCheckInfo
+[M] 737 Gallop.RaceInfo.set_ReplayCheckInfo
+[M] 738 Gallop.RaceInfo.get_ReplayCheckInfoDaily
+[M] 739 Gallop.RaceInfo.set_ReplayCheckInfoDaily
+[M] 740 Gallop.RaceInfo.get_ReplayCheckInfoLegend
+[M] 741 Gallop.RaceInfo.set_ReplayCheckInfoLegend
+[M] 742 Gallop.RaceInfo.get_IsDailyLegendRace
+[M] 743 Gallop.RaceInfo.set_IsDailyLegendRace
+[M] 744 Gallop.RaceInfo.get_ReplayCheckInfoChallengeMatch
+[M] 745 Gallop.RaceInfo.set_ReplayCheckInfoChallengeMatch
+[M] 746 Gallop.RaceInfo.get_ResultHorseIndex
+[M] 747 Gallop.RaceInfo.set_ResultHorseIndex
+[M] 748 Gallop.RaceInfo.get_PrevGradeType
+[M] 749 Gallop.RaceInfo.set_PrevGradeType
+[M] 750 Gallop.RaceInfo.get_MainStoryRaceGimmickType
+[M] 751 Gallop.RaceInfo.set_MainStoryRaceGimmickType
+[M] 752 Gallop.RaceInfo.get_IsMainStoryRaceMatchGimmick
+[M] 753 Gallop.RaceInfo.set_IsMainStoryRaceMatchGimmick
+[M] 754 Gallop.RaceInfo.get_IsNeedShowOverRunResultUI
+[M] 755 Gallop.RaceInfo.get_UnlockFlags
+[M] 756 Gallop.RaceInfo.IsUnlock
+[M] 757 Gallop.RaceInfo..ctor
+[M] 758 Gallop.RaceInfo.InitByScenarioForUI
+[M] 759 Gallop.RaceInfo.InitByRaceCourseSetForUI
+[M] 760 Gallop.RaceInfo.CreateHorseNumberArray
+[M] 761 Gallop.RaceInfo.GetTime
+[M] 762 Gallop.RaceInfo.get_PhaseCalc
+[M] 763 Gallop.RaceInfo.InitRacePhase
+[M] 764 Gallop.RaceInfo.GetPhaseByDistance
+[M] 765 Gallop.RaceInfo.GetPhaseDistance
+[M] 766 Gallop.RaceInfo.get_PhaseMiddleStartDistance
+[M] 767 Gallop.RaceInfo.get_PhaseEndStartDistance
+[M] 768 Gallop.RaceInfo.get_PhaseLastStartDistance
+[M] 769 Gallop.RaceInfo.GetPlayerHorse
+[M] 770 Gallop.RaceInfo.GetPlayerHorseFinishOrder
+[M] 771 Gallop.RaceInfo.IsPlayableWiningLive
+[M] 772 Gallop.RaceInfo.SetupHorseData
+[M] 773 Gallop.RaceInfo.InitPlayerHorse
+[M] 774 Gallop.RaceInfo.InitHorseIndexByPopularity
+[M] 775 Gallop.RaceInfo.CheckUseHalfGate
+[M] 776 Gallop.RaceInfo.CheckHorseNumGateVariation
+[M] 777 Gallop.RaceInfo.CalcGateInPopularity
+[M] 778 Gallop.RaceInfo.CacheHorseFinishOrder
+[M] 779 Gallop.RaceInfo.DecidePlayerHorseIndexByFinishOrder
+[M] 780 Gallop.RaceInfo.get_HorseIndexByFinishOrder
+[M] 781 Gallop.RaceInfo.set_HorseIndexByFinishOrder
+[M] 782 Gallop.RaceInfo.get_HorseIndexByPopularity
+[M] 783 Gallop.RaceInfo.set_HorseIndexByPopularity
+[M] 784 Gallop.RaceInfo.InitBaseSpeed
+[M] 785 Gallop.RaceInfo.GetBaseSpeed
+[M] 786 Gallop.RaceInfo.InitBorderTime
+[M] 787 Gallop.RaceInfo.GetBibColorMaster
+[M] 788 Gallop.RaceInfo.GetPlayerHorseNum
+[M] 789 Gallop.RaceInfo.GetPlayerHorseByIndex
+[M] 790 Gallop.RaceInfo.SetOverridePlayerHorseIndex
+[M] 791 Gallop.RaceInfo.ResetOverridePlayerHorseIndex
+[M] 792 Gallop.RaceInfo.SetRaceNo
+[M] 793 Gallop.RaceInfo.<CreateHorseNumberArray>g__IsIgnoreHorseNumber|347_0
+[M] 794 <>c..cctor
+[M] 795 <>c..ctor
+[M] 796 <>c.<.ctor>b__25_0
+[M] 797 BuildParam..ctor
+[M] 798 BuildParam..ctor
+[M] 799 BuildParam..ctor
+[Progress] 800/800 methods, elapsed=2.9s, rate=275.5 methods/s, successful=773
+[38;2;173;216;230m[Info] [DllOutput] [0m[38;2;173;216;230m100% of methods successfully decompiled (773 / 773)
+[0m[38;2;173;216;230m[Info] [Program] [0m[38;2;173;216;230mFinished outputting in 12782.7739ms
+[0m[38;2;173;216;230m[Info] [Program] [0m[38;2;173;216;230mDone. Total execution time: 22190.899ms
+[0
