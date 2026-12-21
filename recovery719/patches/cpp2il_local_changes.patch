@@ -2656,7 +2656,7 @@ index dd78ec8..68e1fd5 100644
          // Either successor could be the init entry; the other is then the merge.
          var first = guard.Successors[0];
 diff --git a/Cpp2IL.Core/Analysis/MetadataResolver.cs b/Cpp2IL.Core/Analysis/MetadataResolver.cs
-index de03988..29c70cf 100644
+index de03988..74ca1a7 100644
 --- a/Cpp2IL.Core/Analysis/MetadataResolver.cs
 +++ b/Cpp2IL.Core/Analysis/MetadataResolver.cs
 @@ -67,6 +67,7 @@ public static class MetadataResolver
@@ -2728,7 +2728,59 @@ index de03988..29c70cf 100644
          }
      }
  
-@@ -153,17 +180,18 @@ public static class MetadataResolver
+@@ -130,6 +157,51 @@ public static class MetadataResolver
+     /// typed (a field load types its result, which is the base of the next load), more offsets
+     /// resolve, so this is re-run until it stops finding new fields.
+     /// </summary>
++    private static List<FieldAnalysisContext>? FindNestedFieldPath(TypeAnalysisContext owner, int addend, int depth, HashSet<TypeAnalysisContext> visiting)
++    {
++        if (depth > 10 || !visiting.Add(owner))
++            return null;
++
++        try
++        {
++            var baseGuard = 0;
++            for (var candidateOwner = owner; candidateOwner != null && baseGuard++ < 64; candidateOwner = candidateOwner.BaseType)
++            {
++                foreach (var f in candidateOwner.Fields)
++                {
++                    if (f.IsStatic || (f.Attributes & FieldAttributes.Literal) != 0)
++                        continue;
++
++                    var offset = f.Offset;
++                    if (offset < 0 || offset > addend)
++                        continue;
++
++                    var relative = addend - offset;
++                    if (relative == 0)
++                        return [f]; // exact field at this level (top-level or leaf of a nested chain)
++
++                    var fieldType = f.FieldType;
++                    if (!fieldType.IsValueType || fieldType is ByRefTypeAnalysisContext or GenericParameterTypeAnalysisContext)
++                        continue;
++
++                    var tail = FindNestedFieldPath(fieldType, relative, depth + 1, visiting);
++                    if (tail == null || tail.Count == 0)
++                        continue;
++
++                    var result = new List<FieldAnalysisContext>(1 + tail.Count) { f };
++                    result.AddRange(tail);
++                    return result;
++                }
++            }
++
++            return null;
++        }
++        finally
++        {
++            visiting.Remove(owner);
++        }
++    }
++
+     public static bool ResolveFieldOffsets(MethodAnalysisContext method)
+     {
+         var changed = false;
+@@ -153,17 +225,18 @@ public static class MetadataResolver
                  // check if static field access
                  var staticOwner = (local.Type as StaticFieldStorageTypeAnalysisContext)?.OwnerType;
                  var owner = staticOwner ?? local.Type;
@@ -2752,7 +2804,7 @@ index de03988..29c70cf 100644
                  }
                  else if (staticOwner == null && owner.GenericParameters.Count > 0)
                  {
-@@ -174,20 +202,40 @@ public static class MetadataResolver
+@@ -174,20 +247,68 @@ public static class MetadataResolver
                      // an inherited field exists on the base type but sits at the same offset in the
                      // derived layout, so the whole chain is searched
                      field = null;
@@ -2767,8 +2819,34 @@ index de03988..29c70cf 100644
  
 -                if (field == null) // TODO: Support nested fields (Field1.Field2.Field3)
 -                    continue;
++                FieldAnalysisContext[]? parentChain = null;
++                if (field == null && staticOwner == null)
++                {
++                    // The offset may point inside an embedded value-type field (e.g. a writable
++                    // struct member stored inline in its declaring class). Descend through the
++                    // value-type field layout and build an access chain instead of leaving the
++                    // load unmanaged. Only do this for scalar-width accesses; wider SIMD copies of
++                    // a struct are not a single field access.
++                    if (memory.Width <= 8)
++                    {
++                        var chain = FindNestedFieldPath(owner, (int)memory.Addend, 0, []);
++                        if (chain is { Count: >= 2 })
++                        {
++                            field = chain[^1];
++                            parentChain = chain.GetRange(0, chain.Count - 1).ToArray();
++                        }
++                    }
++                }
++
 +                if (field == null)
 +                {
++                    if (System.Environment.GetEnvironmentVariable("CPP2IL_TRACE_FIELDS") == "1")
++                    {
++                        System.Console.Error.WriteLine($"[fields] no field for {method.FullName} owner={owner.FullName} addend=0x{memory.Addend:X} width={memory.Width} static={staticOwner != null}");
++                        var g = 0;
++                        for (var o = genericOwner?.GenericType ?? owner; o != null && g++ < 6; o = o.BaseType)
++                            System.Console.Error.WriteLine($"[fields]   {o.FullName}: " + string.Join(", ", o.Fields.Where(f => f.IsStatic == (staticOwner != null)).Select(f => $"{f.Name}@{(f.BackingData == null ? -1 : f.BackingData.FieldOffset):X}")));
++                    }
 +                    // Stripped metadata can omit static fields on the runtime class (e.g. the
 +                    // SkillTriggerBase trigger table). Keep the recovered static base and build a
 +                    // synthetic field whose type comes from the destination local.
@@ -2794,11 +2872,13 @@ index de03988..29c70cf 100644
 +                    field = new ConcreteGenericFieldAnalysisContext(field!, genericOwner);
  
 -                instruction.SetOperand(i, new FieldReference(field, local, (int)memory.Addend));
-+                instruction.SetOperand(i, new FieldReference(field, local, (int)memory.Addend, memory.Width));
++                instruction.SetOperand(i, parentChain == null
++                    ? new FieldReference(field, local, (int)memory.Addend, memory.Width)
++                    : new FieldReference(field, local, (int)memory.Addend, memory.Width, parentChain));
                  changed = true;
              }
          }
-@@ -195,6 +243,87 @@ public static class MetadataResolver
+@@ -195,6 +316,87 @@ public static class MetadataResolver
          return changed;
      }
  
@@ -2886,7 +2966,7 @@ index de03988..29c70cf 100644
      private static void ResolveCalls(MethodAnalysisContext method)
      {
          foreach (var block in method.ControlFlowGraph!.Blocks)
-@@ -231,7 +360,9 @@ public static class MetadataResolver
+@@ -231,7 +433,9 @@ public static class MetadataResolver
                  // type, which either throw it themselves or build it and hand it back for the caller to raise.
                  if (ThrowHelperRecovery.GetThrownException(method.AppContext, target) is { } thrown)
                  {
@@ -2897,7 +2977,7 @@ index de03988..29c70cf 100644
                      {
                          callInstruction.OpCode = OpCode.Newobj;
                          callInstruction.SetOperands(produced, thrown);
-@@ -240,11 +371,18 @@ public static class MetadataResolver
+@@ -240,11 +444,18 @@ public static class MetadataResolver
                      {
                          callInstruction.OpCode = OpCode.Throw;
                          callInstruction.SetOperands(thrown);
@@ -2916,7 +2996,7 @@ index de03988..29c70cf 100644
                  // Otherwise it may be one of the raisers, which throw the exception they are given
                  var raisedIndex = callInstruction.OpCode == OpCode.CallVoid ? 1 : 2;
  
-@@ -254,6 +392,7 @@ public static class MetadataResolver
+@@ -254,6 +465,7 @@ public static class MetadataResolver
  
                      callInstruction.OpCode = OpCode.Throw;
                      callInstruction.SetOperands(raised);
@@ -2924,7 +3004,7 @@ index de03988..29c70cf 100644
                  }
  
                  continue;
-@@ -263,8 +402,16 @@ public static class MetadataResolver
+@@ -263,8 +475,16 @@ public static class MetadataResolver
              if (targetMethods is not [{ } singleTargetMethod])
                  continue;
  
@@ -2941,7 +3021,7 @@ index de03988..29c70cf 100644
          }
  
          method.ControlFlowGraph.MergeCallBlocks();
-@@ -303,6 +450,7 @@ public static class MetadataResolver
+@@ -303,6 +523,7 @@ public static class MetadataResolver
                  var preferred = PreferredOf(candidates);
                  instruction.SetOperand(0, preferred);
                  preferred.AppContext.InstructionSet.CallingConventionResolver?.RemapRawArguments(instruction, preferred);
@@ -2949,7 +3029,7 @@ index de03988..29c70cf 100644
                  changed = true;
                  continue;
              }
-@@ -316,7 +464,8 @@ public static class MetadataResolver
+@@ -316,7 +537,8 @@ public static class MetadataResolver
              // Handle methods with shared bodies
              var match = default(MethodAnalysisContext);
  
@@ -2959,7 +3039,7 @@ index de03988..29c70cf 100644
              {
                  var matches = candidates.Where(c => !c.IsStatic && IsSameType(c.DeclaringType, type)).ToList();
  
-@@ -334,6 +483,7 @@ public static class MetadataResolver
+@@ -334,6 +556,7 @@ public static class MetadataResolver
  
              instruction.SetOperand(0, match);
              match.AppContext.InstructionSet.CallingConventionResolver?.RemapRawArguments(instruction, match);
@@ -2967,7 +3047,7 @@ index de03988..29c70cf 100644
              changed = true;
          }
  
-@@ -436,6 +586,7 @@ public static class MetadataResolver
+@@ -436,6 +659,7 @@ public static class MetadataResolver
  
              instruction.SetOperand(0, constructor);
              constructor.AppContext.InstructionSet.CallingConventionResolver?.RemapRawArguments(instruction, constructor);
@@ -2975,7 +3055,18 @@ index de03988..29c70cf 100644
              changed = true;
          }
  
-@@ -506,7 +657,6 @@ public static class MetadataResolver
+@@ -494,7 +718,9 @@ public static class MetadataResolver
+     {
+         var changed = false;
+ 
+-        foreach (var instruction in method.ControlFlowGraph!.Instructions)
++        foreach (var block in method.ControlFlowGraph!.Blocks)
++        {
++        foreach (var instruction in block.Instructions)
+         {
+             if (!instruction.IsCall)
+                 continue;
+@@ -506,7 +732,6 @@ public static class MetadataResolver
              if (GetMethodInfoArgument(instruction) is not { RepresentedMethod: { } representedMethod })
                  //No MethodInfo to work with
                  continue;
@@ -2983,8 +3074,19 @@ index de03988..29c70cf 100644
              if (!method.AppContext.MethodsByAddress.TryGetValue(target.UnsignedValue, out var candidates))
              {
                  // Some shared generic bodies aren't in the address map at all (todo investigate?).
-@@ -526,20 +676,21 @@ public static class MetadataResolver
+@@ -524,28 +749,132 @@ public static class MetadataResolver
+                     || AsMethodInfo(instruction.Operands[hiddenParamIndex]) == null)
+                     continue;
  
++                // The hidden MethodInfo* is passed in a caller-saved register. If any call can
++                // execute between the MethodInfo load and this call, the SSA local still points at
++                // the old value (calls are not modelled as clobbering registers), so reusing it
++                // here would turn runtime helper calls such as Object.IsInst into bogus managed
++                // calls (e.g. List<T>.get_Item).
++                if (instruction.Operands[hiddenParamIndex] is LocalVariable hiddenLocal
++                    && IsClobberedByEarlierCall(method, block, instruction, hiddenLocal))
++                    continue;
++
                  instruction.SetOperand(0, representedMethod);
                  representedMethod.AppContext.InstructionSet.CallingConventionResolver?.RemapRawArguments(instruction, representedMethod);
 +                TryUseHiddenReturnBuffer(method, instruction, representedMethod);
@@ -3008,8 +3110,108 @@ index de03988..29c70cf 100644
 +            TryUseHiddenReturnBuffer(method, instruction, representedMethod);
              changed = true;
          }
++        }
  
-@@ -591,6 +742,7 @@ public static class MetadataResolver
+         return changed;
+     }
+ 
++    private static bool IsClobberedByEarlierCall(MethodAnalysisContext method, Block consumerBlock, Instruction consumer, LocalVariable local)
++    {
++        Block? defBlock = null;
++        var defIndex = -1;
++        foreach (var block in method.ControlFlowGraph!.Blocks)
++        {
++            var blockInstructions = block.Instructions;
++            for (var i = 0; i < blockInstructions.Count; i++)
++            {
++                if (ReferenceEquals(blockInstructions[i].Destination, local))
++                {
++                    defBlock = block;
++                    defIndex = i;
++                    break;
++                }
++            }
++            if (defBlock != null)
++                break;
++        }
++
++        if (defBlock == null)
++            return false;
++
++        var consumerIndex = consumerBlock.Instructions.IndexOf(consumer);
++        if (consumerIndex < 0)
++            return false;
++
++        static bool IsCall(Instruction instruction) =>
++            instruction.OpCode is OpCode.Call or OpCode.CallVoid or OpCode.IndirectCall;
++
++        if (ReferenceEquals(defBlock, consumerBlock))
++        {
++            for (var i = defIndex + 1; i < consumerIndex; i++)
++            {
++                if (IsCall(consumerBlock.Instructions[i]))
++                    return true;
++            }
++            return false;
++        }
++
++        for (var i = defIndex + 1; i < defBlock.Instructions.Count; i++)
++        {
++            if (IsCall(defBlock.Instructions[i]))
++                return true;
++        }
++
++        for (var i = 0; i < consumerIndex; i++)
++        {
++            if (IsCall(consumerBlock.Instructions[i]))
++                return true;
++        }
++
++        // Check intermediate blocks that lie on some path from the definition to the use.
++        var canReachConsumer = new HashSet<Block> { consumerBlock };
++        var reverse = new Stack<Block>();
++        reverse.Push(consumerBlock);
++        while (reverse.Count > 0)
++        {
++            var current = reverse.Pop();
++            foreach (var predecessor in current.Predecessors)
++            {
++                if (canReachConsumer.Add(predecessor))
++                    reverse.Push(predecessor);
++            }
++        }
++
++        var visited = new HashSet<Block>();
++        var queue = new Queue<Block>();
++        foreach (var successor in defBlock.Successors)
++        {
++            if (canReachConsumer.Contains(successor) && visited.Add(successor))
++                queue.Enqueue(successor);
++        }
++
++        while (queue.Count > 0)
++        {
++            var current = queue.Dequeue();
++            if (ReferenceEquals(current, consumerBlock))
++                continue;
++
++            if (current.Instructions.Any(IsCall))
++                return true;
++
++            foreach (var successor in current.Successors)
++            {
++                if (canReachConsumer.Contains(successor) && visited.Add(successor))
++                    queue.Enqueue(successor);
++            }
++        }
++
++        return false;
++    }
++
+     // Offset of Il2CppClass::vtable, VirtualInvokeData entries of {methodPtr, MethodInfo*}.
+     // TODO this is almost certainly not correct on every version
+     private const long VTableOffset64 = 0x138;
+@@ -591,6 +920,7 @@ public static class MetadataResolver
              instruction.OpCode = OpCode.Call; // same operand layout as IndirectCall, and we've resolved it now
              instruction.SetOperand(0, resolved);
              resolved.AppContext.InstructionSet.CallingConventionResolver?.RemapRawArguments(instruction, resolved);
@@ -3017,7 +3219,7 @@ index de03988..29c70cf 100644
  
              // the MethodInfo field is also the same method, name it, for cleanliness and so it can
              // serve as a hidden final parameter if needed
-@@ -626,7 +778,8 @@ public static class MetadataResolver
+@@ -626,7 +956,8 @@ public static class MetadataResolver
              return implementation;
  
          // an abstract method has no implementation, try to resolve it
@@ -3448,20 +3650,23 @@ index 45bb262..3ede362 100644
      {
          var toRemove = new List<Block>();
 diff --git a/Cpp2IL.Core/ISIL/FieldReference.cs b/Cpp2IL.Core/ISIL/FieldReference.cs
-index c6546eb..62d7135 100644
+index c6546eb..771eb81 100644
 --- a/Cpp2IL.Core/ISIL/FieldReference.cs
 +++ b/Cpp2IL.Core/ISIL/FieldReference.cs
-@@ -2,11 +2,12 @@ using Cpp2IL.Core.Model.Contexts;
+@@ -2,11 +2,15 @@ using Cpp2IL.Core.Model.Contexts;
  
  namespace Cpp2IL.Core.ISIL;
  
 -public class FieldReference(FieldAnalysisContext field, LocalVariable local, int offset) : IOperand
-+public class FieldReference(FieldAnalysisContext field, LocalVariable local, int offset, int width = 0) : IOperand
++public class FieldReference(FieldAnalysisContext field, LocalVariable local, int offset, int width = 0, FieldAnalysisContext[]? parentChain = null) : IOperand
  {
      public FieldAnalysisContext Field = field;
      public LocalVariable Local = local;
      public int Offset = offset;
 +    public int Width = width;
++    // For a load/store that lands inside an embedded value-type field, this is the chain of
++    // containing fields from Local's type down to (but excluding) Field.
++    public FieldAnalysisContext[]? ParentChain = parentChain;
  
      public override string ToString() => $"{Local.Name}.{Field.Name} ({Field.FieldType.FullName})";
  }
@@ -3513,7 +3718,7 @@ index f4dc668..0ff64e2 100644
      public bool IsConstant => Base == null && Index == null && Scale == 0;
  
 diff --git a/Cpp2IL.Core/IlGenerator.cs b/Cpp2IL.Core/IlGenerator.cs
-index 8562038..7623146 100644
+index 8562038..d9382e6 100644
 --- a/Cpp2IL.Core/IlGenerator.cs
 +++ b/Cpp2IL.Core/IlGenerator.cs
 @@ -125,6 +125,10 @@ public static class IlGenerator
@@ -3546,7 +3751,7 @@ index 8562038..7623146 100644
                  {
                      if (!field.Field.IsStatic)
 -                        LoadLocal(field.Local, method, locals);
-+                        LoadFieldReceiver(field.Local, method, locals);
++                        LoadFieldReceiverChain(field, method, locals);
  
                      LoadOperand(instruction.Operands[1], method, locals, writeLine, field.Field.FieldType);
                      instructions.Add(field.Field.IsStatic ? CilOpCodes.Stsfld : CilOpCodes.Stfld, field.Field.ToFieldDescriptor());
@@ -3599,11 +3804,11 @@ index 8562038..7623146 100644
                  }
  
 -                LoadLocal(field.Local, method, locals);
-+                LoadFieldReceiver(field.Local, method, locals);
++                LoadFieldReceiverChain(field, method, locals);
                  instructions.Add(CilOpCodes.Ldfld, field.Field.ToFieldDescriptor());
                  break;
              case MemoryOperand memory:
-@@ -841,6 +884,79 @@ public static class IlGenerator
+@@ -841,6 +884,98 @@ public static class IlGenerator
              _ => null
          };
  
@@ -3627,6 +3832,25 @@ index 8562038..7623146 100644
 +        }
 +        else
 +            LoadLocal(receiver, method, locals);
++    }
++
++    // Load the receiver stack for a field access. If the access descends through embedded
++    // value-type fields, load the address of each intermediate struct so the final ldfld/stfld
++    // targets the real inline storage (not a copy).
++    private static void LoadFieldReceiverChain(FieldReference field, MethodDefinition method, Dictionary<LocalVariable, CilLocalVariable> locals)
++    {
++        LoadFieldReceiver(field.Local, method, locals);
++        if (field.ParentChain is not { Length: > 0 } chain)
++            return;
++
++        var instructions = method.CilMethodBody!.Instructions;
++        foreach (var parent in chain)
++        {
++            if (parent.FieldType.IsValueType)
++                instructions.Add(CilOpCodes.Ldflda, parent.ToFieldDescriptor());
++            else
++                instructions.Add(CilOpCodes.Ldfld, parent.ToFieldDescriptor());
++        }
 +    }
 +
 +    private static void MergeByrefStructZeroInitializations(MethodAnalysisContext context)
@@ -3683,12 +3907,12 @@ index 8562038..7623146 100644
      private static void LoadLocal(LocalVariable local, MethodDefinition method, Dictionary<LocalVariable, CilLocalVariable> locals)
      {
          var instructions = method.CilMethodBody!.Instructions;
-@@ -885,7 +1001,7 @@ public static class IlGenerator
+@@ -885,7 +1020,7 @@ public static class IlGenerator
                  method.CilMethodBody!.LocalVariables.Add(scratch);
  
                  instructions.Add(CilOpCodes.Stloc, scratch);
 -                LoadLocal(field.Local, method, locals);
-+                LoadFieldReceiver(field.Local, method, locals);
++                LoadFieldReceiverChain(field, method, locals);
                  instructions.Add(CilOpCodes.Ldloc, scratch);
                  instructions.Add(CilOpCodes.Stfld, fieldDescriptor);
                  break;

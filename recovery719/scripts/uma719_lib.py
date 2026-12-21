@@ -251,6 +251,12 @@ class Types:
         if s in nm: return nm[s]
         return None
     def _lookup_td(self,name,bias_ns=None):
+        # Prefer a type in the referencing namespace before an exact global-namespace match.
+        # e.g. Gallop.ReceViewLegendReplay : RaceViewReplay must resolve to Gallop.RaceViewReplay,
+        # not the unrelated global-namespace RaceViewReplay helper class.
+        if bias_ns and '.' not in name:
+            qualified=bias_ns+'.'+name
+            if qualified in self.full_map: return self.full_map[qualified][0]
         # exact full
         if name in self.full_map: return self.full_map[name][0]
         # dotted ending with name: match namespace.name

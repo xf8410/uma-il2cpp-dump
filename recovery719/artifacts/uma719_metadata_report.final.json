@@ -1,7 +1,7 @@
 {
  "file": "uma719_global-metadata.dat",
  "size": 38362508,
- "sha256": "06822642cf6ce42d56ff2c2372235beb5254287b639b3cdcf75ba3a7541eb130",
+ "sha256": "71186d416e405ef0b8fc77a6792446124e47cd49581cda5356baa5a12631bbec",
  "magic": "0xfab11baf",
  "version": 31,
  "types": 55579,
@@ -17,5 +17,6 @@
  "interfaceOffsets": 82548,
  "genericParameters": 8432,
  "genericContainers": 3440,
- "stringsBytes": 7060433
+ "stringsBytes": 7060433,
+ "notes": "v31 full metadata after namespace-base parentIndex fix (190 types), method generic return/parameter type patch (412 returns, 632 params), preserved injected literal/default/vtable/interface sections"
 }
