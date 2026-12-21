@@ -1,0 +1,8 @@
+{
+ "union_types": 2610,
+ "union_methods": 27320,
+ "covered_types": 16,
+ "covered_methods": 181,
+ "uncovered_types": 2594,
+ "uncovered_methods": 27139
+}
