@@ -1,8 +1,8 @@
 diff --git a/Cpp2IL.Core/Analysis/ArrayRecovery.cs b/Cpp2IL.Core/Analysis/ArrayRecovery.cs
-index ad9ae24..b42f2ab 100644
+index ad9ae24..ccf332b 100644
 --- a/Cpp2IL.Core/Analysis/ArrayRecovery.cs
 +++ b/Cpp2IL.Core/Analysis/ArrayRecovery.cs
-@@ -22,39 +22,317 @@ public static class ArrayRecovery
+@@ -22,39 +22,346 @@ public static class ArrayRecovery
      private static long LengthOffset(int pointerSize) => 3L * pointerSize;
      private static long ElementsOffset(int pointerSize) => 4L * pointerSize;
  
@@ -36,7 +36,9 @@ index ad9ae24..b42f2ab 100644
  
 -            for (var i = 0; i < instruction.Operands.Count; i++)
 +            bool ApplyArrayAccess(Instruction instruction, int operandIndex, LocalVariable array, SzArrayTypeAnalysisContext arrayType, IOperand index, int innerOffset, int width)
-+            {
+             {
+-                if (instruction.Operands[i] is not MemoryOperand memory
+-                    || memory.Base is not LocalVariable { Type: SzArrayTypeAnalysisContext arrayType } array)
 +                var elementSize = ElementSize(arrayType.ElementType, pointerSize);
 +                var isWholeElement = innerOffset == 0 && (width == 0 || width >= elementSize);
 +                if (isWholeElement)
@@ -68,9 +70,7 @@ index ad9ae24..b42f2ab 100644
 +            }
 +
 +            foreach (var instruction in block.Instructions.ToList())
-             {
--                if (instruction.Operands[i] is not MemoryOperand memory
--                    || memory.Base is not LocalVariable { Type: SzArrayTypeAnalysisContext arrayType } array)
++            {
 +                RecoverAllocation(instruction);
 +
 +                for (var i = 0; i < instruction.Operands.Count; i++)
@@ -128,7 +128,7 @@ index ad9ae24..b42f2ab 100644
 +
 +                    // The compiler often computes `array + index * elementSize` into a temporary register
 +                    // first, then does `ldr/str [temp, #elementsOffset]`. Fold that back to arr[index].
-+                    if (ResolveComputedArrayAddress(memory, pointerSize, definitions, cfg) is { } computed)
++                    if (ResolveComputedArrayAddress(memory, pointerSize, definitions, cfg, block, instruction, method) is { } computed)
 +                    {
 +                        var (array, arrayType, index, innerOffset) = computed;
 +                        ApplyArrayAccess(instruction, i, array, arrayType, index, innerOffset, memory.Width);
@@ -143,12 +143,12 @@ index ad9ae24..b42f2ab 100644
 +    private readonly record struct LinearAddress(LocalVariable? Array, IOperand? Index, long Scale, long Offset);
 +
 +    private static (LocalVariable Array, SzArrayTypeAnalysisContext ArrayType, IOperand Index, int InnerOffset)? ResolveComputedArrayAddress(
-+        MemoryOperand memory, int pointerSize, Dictionary<LocalVariable, Instruction?> definitions, ISILControlFlowGraph cfg)
++        MemoryOperand memory, int pointerSize, Dictionary<LocalVariable, Instruction?> definitions, ISILControlFlowGraph cfg, Block block, Instruction at, MethodAnalysisContext method)
 +    {
 +        if (memory.Base is not LocalVariable baseLocal)
 +            return null;
 +
-+        if (EvaluateArrayLinear(baseLocal, definitions, 0) is not { Array: { } array } addr)
++        if (EvaluateArrayLinear(baseLocal, definitions, 0, block, at) is not { Array: { } array } addr)
 +            return null;
 +
 +        if (array.Type is not SzArrayTypeAnalysisContext arrayType)
@@ -157,11 +157,13 @@ index ad9ae24..b42f2ab 100644
 +        var totalOffset = addr.Offset + memory.Addend;
 +        var elementOffset = totalOffset - ElementsOffset(pointerSize);
 +        var elementSize = ElementSize(arrayType.ElementType, pointerSize);
-+        if (elementOffset < 0 || elementSize <= 0)
++        if (elementSize <= 0)
 +            return null;
 +
-+        var innerOffset = (int)(elementOffset % elementSize);
-+        var constantIndex = elementOffset / elementSize;
++        // Keep the remainder non-negative even when the affine offset is negative (for example
++        // arr[(len - 1)] folds to len*4 - 4 + 0x20, i.e. elementOffset == -4).
++        var innerOffset = (int)(((elementOffset % elementSize) + elementSize) % elementSize);
++        var constantIndex = (elementOffset - innerOffset) / elementSize;
 +
 +        // [array + elementsOffset + temp, index * elementSize] where temp is a precomputed array
 +        // element pointer (e.g. the compiler hoisted `array + 32` out of a loop).
@@ -179,8 +181,19 @@ index ad9ae24..b42f2ab 100644
 +            return (array, arrayType, new Immediate(constantIndex), innerOffset);
 +        }
 +
-+        if (addr.Scale == elementSize && constantIndex == 0)
-+            return (array, arrayType, addr.Index, innerOffset);
++        if (addr.Scale == elementSize)
++        {
++            if (constantIndex == 0)
++                return (array, arrayType, addr.Index, innerOffset);
++
++            // Fold the constant part into the index expression: arr[len - 1] -> index (len - 1).
++            var adjusted = new LocalVariable("arrayIndex", new Register(null, "ARRAYIDX"), method.AppContext.SystemTypes.SystemInt32Type);
++            var adjustment = constantIndex < 0
++                ? new Instruction(-1, OpCode.Subtract, adjusted, addr.Index, new Immediate(-constantIndex))
++                : new Instruction(-1, OpCode.Add, adjusted, addr.Index, new Immediate(constantIndex));
++            block.Instructions.Insert(block.Instructions.IndexOf(at), adjustment);
++            return (array, arrayType, adjusted, innerOffset);
++        }
 +
 +        // LLVM can keep a byte-offset induction variable (0, 16, 32, ...) instead of a logical
 +        // index for struct arrays, adding it directly to the array base. Its paired logical index
@@ -237,8 +250,8 @@ index ad9ae24..b42f2ab 100644
          }
 +
 +        return hasZeroInit && hasStep;
-+    }
-+
+     }
+ 
 +    private static LocalVariable? FindPairedLogicalIndex(LocalVariable byteOffsetLocal, long elementSize, ISILControlFlowGraph cfg)
 +    {
 +        if (!IsZeroBasedInduction(byteOffsetLocal, cfg, out var byteStep, out var byteStepBlock)
@@ -265,7 +278,7 @@ index ad9ae24..b42f2ab 100644
 +        return null;
 +    }
 +
-+    private static LinearAddress? EvaluateArrayLinear(IOperand operand, Dictionary<LocalVariable, Instruction?> definitions, int depth)
++    private static LinearAddress? EvaluateArrayLinear(IOperand operand, Dictionary<LocalVariable, Instruction?> definitions, int depth, Block block, Instruction at)
 +    {
 +        if (depth > 8)
 +            return null;
@@ -284,7 +297,23 @@ index ad9ae24..b42f2ab 100644
 +                if (local.Type is SzArrayTypeAnalysisContext)
 +                    return new LinearAddress(local, null, 0, 0);
 +
-+                if (!definitions.TryGetValue(local, out var definition) || definition == null)
++                // After coalescing, a scratch register like SHIFTED can be assigned more than once
++                // (e.g. one shift for the element load, another for the List.Add store). Prefer the
++                // nearest preceding definition in this block instead of giving up on the whole local.
++                definitions.TryGetValue(local, out var definition);
++                var before = block.Instructions.IndexOf(at);
++                if (before >= 0)
++                {
++                    for (var k = before - 1; k >= 0; k--)
++                    {
++                        if (ReferenceEquals(block.Instructions[k].Destination, local))
++                        {
++                            definition = block.Instructions[k];
++                            break;
++                        }
++                    }
++                }
++                if (definition == null)
 +                    return new LinearAddress(null, local, 1, 0);
 +
 +                switch (definition)
@@ -295,15 +324,15 @@ index ad9ae24..b42f2ab 100644
 +                    case { OpCode: OpCode.Move, Operands: [_, FieldReference or MemoryOperand or ArrayAccess or ArrayLength or AddressOf] }:
 +                        return new LinearAddress(null, local, 1, 0);
 +                    case { OpCode: OpCode.Move, Operands: [_, var source] }:
-+                        return EvaluateArrayLinear(source, definitions, depth + 1);
++                        return EvaluateArrayLinear(source, definitions, depth + 1, block, at);
 +                    case { OpCode: OpCode.Add, Operands: [_, var left, var right] }:
-+                        return AddLinear(EvaluateArrayLinear(left, definitions, depth + 1), EvaluateArrayLinear(right, definitions, depth + 1));
++                        return AddLinear(EvaluateArrayLinear(left, definitions, depth + 1, block, at), EvaluateArrayLinear(right, definitions, depth + 1, block, at));
 +                    case { OpCode: OpCode.Subtract, Operands: [_, var left, var right] }:
-+                        return AddLinear(EvaluateArrayLinear(left, definitions, depth + 1), ScaleLinear(EvaluateArrayLinear(right, definitions, depth + 1), -1));
++                        return AddLinear(EvaluateArrayLinear(left, definitions, depth + 1, block, at), ScaleLinear(EvaluateArrayLinear(right, definitions, depth + 1, block, at), -1));
 +                    case { OpCode: OpCode.ShiftLeft, Operands: [_, var left, Immediate { Value: >= 0 and < 32 } shift] }:
-+                        return ScaleLinear(EvaluateArrayLinear(left, definitions, depth + 1), 1L << (int)shift.Value);
++                        return ScaleLinear(EvaluateArrayLinear(left, definitions, depth + 1, block, at), 1L << (int)shift.Value);
 +                    case { OpCode: OpCode.Multiply, Operands: [_, var left, Immediate factor] }:
-+                        return ScaleLinear(EvaluateArrayLinear(left, definitions, depth + 1), factor.Value);
++                        return ScaleLinear(EvaluateArrayLinear(left, definitions, depth + 1, block, at), factor.Value);
 +                    default:
 +                        return new LinearAddress(null, local, 1, 0);
 +                }
@@ -311,8 +340,8 @@ index ad9ae24..b42f2ab 100644
 +            default:
 +                return null;
 +        }
-     }
- 
++    }
++
 +    private static LinearAddress? AddLinear(LinearAddress? left, LinearAddress? right)
 +    {
 +        if (left is not { } l || right is not { } r)
@@ -332,7 +361,7 @@ index ad9ae24..b42f2ab 100644
      // Group initializers after an array allocation together so ILSpy decompiles them better
      private static void GroupInitialisers(ISILControlFlowGraph cfg)
      {
-@@ -191,12 +469,22 @@ public static class ArrayRecovery
+@@ -191,12 +498,22 @@ public static class ArrayRecovery
              "System.Boolean" or "System.Byte" or "System.SByte" => 1,
              "System.Int16" or "System.UInt16" or "System.Char" => 2,
              "System.Int32" or "System.UInt32" or "System.Single" => 4,
@@ -2156,7 +2185,7 @@ index 8e2bf1a..d087908 100644
  
      private static void RewriteBox(Instruction instruction)
 diff --git a/Cpp2IL.Core/Analysis/LocalVariables.cs b/Cpp2IL.Core/Analysis/LocalVariables.cs
-index 0c148d2..047db3f 100644
+index 0c148d2..ccd4ef3 100644
 --- a/Cpp2IL.Core/Analysis/LocalVariables.cs
 +++ b/Cpp2IL.Core/Analysis/LocalVariables.cs
 @@ -1,3 +1,4 @@
@@ -2517,7 +2546,26 @@ index 0c148d2..047db3f 100644
      }
  
      // A type-metadata global load (Move local, typeof(T)) puts the runtime class pointer for T into
-@@ -410,6 +735,11 @@ public static class LocalVariables
+@@ -383,6 +708,18 @@ public static class LocalVariables
+         return true;
+     }
+ 
++    // A value defined directly by a field load/store has the field's exact type; an earlier
++    // phi-propagated guess (caused by a reused physical register whose previous SSA value had a
++    // different type) must not win over this direct definition.
++    private static bool SetTypeExact(LocalVariable local, TypeAnalysisContext? type)
++    {
++        if (type == null || local.Type?.FullName == type.FullName)
++            return false;
++
++        local.Type = type;
++        return true;
++    }
++
+     private static bool PropagateStaticFieldStorage(MethodAnalysisContext method)
+     {
+         var staticFieldsOffset = method.AppContext.Binary.is32Bit ? StaticFieldsOffset32 : StaticFieldsOffset64;
+@@ -410,6 +747,11 @@ public static class LocalVariables
      }
  
      // A single propagation sweep over every move and phi. Returns whether it filled in any type.
@@ -2529,12 +2577,18 @@ index 0c148d2..047db3f 100644
      private static bool PropagateTypesOnce(MethodAnalysisContext method)
      {
          var changed = false;
-@@ -419,18 +749,21 @@ public static class LocalVariables
+@@ -419,18 +761,27 @@ public static class LocalVariables
              switch (instruction.OpCode)
              {
                  case OpCode.Move:
 -                    changed |= PropagateMove(instruction, method.AppContext.Binary.PointerSizeBytes);
 +                    changed |= PropagateMove(instruction, method);
++                    break;
++                case OpCode.ConvertToInt when instruction.Operands is [LocalVariable intDest, _, Immediate { Value: var intWidth }]:
++                    changed |= SetTypeExact(intDest, intWidth == 8 ? method.AppContext.SystemTypes.SystemInt64Type : method.AppContext.SystemTypes.SystemInt32Type);
++                    break;
++                case OpCode.ConvertToFloat when instruction.Operands is [LocalVariable floatDest, _, Immediate { Value: var floatWidth }]:
++                    changed |= SetTypeExact(floatDest, floatWidth == 8 ? method.AppContext.SystemTypes.SystemDoubleType : method.AppContext.SystemTypes.SystemSingleType);
                      break;
                  case OpCode.Phi:
                      changed |= PropagatePhi(instruction);
@@ -2554,7 +2608,7 @@ index 0c148d2..047db3f 100644
                      or OpCode.ShiftLeft or OpCode.ShiftRight:
                      changed |= PropagateIntegerResult(instruction, method);
                      break;
-@@ -469,6 +802,15 @@ public static class LocalVariables
+@@ -469,12 +820,39 @@ public static class LocalVariables
          return SetTypeIfUnknown(destination, floatType);
      }
  
@@ -2570,7 +2624,31 @@ index 0c148d2..047db3f 100644
      // An integer operand makes the result an integer. Excludes bool operands so flag logic stays boolean.
      private static bool PropagateIntegerResult(Instruction instruction, MethodAnalysisContext method)
      {
-@@ -510,8 +852,9 @@ public static class LocalVariables
+         if (instruction.Operands[0] is not LocalVariable { Type: null } destination)
+             return false;
+ 
++        // Pointer arithmetic like array + index*8 (the compiler's way of forming an element
++        // address) has an integer operand but is not an Int32 value. Typing it as Int32 hid the
++        // computed array address from ArrayRecovery and let the offset-0 load resolve as Int32.m_value.
++        if (instruction.OpCode == OpCode.Add)
++        {
++            for (var i = 1; i < instruction.Operands.Count; i++)
++            {
++                var operandType = instruction.Operands[i] switch
++                {
++                    LocalVariable { Type: { } localType } => localType,
++                    FieldReference field => field.Field.FieldType,
++                    _ => null,
++                };
++                if (operandType is { IsValueType: false })
++                    return false;
++            }
++        }
++
+         for (var i = 1; i < instruction.Operands.Count; i++)
+             if (IntegerResultType(instruction.Operands[i], method) is { } integerType)
+                 return SetTypeIfUnknown(destination, integerType);
+@@ -510,8 +888,9 @@ public static class LocalVariables
              _ => null,
          };
  
@@ -2581,7 +2659,7 @@ index 0c148d2..047db3f 100644
          var destination = move.Operands[0];
          var source = move.Operands[1];
  
-@@ -519,6 +862,22 @@ public static class LocalVariables
+@@ -519,14 +898,30 @@ public static class LocalVariables
          if (destination is LocalVariable destLocal && source is LocalVariable sourceLocal)
              return SetTypeIfUnknown(destLocal, sourceLocal.Type) || SetTypeIfUnknown(sourceLocal, destLocal.Type);
  
@@ -2604,7 +2682,17 @@ index 0c148d2..047db3f 100644
          // Move local, field: a field load types its result with the field's type. This is the edge
          // that lets the loaded value go on to be the base of a further field access.
          if (destination is LocalVariable loadDest && source is FieldReference loadField)
-@@ -547,6 +906,12 @@ public static class LocalVariables
+-            return SetTypeIfUnknown(loadDest, loadField.Field.FieldType);
++            return SetTypeExact(loadDest, loadField.Field.FieldType);
+ 
+         // Move field, local: a field store types the stored value with the field's type.
+         if (destination is FieldReference storeField && source is LocalVariable storeSource)
+-            return SetTypeIfUnknown(storeSource, storeField.Field.FieldType);
++            return SetTypeExact(storeSource, storeField.Field.FieldType);
+ 
+         // An element of T[] is a T, whether we loaded it (reference arrays) or only computed its address
+         if (destination is LocalVariable { Type: null } elementDest
+@@ -547,6 +942,12 @@ public static class LocalVariables
              && !baseType.IsValueType)
              return SetTypeIfUnknown(klassDest, new RuntimeClassTypeAnalysisContext(baseType, baseType.DeclaringAssembly));
  
@@ -2656,7 +2744,7 @@ index dd78ec8..68e1fd5 100644
          // Either successor could be the init entry; the other is then the merge.
          var first = guard.Successors[0];
 diff --git a/Cpp2IL.Core/Analysis/MetadataResolver.cs b/Cpp2IL.Core/Analysis/MetadataResolver.cs
-index de03988..74ca1a7 100644
+index de03988..afb310c 100644
 --- a/Cpp2IL.Core/Analysis/MetadataResolver.cs
 +++ b/Cpp2IL.Core/Analysis/MetadataResolver.cs
 @@ -67,6 +67,7 @@ public static class MetadataResolver
@@ -2780,10 +2868,17 @@ index de03988..74ca1a7 100644
      public static bool ResolveFieldOffsets(MethodAnalysisContext method)
      {
          var changed = false;
-@@ -153,17 +225,18 @@ public static class MetadataResolver
+@@ -153,17 +225,25 @@ public static class MetadataResolver
                  // check if static field access
                  var staticOwner = (local.Type as StaticFieldStorageTypeAnalysisContext)?.OwnerType;
                  var owner = staticOwner ?? local.Type;
++                // A raw scalar local holds a value, not an object/struct address. [intLocal] is a
++                // pointer dereference (often computed array address), never System.Int32.m_value.
++                if (staticOwner == null && owner.FullName is "System.Boolean" or "System.Byte" or "System.SByte"
++                    or "System.Int16" or "System.UInt16" or "System.Char" or "System.Int32" or "System.UInt32"
++                    or "System.Int64" or "System.UInt64" or "System.IntPtr" or "System.UIntPtr"
++                    or "System.Single" or "System.Double")
++                    continue;
 +                // A byref to a value type carries the address of the struct, so [byref + offset]
 +                // addresses a field of the referent directly (out/ref struct parameters and locals).
 +                if (staticOwner == null && owner is ByRefTypeAnalysisContext { ElementType: { } byRefReferent })
@@ -2804,7 +2899,7 @@ index de03988..74ca1a7 100644
                  }
                  else if (staticOwner == null && owner.GenericParameters.Count > 0)
                  {
-@@ -174,20 +247,68 @@ public static class MetadataResolver
+@@ -174,20 +254,68 @@ public static class MetadataResolver
                      // an inherited field exists on the base type but sits at the same offset in the
                      // derived layout, so the whole chain is searched
                      field = null;
@@ -2878,7 +2973,7 @@ index de03988..74ca1a7 100644
                  changed = true;
              }
          }
-@@ -195,6 +316,87 @@ public static class MetadataResolver
+@@ -195,6 +323,87 @@ public static class MetadataResolver
          return changed;
      }
  
@@ -2966,7 +3061,7 @@ index de03988..74ca1a7 100644
      private static void ResolveCalls(MethodAnalysisContext method)
      {
          foreach (var block in method.ControlFlowGraph!.Blocks)
-@@ -231,7 +433,9 @@ public static class MetadataResolver
+@@ -231,7 +440,9 @@ public static class MetadataResolver
                  // type, which either throw it themselves or build it and hand it back for the caller to raise.
                  if (ThrowHelperRecovery.GetThrownException(method.AppContext, target) is { } thrown)
                  {
@@ -2977,7 +3072,7 @@ index de03988..74ca1a7 100644
                      {
                          callInstruction.OpCode = OpCode.Newobj;
                          callInstruction.SetOperands(produced, thrown);
-@@ -240,11 +444,18 @@ public static class MetadataResolver
+@@ -240,11 +451,18 @@ public static class MetadataResolver
                      {
                          callInstruction.OpCode = OpCode.Throw;
                          callInstruction.SetOperands(thrown);
@@ -2996,7 +3091,7 @@ index de03988..74ca1a7 100644
                  // Otherwise it may be one of the raisers, which throw the exception they are given
                  var raisedIndex = callInstruction.OpCode == OpCode.CallVoid ? 1 : 2;
  
-@@ -254,6 +465,7 @@ public static class MetadataResolver
+@@ -254,6 +472,7 @@ public static class MetadataResolver
  
                      callInstruction.OpCode = OpCode.Throw;
                      callInstruction.SetOperands(raised);
@@ -3004,7 +3099,7 @@ index de03988..74ca1a7 100644
                  }
  
                  continue;
-@@ -263,8 +475,16 @@ public static class MetadataResolver
+@@ -263,8 +482,16 @@ public static class MetadataResolver
              if (targetMethods is not [{ } singleTargetMethod])
                  continue;
  
@@ -3021,7 +3116,7 @@ index de03988..74ca1a7 100644
          }
  
          method.ControlFlowGraph.MergeCallBlocks();
-@@ -303,6 +523,7 @@ public static class MetadataResolver
+@@ -303,6 +530,7 @@ public static class MetadataResolver
                  var preferred = PreferredOf(candidates);
                  instruction.SetOperand(0, preferred);
                  preferred.AppContext.InstructionSet.CallingConventionResolver?.RemapRawArguments(instruction, preferred);
@@ -3029,7 +3124,7 @@ index de03988..74ca1a7 100644
                  changed = true;
                  continue;
              }
-@@ -316,7 +537,8 @@ public static class MetadataResolver
+@@ -316,7 +544,8 @@ public static class MetadataResolver
              // Handle methods with shared bodies
              var match = default(MethodAnalysisContext);
  
@@ -3039,7 +3134,7 @@ index de03988..74ca1a7 100644
              {
                  var matches = candidates.Where(c => !c.IsStatic && IsSameType(c.DeclaringType, type)).ToList();
  
-@@ -334,6 +556,7 @@ public static class MetadataResolver
+@@ -334,6 +563,7 @@ public static class MetadataResolver
  
              instruction.SetOperand(0, match);
              match.AppContext.InstructionSet.CallingConventionResolver?.RemapRawArguments(instruction, match);
@@ -3047,7 +3142,7 @@ index de03988..74ca1a7 100644
              changed = true;
          }
  
-@@ -436,6 +659,7 @@ public static class MetadataResolver
+@@ -436,6 +666,7 @@ public static class MetadataResolver
  
              instruction.SetOperand(0, constructor);
              constructor.AppContext.InstructionSet.CallingConventionResolver?.RemapRawArguments(instruction, constructor);
@@ -3055,7 +3150,7 @@ index de03988..74ca1a7 100644
              changed = true;
          }
  
-@@ -494,7 +718,9 @@ public static class MetadataResolver
+@@ -494,7 +725,9 @@ public static class MetadataResolver
      {
          var changed = false;
  
@@ -3066,7 +3161,7 @@ index de03988..74ca1a7 100644
          {
              if (!instruction.IsCall)
                  continue;
-@@ -506,7 +732,6 @@ public static class MetadataResolver
+@@ -506,7 +739,6 @@ public static class MetadataResolver
              if (GetMethodInfoArgument(instruction) is not { RepresentedMethod: { } representedMethod })
                  //No MethodInfo to work with
                  continue;
@@ -3074,7 +3169,7 @@ index de03988..74ca1a7 100644
              if (!method.AppContext.MethodsByAddress.TryGetValue(target.UnsignedValue, out var candidates))
              {
                  // Some shared generic bodies aren't in the address map at all (todo investigate?).
-@@ -524,28 +749,132 @@ public static class MetadataResolver
+@@ -524,28 +756,132 @@ public static class MetadataResolver
                      || AsMethodInfo(instruction.Operands[hiddenParamIndex]) == null)
                      continue;
  
@@ -3211,7 +3306,7 @@ index de03988..74ca1a7 100644
      // Offset of Il2CppClass::vtable, VirtualInvokeData entries of {methodPtr, MethodInfo*}.
      // TODO this is almost certainly not correct on every version
      private const long VTableOffset64 = 0x138;
-@@ -591,6 +920,7 @@ public static class MetadataResolver
+@@ -591,6 +927,7 @@ public static class MetadataResolver
              instruction.OpCode = OpCode.Call; // same operand layout as IndirectCall, and we've resolved it now
              instruction.SetOperand(0, resolved);
              resolved.AppContext.InstructionSet.CallingConventionResolver?.RemapRawArguments(instruction, resolved);
@@ -3219,7 +3314,7 @@ index de03988..74ca1a7 100644
  
              // the MethodInfo field is also the same method, name it, for cleanliness and so it can
              // serve as a hidden final parameter if needed
-@@ -626,7 +956,8 @@ public static class MetadataResolver
+@@ -626,7 +963,8 @@ public static class MetadataResolver
              return implementation;
  
          // an abstract method has no implementation, try to resolve it
@@ -3671,10 +3766,28 @@ index c6546eb..771eb81 100644
      public override string ToString() => $"{Local.Name}.{Field.Name} ({Field.FieldType.FullName})";
  }
 diff --git a/Cpp2IL.Core/ISIL/Instruction.cs b/Cpp2IL.Core/ISIL/Instruction.cs
-index 7f9bdce..4503848 100644
+index 7f9bdce..f0148ec 100644
 --- a/Cpp2IL.Core/ISIL/Instruction.cs
 +++ b/Cpp2IL.Core/ISIL/Instruction.cs
-@@ -224,7 +224,7 @@ public class Instruction : IOperand
+@@ -92,6 +92,8 @@ public class Instruction : IOperand
+         switch (OpCode)
+         {
+             case OpCode.Move:
++            case OpCode.ConvertToInt:
++            case OpCode.ConvertToFloat:
+             case OpCode.Phi:
+             case OpCode.Add:
+             case OpCode.Subtract:
+@@ -149,7 +151,7 @@ public class Instruction : IOperand
+     {
+         var sources = OpCode switch
+         {
+-            OpCode.Move or OpCode.ConditionalJump
++            OpCode.Move or OpCode.ConvertToInt or OpCode.ConvertToFloat or OpCode.ConditionalJump
+                 or OpCode.ShiftStack or OpCode.Not or OpCode.Negate
+                 or OpCode.Newobj
+                 => [_operands[1]],
+@@ -224,7 +226,7 @@ public class Instruction : IOperand
          operand switch
          {
              Register or StackOffset or LocalVariable => false,
@@ -3717,8 +3830,25 @@ index f4dc668..0ff64e2 100644
  
      public bool IsConstant => Base == null && Index == null && Scale == 0;
  
+diff --git a/Cpp2IL.Core/ISIL/OpCode.cs b/Cpp2IL.Core/ISIL/OpCode.cs
+index b2cb5e9..074ffa0 100644
+--- a/Cpp2IL.Core/ISIL/OpCode.cs
++++ b/Cpp2IL.Core/ISIL/OpCode.cs
+@@ -26,6 +26,12 @@ public enum OpCode
+     /// <summary>Moves op 2 into op 1</summary>
+     Move,
+ 
++    /// <summary>Converts floating point op 2 to integer op 1; op 3 is the integer width in bytes (4 or 8)</summary>
++    ConvertToInt,
++
++    /// <summary>Converts integer op 2 to floating point op 1; op 3 is the float width in bytes (4 or 8)</summary>
++    ConvertToFloat,
++
+     /// <summary>Moves the result of phi function into op 1, other operands are inputs</summary>
+     Phi,
+ 
 diff --git a/Cpp2IL.Core/IlGenerator.cs b/Cpp2IL.Core/IlGenerator.cs
-index 8562038..d9382e6 100644
+index 8562038..1422caf 100644
 --- a/Cpp2IL.Core/IlGenerator.cs
 +++ b/Cpp2IL.Core/IlGenerator.cs
 @@ -125,6 +125,10 @@ public static class IlGenerator
@@ -3755,7 +3885,7 @@ index 8562038..d9382e6 100644
  
                      LoadOperand(instruction.Operands[1], method, locals, writeLine, field.Field.FieldType);
                      instructions.Add(field.Field.IsStatic ? CilOpCodes.Stsfld : CilOpCodes.Stfld, field.Field.ToFieldDescriptor());
-@@ -309,6 +324,18 @@ public static class IlGenerator
+@@ -309,10 +324,34 @@ public static class IlGenerator
                      break;
                  }
  
@@ -3774,7 +3904,23 @@ index 8562038..d9382e6 100644
                  LoadOperand(instruction.Operands[1], method, locals, writeLine, DestinationType(instruction.Operands[0]));
                  StoreToOperand(instruction.Operands[0], method, locals, writeLine);
                  break;
-@@ -336,7 +363,23 @@ public static class IlGenerator
+ 
++            case OpCode.ConvertToInt when instruction.Operands is [LocalVariable intConvDest, var intConvSource, Immediate { Value: var intConvWidth }]:
++                LoadOperand(intConvSource, method, locals, writeLine);
++                instructions.Add(intConvWidth == 8 ? CilOpCodes.Conv_I8 : CilOpCodes.Conv_I4);
++                StoreToOperand(intConvDest, method, locals, writeLine);
++                break;
++
++            case OpCode.ConvertToFloat when instruction.Operands is [LocalVariable floatConvDest, var floatConvSource, Immediate { Value: var floatConvWidth }]:
++                LoadOperand(floatConvSource, method, locals, writeLine);
++                instructions.Add(floatConvWidth == 8 ? CilOpCodes.Conv_R8 : CilOpCodes.Conv_R4);
++                StoreToOperand(floatConvDest, method, locals, writeLine);
++                break;
++
+             case OpCode.NewArr:
+                 if (instruction.Operands is [_, SzArrayTypeAnalysisContext { ElementType: { } newArrayElement }, { } length])
+                 {
+@@ -336,7 +375,23 @@ public static class IlGenerator
                      for (var i = 0; i < constructorArgs.Count; i++)
                          LoadOperand(constructorArgs[i], method, locals, writeLine, constructor.Parameters[i].ParameterType);
  
@@ -3799,7 +3945,7 @@ index 8562038..d9382e6 100644
                      StoreToOperand(instruction.Operands[0], method, locals, writeLine);
  
                      constructorCall.OpCode = OpCode.Nop;
-@@ -688,7 +731,7 @@ public static class IlGenerator
+@@ -688,7 +743,7 @@ public static class IlGenerator
                      break;
                  }
  
@@ -3808,7 +3954,7 @@ index 8562038..d9382e6 100644
                  instructions.Add(CilOpCodes.Ldfld, field.Field.ToFieldDescriptor());
                  break;
              case MemoryOperand memory:
-@@ -841,6 +884,98 @@ public static class IlGenerator
+@@ -841,6 +896,98 @@ public static class IlGenerator
              _ => null
          };
  
@@ -3907,7 +4053,7 @@ index 8562038..d9382e6 100644
      private static void LoadLocal(LocalVariable local, MethodDefinition method, Dictionary<LocalVariable, CilLocalVariable> locals)
      {
          var instructions = method.CilMethodBody!.Instructions;
-@@ -885,7 +1020,7 @@ public static class IlGenerator
+@@ -885,7 +1032,7 @@ public static class IlGenerator
                  method.CilMethodBody!.LocalVariables.Add(scratch);
  
                  instructions.Add(CilOpCodes.Stloc, scratch);
@@ -3917,7 +4063,7 @@ index 8562038..d9382e6 100644
                  instructions.Add(CilOpCodes.Stfld, fieldDescriptor);
                  break;
 diff --git a/Cpp2IL.Core/InstructionSets/NewArmV8InstructionSet.cs b/Cpp2IL.Core/InstructionSets/NewArmV8InstructionSet.cs
-index 0ba9188..1337d41 100644
+index 0ba9188..c5c53da 100644
 --- a/Cpp2IL.Core/InstructionSets/NewArmV8InstructionSet.cs
 +++ b/Cpp2IL.Core/InstructionSets/NewArmV8InstructionSet.cs
 @@ -84,53 +84,68 @@ public class NewArmV8InstructionSet : Cpp2IlInstructionSet
@@ -4172,7 +4318,68 @@ index 0ba9188..1337d41 100644
          var flagN = new Register(null, "N");
          var flagZ = new Register(null, "Z");
          var flagC = new Register(null, "C");
-@@ -468,9 +567,62 @@ public class NewArmV8InstructionSet : Cpp2IlInstructionSet
+@@ -398,8 +497,29 @@ public class NewArmV8InstructionSet : Cpp2IlInstructionSet
+             case Arm64Mnemonic.SXTW:
+             case Arm64Mnemonic.UXTB:
+             case Arm64Mnemonic.UXTH:
+-            // conversions are moves for analysis purposes, same as the x86 handling of cvt*
++                if (instruction.Op0Kind == Arm64OperandKind.Register && IsReg31(instruction.Op0Reg))
++                {
++                    Add(address, OpCode.Nop); // write to xzr, discard
++                    break;
++                }
++
++                Add(address, OpCode.Move, ConvertOperand(instruction, 0), ConvertOperand(instruction, 1));
++                break;
++            // Keep float<->int conversions visible: collapsing them to Move let the destination
++            // inherit the source's type (e.g. an int index computed by fcvtzs stayed System.Single,
++            // producing invalid mixed float/int comparisons and untyped array indices).
+             case Arm64Mnemonic.FCVT:
++                if (instruction.Op0Kind == Arm64OperandKind.Register && IsReg31(instruction.Op0Reg))
++                {
++                    Add(address, OpCode.Nop);
++                    break;
++                }
++
++                {
++                    var width = instruction.Op0Reg is >= Arm64Register.S0 and <= Arm64Register.S31 ? 4 : 8;
++                    Add(address, OpCode.ConvertToFloat, ConvertOperand(instruction, 0), ConvertOperand(instruction, 1), Imm(width));
++                }
++                break;
+             case Arm64Mnemonic.FCVTZS:
+             case Arm64Mnemonic.FCVTZU:
+             case Arm64Mnemonic.FCVTMS:
+@@ -410,6 +530,17 @@ public class NewArmV8InstructionSet : Cpp2IlInstructionSet
+             case Arm64Mnemonic.FCVTPU:
+             case Arm64Mnemonic.FCVTAS:
+             case Arm64Mnemonic.FCVTAU:
++                if (instruction.Op0Kind == Arm64OperandKind.Register && IsReg31(instruction.Op0Reg))
++                {
++                    Add(address, OpCode.Nop); // write to xzr, discard
++                    break;
++                }
++
++                {
++                    var width = instruction.Op0Reg is >= Arm64Register.X0 and <= Arm64Register.X31 ? 8 : 4;
++                    Add(address, OpCode.ConvertToInt, ConvertOperand(instruction, 0), ConvertOperand(instruction, 1), Imm(width));
++                }
++                break;
+             case Arm64Mnemonic.SCVTF:
+             case Arm64Mnemonic.UCVTF:
+                 if (instruction.Op0Kind == Arm64OperandKind.Register && IsReg31(instruction.Op0Reg))
+@@ -418,7 +549,10 @@ public class NewArmV8InstructionSet : Cpp2IlInstructionSet
+                     break;
+                 }
+ 
+-                Add(address, OpCode.Move, ConvertOperand(instruction, 0), ConvertOperand(instruction, 1));
++                {
++                    var width = instruction.Op0Reg is >= Arm64Register.D0 and <= Arm64Register.D31 ? 8 : 4;
++                    Add(address, OpCode.ConvertToFloat, ConvertOperand(instruction, 0), ConvertOperand(instruction, 1), Imm(width));
++                }
+                 break;
+             case Arm64Mnemonic.MOVI:
+             case Arm64Mnemonic.MVNI when instruction.Op1Kind == Arm64OperandKind.Immediate:
+@@ -468,9 +602,62 @@ public class NewArmV8InstructionSet : Cpp2IlInstructionSet
                      EmitWriteback(beforeAccess: true);
  
                      // ldr with a pc-relative literal is an absolute load
@@ -4238,7 +4445,7 @@ index 0ba9188..1337d41 100644
  
                      if (instruction.Op0Kind == Arm64OperandKind.Register && IsReg31(instruction.Op0Reg))
                          Add(address, OpCode.Nop); // load to xzr = prefetch, discard
-@@ -487,7 +639,7 @@ public class NewArmV8InstructionSet : Cpp2IlInstructionSet
+@@ -487,7 +674,7 @@ public class NewArmV8InstructionSet : Cpp2IlInstructionSet
              case Arm64Mnemonic.STURB:
              case Arm64Mnemonic.STURH:
                  EmitWriteback(beforeAccess: true);
@@ -4247,7 +4454,7 @@ index 0ba9188..1337d41 100644
                  EmitWriteback(beforeAccess: false);
                  break;
              case Arm64Mnemonic.LDP:
-@@ -507,13 +659,13 @@ public class NewArmV8InstructionSet : Cpp2IlInstructionSet
+@@ -507,13 +694,13 @@ public class NewArmV8InstructionSet : Cpp2IlInstructionSet
  
                      if (instruction.Mnemonic == Arm64Mnemonic.STP)
                      {
@@ -4265,7 +4472,7 @@ index 0ba9188..1337d41 100644
                      }
  
                      EmitWriteback(beforeAccess: false);
-@@ -544,6 +696,22 @@ public class NewArmV8InstructionSet : Cpp2IlInstructionSet
+@@ -544,6 +731,22 @@ public class NewArmV8InstructionSet : Cpp2IlInstructionSet
  
                      var src1 = ConvertOperand(instruction, 1);
                      var src2 = ConvertOperand(instruction, 2);
@@ -4288,7 +4495,7 @@ index 0ba9188..1337d41 100644
                      // a discarded result means this is only about the flags
                      var dest = IsReg31(instruction.Op0Reg) ? new Register(null, "TEMP") : ConvertOperand(instruction, 0);
  
-@@ -744,6 +912,21 @@ public class NewArmV8InstructionSet : Cpp2IlInstructionSet
+@@ -744,6 +947,21 @@ public class NewArmV8InstructionSet : Cpp2IlInstructionSet
              case Arm64Mnemonic.FADD:
                  Add(address, OpCode.Add, ConvertOperand(instruction, 0), ConvertOperand(instruction, 1), ConvertOperand(instruction, 2));
                  break;
@@ -4310,7 +4517,7 @@ index 0ba9188..1337d41 100644
              case Arm64Mnemonic.FSUB:
                  Add(address, OpCode.Subtract, ConvertOperand(instruction, 0), ConvertOperand(instruction, 1), ConvertOperand(instruction, 2));
                  break;
-@@ -883,6 +1066,25 @@ public class NewArmV8InstructionSet : Cpp2IlInstructionSet
+@@ -883,6 +1101,25 @@ public class NewArmV8InstructionSet : Cpp2IlInstructionSet
                  Add(address, OpCode.Move, ConvertOperand(instruction, 0), new Register(null, "SYSREG"));
                  break;
              default:
