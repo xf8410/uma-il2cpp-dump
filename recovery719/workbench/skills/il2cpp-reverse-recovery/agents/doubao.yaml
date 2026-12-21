@@ -1,0 +1,7 @@
+interface:
+  display_name: "IL2CPP 还原解密"
+  short_description: "Unity IL2CPP 样本解密、符号恢复与方法体反编译流程"
+  default_prompt: "使用 $il2cpp-reverse-recovery 帮我完成……"
+
+policy:
+  allow_implicit_invocation: true
