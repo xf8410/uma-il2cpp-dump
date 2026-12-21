@@ -107,3 +107,35 @@ README 明确写着已在 **Umamusume: Pretty Derby (Steam, Global)** 上测试�
 ### 对 f577e85 报告的校正
 
 rt51 的实证表明，Cpp2IL 自修改链路不是只能给“近似、不靠谱”的 C#：`SkillEffectPool.CreateEffectCache` 已恢复出完整循环、字段写入和数组 store，并清掉所有未管理访问；但接口慢路径（`@46C9C04`）、结构体字段类型传播仍需继续修。Ghidra 静态反汇编和 Frida 运行时 oracle 仍应作为验证层，而不是替代 C# 方法体恢复层。
+
+---
+
+## 外部仓库穷举清单（第二批，GitHub API/HTML 扫描 + 贡献者扩散）
+
+扫描关键词覆盖 `umamusume il2cpp/frida/dumper/metadata/crackproof/GameAssembly/source code`、`赛马娘 逆向/解密/源码`、`uma musume il2cpp`、`il2cpp metadata decrypt` 等；并对 Hachimi、Hachimi-Edge、UmaViewer、UmamusumeExplorer 等公开仓库的 40 个贡献者账号拉取其仓库列表按关键词过滤。结果仍然没有外部仓库公开完整方法体 C#；新增命中归类如下。
+
+### 保护/加密研究
+
+| 仓库 | 结论 |
+|---|---|
+| `notunixian/HtMetadataDecrypt` | 已单列：Steam Global CrackProof method token 低 24 位可逆混淆；MIT；本仓 `synth/crackproof_token_repair.py` 复现 |
+| `notunixian/crackproof-unpacker` | 未完成的静态 HyperTech CrackProof 解包器；只做到文件解密器之前，未方法体恢复 |
+| `peakbluealbum/uma-jp-macos-findings` | JP Steam depot 带内核驱动 `installer/usrdrv017864.sys` 和 `CrackProof` 字符串；Global depot 无驱动无字符串；解释 Steam JP/Global 保护差异 |
+| `zuoy865-stack/unity-meta-data-encryption-for-windows-release` | 通用 Unity metadata 嵌入/加密到 GameAssembly 的示例（`MetadataLoader.cpp` + `MetadataEmbedder.cpp`），非赛马娘专用，也未见用于赛马娘 |
+| `RanKaeder/UmaDecryptor` | 解密 `meta` SQLite 与 `dat`/AssetBundle 资源（日服/Global key），不触碰 global-metadata/IL2CPP 代码 |
+
+### 运行时/内存/符号层（非方法体）
+
+| 仓库 | 结论 |
+|---|---|
+| `Apolexian/35`（heaven2 分析） | 反编译 Heaven 2.0 Rust 作弊器；`IL2CPP_SIGNATURES.md` 显示其通过 `il2cpp_field_get_offset`/`il2cpp_runtime_invoke` 按类名方法名解析并调用；Ghidra 反编译的是作弊器 DLL，不是游戏 `.text` |
+| `Apolexian/clairvoyance` | Frida 被动数据采集（技能发动、事件、比赛结果），`class_dump.json` 符号层 |
+| `C-rrptd/umajpps` | JP 私服 + `frida_il2cpp_dump.js`/`frida_dump_cs.js` + `decoded/classes.json`、`enums.json`、`endpoint_map.json`，停在符号/协议层 |
+| `Daiya-No-Inu/Il2CppDumper`、`EtherealAO/Il2CppDumper`、`kairusds/Il2CppDumper-up`、`Fernsicles/Zygisk-Il2CppDumper`、`teiosteppa/Il2CppInterop` | 贡献者的通用 dumper/运行时互操作 fork，无赛马娘专用方法体还原代码 |
+| `kairusds/Hachimi-Edge`、`Hachimi-Hachimi/Hachimi`、`MinamiChiwa/Trainers-Legend-G`、`Kimjio/umamusume-localify`/`-android`、`Daiya-No-Inu/Hachimi-URA-Plugin`、`teiosteppa/UmaPlugin`、`URA-Plugins/SkillTipsResponseAnalyzer` | 插件/hook/翻译/技能评分工具；只做运行时读写或协议分析 |
+| `katboi01/UmaViewer`、`SundewsSera/UmaExplorer`、`RanKaeder/UmaAssetStudio`、`MarshmallowAndroid/UmamusumeExplorer`、`watsonjph/UmaDumper`、`CNA-Bld/Riru-CarrotJuicer`、`SweepTosher/dumper`、`rockisch/umadump`/`xancia/UmaExtractor` | 资源查看、内存/抓包 dump、老兵列表导出；不产出方法体 |
+
+### 与自仓的验证关系
+
+- `uma-il2cpp-csharp` 的 96 程序集/28,505 个 `.cs` 属于 A 级（Cpp2IL 提升）产物，应与本仓 `rt51` 的 `CreateEffectCache` 等干净方法抽查对照；Ghidra/Frida 作为 B/C 级 oracle 验证，而不是替代。
+- 当前公开生态能确认的唯一 CrackProof metadata 离线修复方案是 `HtMetadataDecrypt` 的 token 变换；它不适用于 719 已顺序化的 token（见前文实测）。
