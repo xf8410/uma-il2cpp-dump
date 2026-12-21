@@ -9,27 +9,27 @@ Version 2022.1.0+e57e5d5f1ccf7e59ee8e6ef90c4d267a2ab84d5b
 [0m[38;2;255;255;0m[Warn] [Program] [0m[38;2;255;255;0mUsing force options, I sure hope you know what you're doing!
 [0m[38;2;173;216;230m[Info] [Library] [0m[38;2;173;216;230mInitializing Metadata...
 [0m[38;2;173;216;230m[Info] [Library] [0m[38;2;173;216;230m	Using actual IL2CPP Metadata version 31.1
-[0m[38;2;173;216;230m[Info] [Library] [0m[38;2;173;216;230mInitialized Metadata in 1533ms
+[0m[38;2;173;216;230m[Info] [Library] [0m[38;2;173;216;230mInitialized Metadata in 1329ms
 [0m[38;2;173;216;230m[Info] [Library] [0m[38;2;173;216;230mUsing binary type ELF (from LibCpp2IL)
 [0m[38;2;173;216;230m[Info] [Library] [0m[38;2;173;216;230mSearching Binary for Required Data...
-[0m[38;2;173;216;230m[Info] [Library] [0m[38;2;173;216;230mGot Binary codereg: 0xAC2D080, metareg: 0xAF87C10 in 637ms.
+[0m[38;2;173;216;230m[Info] [Library] [0m[38;2;173;216;230mGot Binary codereg: 0xAC2D080, metareg: 0xAF87C10 in 645ms.
 [0m[38;2;173;216;230m[Info] [Library] [0m[38;2;173;216;230mInitializing Binary...
-[0m[38;2;173;216;230m[Info] [Library] [0m[38;2;173;216;230mInitialized Binary in 447ms
-[0m[38;2;173;216;230m[Info] [Library] [0m[38;2;173;216;230mMapping pointers to Il2CppMethodDefinitions...[0m[38;2;173;216;230mProcessed 342270 OK (729ms)
+[0m[38;2;173;216;230m[Info] [Library] [0m[38;2;173;216;230mInitialized Binary in 331ms
+[0m[38;2;173;216;230m[Info] [Library] [0m[38;2;173;216;230mMapping pointers to Il2CppMethodDefinitions...[0m[38;2;173;216;230mProcessed 342270 OK (739ms)
 [0m[38;2;173;216;230m[Info] [Program] [0m[38;2;173;216;230mCreating application model...
 [0m[38;2;255;255;0m[Warn] [Library] [0m[38;2;255;255;0m[GetDefaultValue] String length is really large: 199203
-[0m[38;2;173;216;230m[Info] [Program] [0m[38;2;173;216;230mApplication model created in 8445.6267ms
+[0m[38;2;173;216;230m[Info] [Program] [0m[38;2;173;216;230mApplication model created in 7916.4785ms
 [0m[38;2;173;216;230m[Info] [Program] [0m[38;2;173;216;230mPre-processing processing layers...
 [0m[38;2;173;216;230m[Info] [Program] [0m[38;2;173;216;230mInvoking processing layers...
-[0m[38;2;173;216;230m[Info] [Program] [0m[38;2;173;216;230mOutputting as DLL files with IL Recovery to test_out35...
+[0m[38;2;173;216;230m[Info] [Program] [0m[38;2;173;216;230mOutputting as DLL files with IL Recovery to test_out36...
 [0m[38;2;173;216;230m[Info] [Program] [0m[38;2;173;216;230mFinding key function addresses...
-[0m[38;2;173;216;230m[Info] [Program] [0m[38;2;173;216;230mKey function addresses found in 3962.8102ms
+[0m[38;2;173;216;230m[Info] [Program] [0m[38;2;173;216;230mKey function addresses found in 3071.1462ms
 [0m[38;2;255;255;0m[Warn] [Library] [0m[38;2;255;255;0m[GetDefaultValue] String length is really large: 199203
-[0m[Progress] starting 1400 methods (slice of 208096, only=umamusume)
-[Progress] filling 1400 methods (only=umamusume)
-[Progress] 1/1400 methods, elapsed=0.2s, rate=4.5 methods/s, successful=1
-[Progress] 1400/1400 methods, elapsed=3.1s, rate=456.3 methods/s, successful=1192
-[38;2;173;216;230m[Info] [DllOutput] [0m[38;2;173;216;230m100% of methods successfully decompiled (1192 / 1192)
-[0m[38;2;173;216;230m[Info] [Program] [0m[38;2;173;216;230mFinished outputting in 21988.4343ms
-[0m[38;2;173;216;230m[Info] [Program] [0m[38;2;173;216;230mDone. Total execution time: 36840.9127ms
+[0m[Progress] starting 800 methods (slice of 208096, only=umamusume)
+[Progress] filling 800 methods (only=umamusume)
+[Progress] 1/800 methods, elapsed=0.2s, rate=5.6 methods/s, successful=1
+[Progress] 800/800 methods, elapsed=3.6s, rate=223.4 methods/s, successful=773
+[38;2;173;216;230m[Info] [DllOutput] [0m[38;2;173;216;230m100% of methods successfully decompiled (773 / 773)
+[0m[38;2;173;216;230m[Info] [Program] [0m[38;2;173;216;230mFinished outputting in 19873.7732ms
+[0m[38;2;173;216;230m[Info] [Program] [0m[38;2;173;216;230mDone. Total execution time: 33340.6584ms
 [0m

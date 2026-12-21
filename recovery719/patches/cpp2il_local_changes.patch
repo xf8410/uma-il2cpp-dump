@@ -941,6 +941,456 @@ index 0000000..74f02c0
 +        }
 +    }
 +}
+diff --git a/Cpp2IL.Core/Analysis/InterfaceDispatchRecovery.cs b/Cpp2IL.Core/Analysis/InterfaceDispatchRecovery.cs
+index 32285bb..6c0d8bf 100644
+--- a/Cpp2IL.Core/Analysis/InterfaceDispatchRecovery.cs
++++ b/Cpp2IL.Core/Analysis/InterfaceDispatchRecovery.cs
+@@ -1,3 +1,4 @@
++using System;
+ using System.Collections.Generic;
+ using System.Linq;
+ using Cpp2IL.Core.Graphs;
+@@ -33,7 +34,7 @@ public static class InterfaceDispatchRecovery
+             }
+         }
+ 
+-        var changed = false;
++        var matches = new List<(Block Block, Instruction Dispatch, Match Match)>();
+ 
+         foreach (var block in cfg.Blocks.ToList())
+         {
+@@ -45,14 +46,83 @@ public static class InterfaceDispatchRecovery
+                 if (MatchDispatch(method, instruction, definitions, homeBlock) is not { } match)
+                     continue;
+ 
+-                RewriteDispatch(method, instruction, block, match, definitions);
+-                TryExciseLookup(cfg, match, definitions, homeBlock);
+-                changed = true;
++                matches.Add((block, instruction, match));
+             }
+         }
+ 
+-        if (changed)
+-            DeadCodeEliminator.Run(method);
++        if (matches.Count == 0)
++            return;
++
++        // Rewrite every call first: a method often contains several interface calls in sequence, where
++        // the previous call's hidden MethodInfo register flows through SSA phis into stale extra
++        // argument slots of the next call. Rewriting all dispatches drops those stale operands before
++        // we check whether the lookup region and its phis are dead.
++        foreach (var (block, instruction, match) in matches)
++            RewriteDispatch(method, instruction, block, match, definitions);
++
++        PruneDeadPhiChains(cfg);
++
++        foreach (var (_, _, match) in matches)
++        {
++            if (cfg.Blocks.Contains(match.Merge))
++                TryExciseLookup(cfg, match, definitions, homeBlock);
++        }
++
++        DeadCodeEliminator.Run(method);
++    }
++
++    // A dead SSA merge (e.g. a stale caller-saved register no longer passed to any call) can still
++    // reference the loaded VirtualInvokeData::methodInfo. Remove zero-use phis to a fixed point so the
++    // methodInfo load is recognized as dead and the inline lookup region can be excised.
++    private static void PruneDeadPhiChains(ISILControlFlowGraph cfg)
++    {
++        var changed = true;
++        while (changed)
++        {
++            changed = false;
++            var uses = new Dictionary<LocalVariable, int>();
++            foreach (var block in cfg.Blocks)
++            {
++                foreach (var instruction in block.Instructions)
++                {
++                    if (instruction.OpCode == OpCode.Nop || instruction.OpCode == OpCode.Phi)
++                    {
++                        // Phi operands count as uses; Nops do not.
++                        if (instruction.OpCode == OpCode.Nop)
++                            continue;
++                    }
++
++                    for (var i = 0; i < instruction.Operands.Count; i++)
++                    {
++                        if (ReferenceEquals(instruction.Operands[i], instruction.Destination))
++                            continue;
++                        if (instruction.Operands[i] is LocalVariable local)
++                        {
++                            uses[local] = (uses.TryGetValue(local, out var lc) ? lc : 0) + 1;
++                        }
++                        else if (instruction.Operands[i] is MemoryOperand { Base: LocalVariable baseLocal })
++                        {
++                            uses[baseLocal] = (uses.TryGetValue(baseLocal, out var bc) ? bc : 0) + 1;
++                        }
++                    }
++                }
++            }
++
++            foreach (var block in cfg.Blocks)
++            {
++                foreach (var instruction in block.Instructions)
++                {
++                    if (instruction.OpCode != OpCode.Phi || instruction.Destination is not LocalVariable dest)
++                        continue;
++                    if ((uses.TryGetValue(dest, out var dc) ? dc : 0) == 0)
++                    {
++                        instruction.OpCode = OpCode.Nop;
++                        instruction.SetOperands();
++                        changed = true;
++                    }
++                }
++            }
++        }
+     }
+ 
+     private const long VTableOffset = 0x138;
+@@ -65,6 +135,12 @@ public static class InterfaceDispatchRecovery
+         Instruction SlowCall,
+         LocalVariable KlassLocal);
+ 
++    private static readonly bool TraceEnabled = Environment.GetEnvironmentVariable("CPP2IL_TRACE_IDISP") == "1";
++    private static void Trace(string message)
++    {
++        if (TraceEnabled) Console.Error.WriteLine("[idisp] " + message);
++    }
++
+     private static Match? MatchDispatch(MethodAnalysisContext method, Instruction dispatch, Dictionary<LocalVariable, Instruction> definitions, Dictionary<Instruction, Block> homeBlock)
+     {
+         // the call target loads VirtualInvokeData::methodPtr, separately or folded in
+@@ -76,10 +152,16 @@ public static class InterfaceDispatchRecovery
+         };
+ 
+         if (targetLoad is not { Index: null, Scale: 0, Addend: 0, Base: LocalVariable invokeData })
++        {
++            Trace($"{method.FullName}: targetLoad mismatch ({targetLoad})");
+             return null;
++        }
+ 
+         if (Definition(definitions, invokeData) is not { OpCode: OpCode.Phi, Operands: [_, LocalVariable first, LocalVariable second] } phi)
++        {
++            Trace($"{method.FullName}: phi mismatch for {invokeData}: {Definition(definitions, invokeData)?.OpCode}");
+             return null;
++        }
+ 
+         var firstDefinition = Definition(definitions, first);
+         var secondDefinition = Definition(definitions, second);
+@@ -89,70 +171,211 @@ public static class InterfaceDispatchRecovery
+             : secondDefinition is { OpCode: OpCode.Call } ? secondDefinition : null;
+         var vtableEntry = ReferenceEquals(slowCall, firstDefinition) ? secondDefinition : firstDefinition;
+ 
+-        // slow path is GetInterfaceInvokeDataFromVTableSlowPath(obj, interface, slot), never resolved
+-        if (slowCall is not { Operands: [Immediate, _, _, LocalVariable interfaceArg, LocalVariable slotArg, ..] })
++        // slow path is GetInterfaceInvokeDataFromVTableSlowPath(obj, interface, slot), never resolved.
++        // Depending on how far constant/type propagation has run, the interface and slot may already be
++        // direct operands (`Call helper, dest, obj, typeof(I), 13, ...`) or still live in locals.
++        if (slowCall is not { OpCode: OpCode.Call } || slowCall.Operands.Count < 5 || slowCall.Operands[0] is not Immediate)
++        {
++            Trace($"{method.FullName}: slow decoy call mismatch ({slowCall?.OpCode}, {slowCall?.Operands.Count})");
+             return null;
++        }
+ 
+-        if (ChaseCopies(definitions, interfaceArg) is not { OpCode: OpCode.Move, Operands: [_, TypeAnalysisContext declaringInterface] })
++        var declaringInterface = ResolveTypeOperand(definitions, slowCall.Operands[3]);
++        if (declaringInterface == null)
++        {
++            Trace($"{method.FullName}: cannot resolve type operand {slowCall.Operands[3]} ({slowCall.Operands[3].GetType().Name})");
+             return null;
++        }
+ 
+         if (declaringInterface is RuntimeMethodInfoAnalysisContext
+             || !(declaringInterface is GenericInstanceTypeAnalysisContext { GenericType.IsInterface: true } || declaringInterface.IsInterface))
++        {
++            Trace($"{method.FullName}: resolved type {declaringInterface.FullName} is not interface");
+             return null;
++        }
+ 
+-        if (ChaseCopies(definitions, slotArg) is not { OpCode: OpCode.Move, Operands: [_, Immediate slotImmediate] }
+-            || slotImmediate.Value is < 0 or > ushort.MaxValue)
++        if (ResolveImmediateOperand(definitions, slowCall.Operands[4]) is not { } slotValue
++            || slotValue is < 0 or > ushort.MaxValue)
++        {
++            Trace($"{method.FullName}: cannot resolve slot operand {slowCall.Operands[4]}");
+             return null;
++        }
+ 
+-        var slot = (int)slotImmediate.Value;
++        var slot = (int)slotValue;
+ 
+         // fast path computes klass + vtableOffset + ((entryOffset + slot) << 4) (the +slot folds away for slot 0)
+         if (MatchVTableEntryChain(definitions, vtableEntry, slot) is not { } klassLocal)
++        {
++            Trace($"{method.FullName}: vtable chain mismatch for {declaringInterface.FullName} slot {slot}, entry {vtableEntry?.OpCode}");
+             return null;
++        }
+ 
+         if (ResolveInterfaceSlot(declaringInterface, slot) is not { } resolved)
++        {
++            Trace($"{method.FullName}: no interface method {declaringInterface.FullName} slot {slot}");
+             return null;
++        }
+ 
+         if (!homeBlock.TryGetValue(phi, out var merge))
+             return null;
+ 
++        Trace($"{method.FullName}: matched {resolved.FullName} slot {slot} on {declaringInterface.FullName}, klass {klassLocal}");
++
+         return new Match(resolved, phi, merge, slowCall, klassLocal);
+     }
+ 
+-    private static LocalVariable? MatchVTableEntryChain(Dictionary<LocalVariable, Instruction> definitions, Instruction? vtableEntry, int slot)
++    private static TypeAnalysisContext? ResolveTypeOperand(Dictionary<LocalVariable, Instruction> definitions, IOperand operand)
+     {
+-        if (vtableEntry is not { OpCode: OpCode.Add, Operands: [_, LocalVariable addLeft, LocalVariable addRight] })
+-            return null;
++        TypeAnalysisContext? type = operand switch
++        {
++            TypeAnalysisContext direct => direct,
++            LocalVariable local when ChaseCopies(definitions, local) is { OpCode: OpCode.Move, Operands: [_, TypeAnalysisContext localType] } => localType,
++            _ => null
++        };
+ 
+-        var (klassCandidate, sum) = Definition(definitions, addRight) is { OpCode: OpCode.Move, Operands: [_, MemoryOperand { Index: null, Scale: 0, Addend: 0 }] }
+-            ? (addRight, addLeft)
+-            : (addLeft, addRight);
++        return UnwrapRuntimeClassType(type);
++    }
+ 
+-        if (Definition(definitions, klassCandidate) is not { OpCode: OpCode.Move, Operands: [_, MemoryOperand { Index: null, Scale: 0, Addend: 0, Base: LocalVariable }] })
+-            return null;
++    // A type-metadata global load yields RuntimeClassTypeAnalysisContext (Il2CppClass*), wrapping the
++    // actual managed type; unwrap it so IsInterface and interface-slot resolution see the managed type.
++    private static TypeAnalysisContext? UnwrapRuntimeClassType(TypeAnalysisContext? type)
++    {
++        while (type is RuntimeClassTypeAnalysisContext runtimeClass)
++            type = runtimeClass.RepresentedType;
+ 
+-        if (ChaseCopies(definitions, sum) is not { OpCode: OpCode.Add, Operands: [_, LocalVariable shifted, Immediate { Value: VTableOffset }] })
++        if (type is RuntimeMethodInfoAnalysisContext or RuntimeFieldInfoAnalysisContext)
+             return null;
+ 
+-        if (ChaseCopies(definitions, shifted) is not { OpCode: OpCode.ShiftLeft, Operands: [_, LocalVariable index, Immediate { Value: InvokeDataShift }] })
+-            return null;
++        return type;
++    }
++
++    private static long? ResolveImmediateOperand(Dictionary<LocalVariable, Instruction> definitions, IOperand operand)
++    {
++        if (operand is Immediate immediate)
++            return immediate.Value;
++
++        if (operand is LocalVariable local
++            && ChaseCopies(definitions, local) is { OpCode: OpCode.Move, Operands: [_, Immediate localImmediate] })
++            return localImmediate.Value;
+ 
+-        var entryOffset = ChaseCopies(definitions, index);
++        return null;
++    }
+ 
+-        if (entryOffset is { OpCode: OpCode.Add, Operands: [_, LocalVariable beforeSlot, Immediate slotAddend] })
++    private static bool IsKlassLoad(Dictionary<LocalVariable, Instruction> definitions, LocalVariable local)
++    {
++        var visited = new HashSet<LocalVariable>();
++        var current = local;
++        while (visited.Add(current) && Definition(definitions, current) is { } definition)
+         {
+-            if (slotAddend.Value != slot)
+-                return null;
++            if (definition is { OpCode: OpCode.Move, Operands: [_, LocalVariable copy] })
++            {
++                current = copy;
++                continue;
++            }
+ 
+-            entryOffset = ChaseCopies(definitions, beforeSlot);
++            return definition is { OpCode: OpCode.Move, Operands: [_, MemoryOperand { Index: null, Scale: 0, Base: LocalVariable }] };
+         }
+-        else if (slot != 0)
++
++        return false;
++    }
++
++    // The native compiler is free to reassociate `klass + ((offset + slot) << 4) + vtableOffset`:
++    // either klass + (shifted + vtable) (older codegen) or (klass + shifted) + vtable (2022.3 arm64
++    // emit here). Walk the pure add/shift/copy tree in any order and require an object->klass load,
++    // the vtable constant, the *16 shift, the slot add, and a memory load for the interface offset.
++    private static LocalVariable? MatchVTableEntryChain(Dictionary<LocalVariable, Instruction> definitions, Instruction? vtableEntry, int slot)
++    {
++        if (vtableEntry == null)
+             return null;
+ 
+-        if (entryOffset is not { OpCode: OpCode.Move, Operands: [_, MemoryOperand { Base: not null }] })
++        Instruction? current = vtableEntry;
++        LocalVariable? klassCandidate = null;
++        var foundVTable = false;
++        var foundShift = false;
++        var foundSlot = slot == 0;
++
++        for (var guard = 0; guard < 12 && current != null; guard++)
++        {
++            if (current is { OpCode: OpCode.Move, Operands: [_, LocalVariable copy] })
++            {
++                current = Definition(definitions, copy);
++                continue;
++            }
++
++            if (current is { OpCode: OpCode.ShiftLeft, Operands: [_, LocalVariable shiftSource, Immediate { Value: InvokeDataShift }] })
++            {
++                foundShift = true;
++                current = Definition(definitions, shiftSource);
++                continue;
++            }
++
++            if (current is { OpCode: OpCode.Add, Operands: [_, LocalVariable left, LocalVariable right] })
++            {
++                if (klassCandidate == null && IsKlassLoad(definitions, left))
++                {
++                    klassCandidate = left;
++                    current = Definition(definitions, right);
++                    continue;
++                }
++
++                if (klassCandidate == null && IsKlassLoad(definitions, right))
++                {
++                    klassCandidate = right;
++                    current = Definition(definitions, left);
++                    continue;
++                }
++
++                return null;
++            }
++
++            if (current is { OpCode: OpCode.Add, Operands: [_, var first, var second] })
++            {
++                LocalVariable? next = null;
++                var matchedImmediate = false;
++
++                foreach (var (op, other) in new[] { (first, second), (second, first) })
++                {
++                    if (op is not Immediate immediate || other is not LocalVariable otherLocal)
++                        continue;
++
++                    if (!foundVTable && immediate.Value == VTableOffset)
++                    {
++                        foundVTable = true;
++                        next = otherLocal;
++                        matchedImmediate = true;
++                        break;
++                    }
++
++                    if (!foundSlot && immediate.Value == slot)
++                    {
++                        foundSlot = true;
++                        next = otherLocal;
++                        matchedImmediate = true;
++                        break;
++                    }
++                }
++
++                if (matchedImmediate)
++                {
++                    current = Definition(definitions, next!);
++                    continue;
++                }
++
++                return null;
++            }
++
++            if (current is { OpCode: OpCode.Move, Operands: [_, MemoryOperand { Base: not null }] })
++            {
++                if (klassCandidate != null && foundVTable && foundShift && foundSlot)
++                    return klassCandidate;
++
++                return null;
++            }
++
+             return null;
++        }
+ 
+-        return klassCandidate;
++        return null;
+     }
+ 
+     private static Instruction? Definition(Dictionary<LocalVariable, Instruction> definitions, LocalVariable local)
+@@ -187,7 +410,17 @@ public static class InterfaceDispatchRecovery
+             return baseMethod == null ? null : new ConcreteGenericMethodAnalysisContext(baseMethod, genericInstance.GenericArguments, []);
+         }
+ 
+-        return declaringInterface.Methods.FirstOrDefault(m => m.Definition?.slot == slot);
++        var bySlot = declaringInterface.Methods.FirstOrDefault(m => m.Definition?.slot == slot);
++        if (bySlot != null)
++            return bySlot;
++
++        // Synthetic metadata rebuilt from the runtime dump left every method-definition slot at 0.
++        // Interface methods occupy consecutive vtable slots in declaration order in that case.
++        if (slot >= 0 && slot < declaringInterface.Methods.Count
++            && declaringInterface.Methods.All(m => (m.Definition?.slot ?? 0) == 0))
++            return declaringInterface.Methods[slot];
++
++        return null;
+     }
+ 
+     private static void RewriteDispatch(MethodAnalysisContext method, Instruction dispatch, Block block, Match match, Dictionary<LocalVariable, Instruction> definitions)
+@@ -252,20 +485,36 @@ public static class InterfaceDispatchRecovery
+         var merge = match.Merge;
+ 
+         if (!homeBlock.TryGetValue(match.SlowCall, out var slowBlock))
++        {
++            Trace($"excise {match.Resolved.Name}: no slowBlock");
+             return;
++        }
+ 
+         if (Definition(definitions, match.KlassLocal) is not { } klassDefinition
+             || !homeBlock.TryGetValue(klassDefinition, out var head) || head == merge)
++        {
++            Trace($"excise {match.Resolved.Name}: no klassDefinition/head");
+             return;
++        }
+ 
+         if (!TryCollectRegion(cfg, head, merge, out var region) || !region.Contains(slowBlock))
++        {
++            Trace($"excise {match.Resolved.Name}: collect failed headInsn={head.Instructions.FirstOrDefault()} mergeInsn={merge.Instructions.FirstOrDefault()} region={region.Count}");
+             return;
++        }
+ 
+         if (!RegionIsSideEffectFree(region, match.SlowCall) || AnyValueEscapes(cfg, region, merge))
++        {
++            Trace($"excise {match.Resolved.Name}: region side-effect/escape (sideEffect={!RegionIsSideEffectFree(region, match.SlowCall)}, escape={AnyValueEscapes(cfg, region, merge)})");
+             return;
++        }
+ 
+         if (!MergePhisAreDead(cfg, merge, out var removable))
++        {
++            Trace($"excise {match.Resolved.Name}: merge phis not dead");
+             return;
++        }
++        Trace($"excise {match.Resolved.Name}: ok region={region.Count}");
+ 
+         foreach (var instruction in removable)
+         {
+@@ -429,9 +678,17 @@ public static class InterfaceDispatchRecovery
+ 
+             foreach (var use in useSites.TryGetValue(phiDest, out var phiUses) ? phiUses : [])
+             {
+-                if (use is not { OpCode: OpCode.Move, Operands: [LocalVariable loaded, MemoryOperand] }
+-                    || (useSites.TryGetValue(loaded, out var loadUses) && loadUses.Count > 0))
++                if (use is not { OpCode: OpCode.Move, Operands: [LocalVariable loaded, MemoryOperand] })
++                {
++                    Trace($"mergePhis: phi {phiDest} used by {use.OpCode}: {use}");
++                    return false;
++                }
++
++                if (useSites.TryGetValue(loaded, out var loadUses) && loadUses.Count > 0)
++                {
++                    Trace($"mergePhis: loaded {loaded} used by {string.Join(" | ", loadUses.Select(u => u.OpCode + ": " + u))}");
+                     return false;
++                }
+ 
+                 removable.Add(use);
+             }
 diff --git a/Cpp2IL.Core/Analysis/LocalVariables.cs b/Cpp2IL.Core/Analysis/LocalVariables.cs
 index 0c148d2..402a7b0 100644
 --- a/Cpp2IL.Core/Analysis/LocalVariables.cs
@@ -2339,7 +2789,7 @@ index 8562038..7623146 100644
                  instructions.Add(CilOpCodes.Stfld, fieldDescriptor);
                  break;
 diff --git a/Cpp2IL.Core/InstructionSets/NewArmV8InstructionSet.cs b/Cpp2IL.Core/InstructionSets/NewArmV8InstructionSet.cs
-index 0ba9188..4b7e162 100644
+index 0ba9188..8f03dc0 100644
 --- a/Cpp2IL.Core/InstructionSets/NewArmV8InstructionSet.cs
 +++ b/Cpp2IL.Core/InstructionSets/NewArmV8InstructionSet.cs
 @@ -138,7 +138,17 @@ public class NewArmV8InstructionSet : Cpp2IlInstructionSet
@@ -2453,17 +2903,21 @@ index 0ba9188..4b7e162 100644
                      }
  
                      EmitWriteback(beforeAccess: false);
-@@ -544,6 +573,18 @@ public class NewArmV8InstructionSet : Cpp2IlInstructionSet
+@@ -544,6 +573,22 @@ public class NewArmV8InstructionSet : Cpp2IlInstructionSet
  
                      var src1 = ConvertOperand(instruction, 1);
                      var src2 = ConvertOperand(instruction, 2);
-+                    // Handle shifted-register operands such as `add x8, array, index, lsl #3`.
-+                    if (instruction.FinalOpShiftType != Arm64ShiftType.NONE
++                    // Handle shifted-register operands such as `add x8, array, index, lsl #3` and
++                    // extended+shifted forms such as `add x8, x8, w9, sxtw #4`.
++                    var op2Shift = instruction.FinalOpShiftType;
++                    if (op2Shift == Arm64ShiftType.NONE && instruction.FinalOpExtendType != Arm64ExtendType.NONE)
++                        op2Shift = Arm64ShiftType.LSL; // extend with shift; normalized W regs carry the same value here
++                    if (op2Shift != Arm64ShiftType.NONE
 +                        && instruction.Op3Kind == Arm64OperandKind.Immediate
 +                        && instruction.Op3Imm > 0)
 +                    {
 +                        var shifted = new Register(null, "SHIFTED");
-+                        var shiftOp = instruction.FinalOpShiftType == Arm64ShiftType.LSL
++                        var shiftOp = op2Shift == Arm64ShiftType.LSL
 +                            ? OpCode.ShiftLeft
 +                            : OpCode.ShiftRight;
 +                        Add(address, shiftOp, shifted, src2, Imm(instruction.Op3Imm));

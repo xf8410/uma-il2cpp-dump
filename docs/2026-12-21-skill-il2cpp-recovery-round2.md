@@ -24,3 +24,5 @@
 - `runtime_skill_slice` 其余 4 处内联 `AddWithResize` 未识别；StandaloneSimulator 中部分数组/静态字段访问仍有 `Unmanaged memory load`。
 - 99 个程序集全量方法体尚未生成；当前按 umamusume 方法索引切片验证。
 - `BuildStub` 的默认布局修复是直接 patch 合成 metadata 的 typeDef flags/bitfield；重建 metadata 后需按顺序重跑字面量、枚举/字段默认值、类型布局注入脚本。
+
+> 后续（2026-12-21 第三轮）：`SkillBase.SetupDetail` 的内联接口分派模式已恢复，252 处 NoteDecompilerIssue 清零，详见 `docs/2026-12-21-interface-dispatch-recovery.md`。
