@@ -24,13 +24,33 @@ jobs:
           test -s /tmp/csdecomp_path
           ls -l recovery719/out/umamusume.runtime_skill_slice.rt54.dll recovery719/out/sel_rt_skill.txt
           head -3 recovery719/out/sel_rt_skill.txt; wc -l recovery719/out/sel_rt_skill.txt
+      - name: build typedef dumper
+        run: |
+          set -euo pipefail
+          dotnet new console -o /tmp/tdump --force >/dev/null
+          cp recovery719/ci_dump_types.cs /tmp/tdump/Program.cs
+          cd /tmp/tdump && dotnet build -c Release --nologo -v q 2>&1 | tail -3
       - name: decompile rt54 slice
         run: |
           set -euo pipefail
           CS=$(cat /tmp/csdecomp_path)
+          DLL=recovery719/out/umamusume.runtime_skill_slice.rt54.dll
           mkdir -p /tmp/src_rt54
-          dotnet "$CS" recovery719/out/umamusume.runtime_skill_slice.rt54.dll /tmp/src_rt54 recovery719/out/sel_rt_skill.txt rt54 2>&1 | tail -20
-          find /tmp/src_rt54 -name '*.cs' | wc -l
+          dotnet /tmp/tdump/bin/Release/net10.0/tdump.dll "$DLL" > /tmp/sel_auto.txt
+          wc -l /tmp/sel_auto.txt; head -3 /tmp/sel_auto.txt
+          echo "--- 用切片自身索引反编译 ---"
+          dotnet "$CS" "$DLL" /tmp/src_rt54 /tmp/sel_auto.txt rt54 2>&1 | tail -8
+          n=$(find /tmp/src_rt54 -name '*.cs' | wc -l); echo "cs files: $n"
+          if [ "$n" -eq 0 ]; then
+            echo "--- 回退：不带选择清单 ---"
+            dotnet "$CS" "$DLL" /tmp/src_rt54 2>&1 | tail -8 || true
+            n=$(find /tmp/src_rt54 -name '*.cs' | wc -l); echo "cs files after fallback: $n"
+          fi
+          if [ "$n" -eq 0 ]; then
+            echo "--- csdecomp 用法 ---"
+            dotnet "$CS" 2>&1 | head -25 || true
+            exit 1
+          fi
       - name: count issues + extract UnCompress
         run: |
           set -euo pipefail
