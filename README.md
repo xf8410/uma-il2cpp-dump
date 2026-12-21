@@ -14,3 +14,10 @@
 - `inject/trace_work_single_mode.ts` — Frida 方法 trace 骨架
 - `ghidra/static_analysis_setup.sh` — Ghidra 静态分析流程
 - `synth/metadata_decrypt_helper.py` — metadata 解密辅助工具
+
+## 719 技能方法体恢复方法与并行任务（2026-12-21）
+
+- `docs/2026-12-21-il2cpp-recovery-method.md` — 从 `libil2cpp.so` + 合成 metadata 到 C# 方法体的完整方法、脚本顺序、Cpp2IL 补丁与验收边界
+- `docs/2026-12-21-parallel-work-items.md` — 可交给其他 AI 并行排查的慢任务清单（接口慢路径、字段常量、触发器判定、MasterDB、全量扫描等）
+- `recovery719/` — 最新合成 metadata、脚本、Cpp2IL 完整补丁与 rt54/t48 技能切片
+- `synth/crackproof_token_repair.py` — 外部 CrackProof method token 修复方案复现（719 已顺序化，不适用）

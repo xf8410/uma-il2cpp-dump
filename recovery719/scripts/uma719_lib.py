@@ -65,13 +65,13 @@ class Types:
         # map typeDefIndex -> typeIndex (class/valuetype entries)
         self.def_to_ti={}
         for i,k in enumerate(self.kind):
-            if k in (17,18):
+            if k in (17,18) and ((self.bits[i]>>29)&1)==0:
                 td=self.dp[i] & 0xffffffff
                 if td not in self.def_to_ti: self.def_to_ti[td]=i
-        # primitive type kind -> first typeIndex
+        # primitive type kind -> first non-byref typeIndex (bit29 is byref in v27.2+ layout)
         self.prim_ti={}
         for i,k in enumerate(self.kind):
-            if k in PRIM_NAMES and k not in self.prim_ti: self.prim_ti[k]=i
+            if k in PRIM_NAMES and k not in self.prim_ti and ((self.bits[i]>>29)&1)==0: self.prim_ti[k]=i
         # map primitive typedefs (System.Int32 etc) to primitive ti
         prim_by_name={'System.Void':1,'System.Boolean':2,'System.Char':3,'System.SByte':4,'System.Byte':5,'System.Int16':6,'System.UInt16':7,'System.Int32':8,'System.UInt32':9,'System.Int64':10,'System.UInt64':11,'System.Single':12,'System.Double':13,'System.String':14,'System.TypedReference':22,'System.IntPtr':24,'System.UIntPtr':25,'System.Object':28}
         for td,(dll,ns,name,kind) in enumerate(self.type_meta):
@@ -179,6 +179,7 @@ class Types:
     def resolve(self,text,bias_ns=None):
         nm=self.build_name_map()
         s=text.strip()
+        want_byref=bool(re.search(r'\b(ref|out|in)\b', s))
         # remove calling-convention keywords
         s=re.sub(r'\b(ref|out|in|params)\s+', '', s)
         s=self.norm(s)
@@ -191,6 +192,8 @@ class Types:
             else: break
         ti=self._resolve_core(s,bias_ns,nm,depth=0)
         if ti is None: return None
+        if want_byref:
+            ti=self._byref(ti) or ti
         for suf in suffix:
             if suf=='&':
                 # byref flag: try find type entry same data with Byref bit (bit29) set, else keep base
@@ -201,12 +204,14 @@ class Types:
         return ti
     def _byref(self,ti):
         if ti is None: return None
-        # search entry with same dp and byref bit (bit 29) and same kind
+        # search entry with same dp and byref bit (bit 29) and same kind; prefer attrs==0
         target_dp=self.dp[ti]; k=self.kind[ti]
+        fallback=None
         for i in range(self.numTypes):
             if self.kind[i]==k and self.dp[i]==target_dp and ((self.bits[i]>>29)&1):
-                return i
-        return None
+                if (self.bits[i]&0xffff)==0: return i
+                if fallback is None: fallback=i
+        return fallback
     def _resolve_core(self,s,bias_ns,nm,depth=0):
         if depth>8: return None
         s=s.strip()
@@ -256,6 +261,16 @@ class Types:
             # maybe last part simple
             last=name.split('.')[-1]
             if last in self.simple_map: return self.simple_map[last][0]
+        # Interfaces are omitted from simple_map (the shortcut assumes value types/classes only);
+        # fall back to scanning full names so IEnumerator`1 / IEnumerable`1 resolve.
+        interface_match=None
+        for td,full in enumerate(self.td_full):
+            if full==name or full.endswith('.'+name):
+                if not bias_ns or self.type_meta[td][1]==bias_ns:
+                    return td
+                if interface_match is None: interface_match=td
+        if interface_match is not None:
+            return interface_match
         cands=self.simple_map.get(name)
         if not cands:
             # maybe name includes namespace? strip generic arity
@@ -274,7 +289,7 @@ class Types:
         if base_ti is None: return None
         targetptr=self.ptrs[base_ti]
         for i,kk in enumerate(self.kind):
-            if kk==k and self.dp[i]==targetptr: return i
+            if kk==k and self.dp[i]==targetptr and ((self.bits[i]>>29)&1)==0: return i
         return None
     def find_wrapper(self, base_ti, orig_text):
         # try build [] / * / & / [] wrappers from type table by pointer match
@@ -292,7 +307,7 @@ class Types:
         for k in reversed(suffix):
             found=None
             for i,kk in enumerate(self.kind):
-                if kk==k and self.dp[i]==targetptr:
+                if kk==k and self.dp[i]==targetptr and ((self.bits[i]>>29)&1)==0:
                     found=i; break
             if found is None: break
             cur=found; targetptr=self.ptrs[cur]

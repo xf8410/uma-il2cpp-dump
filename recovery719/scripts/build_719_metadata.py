@@ -139,15 +139,21 @@ def parse_method(line):
         for part in split_top(params_str):
             p=part.strip()
             if not p: continue
-            # strip ref/out/in/params tokens
+            # capture ref/out/in/params tokens; preserve ref/out/in as byref marker + parameter attr
             ptoks=p.split()
-            while ptoks and ptoks[0] in ('ref','out','in','params'): ptoks=ptoks[1:]
+            want_byref=False; pattr=0
+            while ptoks and ptoks[0] in ('ref','out','in','params'):
+                if ptoks[0] in ('ref','out','in'): want_byref=True
+                if ptoks[0]=='out': pattr|=2
+                elif ptoks[0]=='in': pattr|=1
+                ptoks=ptoks[1:]
             if not ptoks: continue
             if len(ptoks)==1:
-                params.append((ptoks[0], ''))
+                ptype=ptoks[0]; pname=''
             else:
                 pname=ptoks[-1]; ptype=' '.join(ptoks[:-1])
-                params.append((ptype,pname))
+            if want_byref: ptype=ptype+'&'
+            params.append((ptype,pname,pattr))
     return {'name':name,'ret':ret,'params':params,'mods':mods}
 
 def parse_field(st):
@@ -239,6 +245,12 @@ def build():
     # parent map td->kind
     td_kind={i:t['kind'] for i,t in enumerate(types)}
     obj_td_ti=obj_ti
+    def _find_def(ns_, name_):
+        for ii, tt in enumerate(types):
+            if tt['ns'] == ns_ and tt['name'] == name_: return ii
+        return -1
+    enum_ti = T.def_to_ti.get(_find_def('System', 'Enum'), obj_ti)
+    valuetype_ti = T.def_to_ti.get(_find_def('System', 'ValueType'), obj_ti)
     for ti,t in enumerate(types):
         ns=t['ns']; name=t['name']; kind=t['kind']; mods=t['mods']
         # method local seq & patch list
@@ -253,9 +265,11 @@ def build():
         mstart=method_cursor
         for m in t['methods']:
             pstart=len(params_blob)
-            for ptype,pname in m['params']:
+            for pitem in m['params']:
+                ptype,pname = pitem[0], pitem[1]
+                pattr = pitem[2] if len(pitem)>2 else 0
                 pti=resolve_text(ptype,ns)
-                params_blob.append(struct.pack('<iIi',pool.add(pname),0,pti))
+                params_blob.append(struct.pack('<iIi',pool.add(pname),pattr,pti))
             # local method token
             local_idx=len(rvalist)+1
             rvalist.append(m.get('rva',0))
@@ -273,6 +287,10 @@ def build():
             if 'sealed' in mm: fl|=0x20
             if 'override' in mm: fl|=0x40
             if 'extern' in mm: fl|=0x2000
+            if m['name'] in ('.ctor', '.cctor'):
+                fl |= 0x0800 | 0x1000
+            elif m['name'].startswith('get_') or m['name'].startswith('set_') or m['name'].startswith('add_') or m['name'].startswith('remove_'):
+                fl |= 0x0800
             reti=resolve_text(m['ret'],ns)
             gci=0 if method_cursor==0 else -1
             methods_blob.append(struct.pack('<iiiiiiiHHHH',pool.add(m['name']),ti,reti,0,pstart,gci,0x06000000|(local_idx & 0xFFFFFF),fl,0,0,len(m['params']) & 0xFFFF))
@@ -299,7 +317,11 @@ def build():
                 parent=pti
             else:
                 iface_tis.append(pti)
-        if parent==-1 and kind in ('class','struct','enum') and not (ns=='System' and name in ('Object','ValueType','Enum')):
+        if parent==-1 and kind=='enum':
+            parent=enum_ti
+        elif parent==-1 and kind=='struct':
+            parent=valuetype_ti
+        elif parent==-1 and kind=='class' and not (ns=='System' and name in ('Object','ValueType','Enum')):
             parent=obj_ti
         istart=-1; icount=0
         if iface_tis:
@@ -312,6 +334,7 @@ def build():
         if 'sealed' in mods.split(): flags|=0x100
         if 'abstract' in mods.split() or 'static' in mods.split() or kind=='interface': flags|=0x80
         if kind=='interface': flags|=0x20
+        if kind=='enum': flags|=0x100
         bitfield=(1 if kind in ('struct','enum') else 0) | (2 if kind=='enum' else 0)
         types_blob.append(struct.pack('<iiiiiiiiiiiiiiiiHHHHHHHHII',
             pool.add(name),pool.add(ns),byval,-1,parent,-1,-1,

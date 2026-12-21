@@ -1,0 +1,21 @@
+{
+ "file": "uma719_global-metadata.dat",
+ "size": 38362508,
+ "sha256": "06822642cf6ce42d56ff2c2372235beb5254287b639b3cdcf75ba3a7541eb130",
+ "magic": "0xfab11baf",
+ "version": 31,
+ "types": 55579,
+ "methods": 342270,
+ "fields": 265728,
+ "parameters": 306270,
+ "images": 99,
+ "stringLiterals": 49963,
+ "stringLiteralDataBytes": 2141672,
+ "fieldDefaultValues": 61911,
+ "parameterDefaultValues": 0,
+ "vtableMethods": 452841,
+ "interfaceOffsets": 82548,
+ "genericParameters": 8432,
+ "genericContainers": 3440,
+ "stringsBytes": 7060433
+}
