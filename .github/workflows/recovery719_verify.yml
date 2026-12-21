@@ -1,0 +1,46 @@
+name: recovery719-verify
+# 验证基线：反编译 rt54 切片，统计 NoteDecompilerIssue，抽出 UnCompress 还原代码
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/recovery719_verify.yml', 'recovery719/ci_count_issues.py']
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: unpack csdecomp
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/tools && tar -xzf recovery719/workbench/tools/csdecomp_linux-x64.tgz -C /tmp/tools
+          find /tmp/tools -name 'csdecomp.dll' | tee /tmp/csdecomp_path
+          test -s /tmp/csdecomp_path
+          ls -l recovery719/out/umamusume.runtime_skill_slice.rt54.dll recovery719/out/sel_rt_skill.txt
+          head -3 recovery719/out/sel_rt_skill.txt; wc -l recovery719/out/sel_rt_skill.txt
+      - name: decompile rt54 slice
+        run: |
+          set -euo pipefail
+          CS=$(cat /tmp/csdecomp_path)
+          mkdir -p /tmp/src_rt54
+          dotnet "$CS" recovery719/out/umamusume.runtime_skill_slice.rt54.dll /tmp/src_rt54 recovery719/out/sel_rt_skill.txt rt54 2>&1 | tail -20
+          find /tmp/src_rt54 -name '*.cs' | wc -l
+      - name: count issues + extract UnCompress
+        run: |
+          set -euo pipefail
+          mkdir -p ci/r719/verify
+          python3 recovery719/ci_count_issues.py /tmp/src_rt54 ci/r719/verify
+          ls -la ci/r719/verify
+      - name: commit
+        if: always()
+        run: |
+          git config user.name "recovery719-ci" && git config user.email "ci@users.noreply.github.com"
+          git add ci/r719/verify 2>/dev/null || true
+          git diff --cached --quiet || (git commit -q -m "ci(recovery719): rt54 反编译 issue 基线与 UnCompress 还原代码 $(date -u +%FT%TZ)" && git push)
+          git diff --cached --stat | tail -5
