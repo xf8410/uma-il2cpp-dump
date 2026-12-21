@@ -20,7 +20,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p /tmp/tools && tar -xzf recovery719/workbench/tools/csdecomp_linux-x64.tgz -C /tmp/tools
-          find /tmp/tools -name 'csdecomp.dll' | tee /tmp/csdecomp_path
+          find /tmp/tools/bin -name 'csdecomp.dll' | head -1 | tee /tmp/csdecomp_path
           test -s /tmp/csdecomp_path
           ls -l recovery719/out/umamusume.runtime_skill_slice.rt54.dll recovery719/out/sel_rt_skill.txt
           head -3 recovery719/out/sel_rt_skill.txt; wc -l recovery719/out/sel_rt_skill.txt
