@@ -1,0 +1,11 @@
+{
+ "chunks_done": 0,
+ "filled": 0,
+ "successful": 0,
+ "skip_method_errors": 0,
+ "too_big_skipped": 0,
+ "issues_total": 0,
+ "by_message": {},
+ "skip_detail": [],
+ "too_big_detail": []
+}
