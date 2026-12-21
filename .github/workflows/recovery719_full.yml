@@ -87,13 +87,12 @@ jobs:
           tar -xzf /tmp/pkg/icount-bin.tar.gz -C /tmp/icount
           gunzip -c recovery719/artifacts/libil2cpp_original_719.so.gz > /tmp/r719/libil2cpp.so
           META="$GITHUB_WORKSPACE/recovery719/artifacts/uma719_global-metadata.dat"
-          common() { dotnet /tmp/c2bin/Cpp2IL.dll --force-binary-path /tmp/r719/libil2cpp.so --force-metadata-path "$META" --force-unity-version 2022.3.40 --output-as dll_il_recovery --low-memory-mode; }
           echo "=== UnCompress single ==="
-          ( cd /tmp/v1 && env DOTNET_gcServer=0 CPP2IL_FILL_THREADS=1 CPP2IL_MAX_METHOD_BYTES=8000 CPP2IL_ONLY_ASSEMBLIES=umamusume CPP2IL_START_INDEX=112728 CPP2IL_COUNT=1 CPP2IL_TRACE_IDISP=1 CPP2IL_DUMP_ISIL=UnCompress common > cpp.log 2>&1 ) || true
+          ( cd /tmp/v1 && env DOTNET_gcServer=0 CPP2IL_FILL_THREADS=1 CPP2IL_MAX_METHOD_BYTES=8000 CPP2IL_ONLY_ASSEMBLIES=umamusume CPP2IL_START_INDEX=112728 CPP2IL_COUNT=1 CPP2IL_TRACE_IDISP=1 CPP2IL_DUMP_ISIL=UnCompress dotnet /tmp/c2bin/Cpp2IL.dll --force-binary-path /tmp/r719/libil2cpp.so --force-metadata-path "$META" --force-unity-version 2022.3.40 --output-as dll_il_recovery --output-to . --low-memory-mode > cpp.log 2>&1 ) || true
           grep -a '\[idisp\]' /tmp/v1/cpp.log | tee /tmp/v1/idisp.log || true
           tail -3 /tmp/v1/cpp.log
           echo "=== 800-method slice ==="
-          ( cd /tmp/v800 && env DOTNET_gcServer=0 CPP2IL_FILL_THREADS=4 CPP2IL_MAX_METHOD_BYTES=8000 CPP2IL_ONLY_ASSEMBLIES=umamusume CPP2IL_START_INDEX=112450 CPP2IL_COUNT=800 common > cpp.log 2>&1 ) || true
+          ( cd /tmp/v800 && env DOTNET_gcServer=0 CPP2IL_FILL_THREADS=4 CPP2IL_MAX_METHOD_BYTES=8000 CPP2IL_ONLY_ASSEMBLIES=umamusume CPP2IL_START_INDEX=112450 CPP2IL_COUNT=800 dotnet /tmp/c2bin/Cpp2IL.dll --force-binary-path /tmp/r719/libil2cpp.so --force-metadata-path "$META" --force-unity-version 2022.3.40 --output-as dll_il_recovery --output-to . --low-memory-mode > cpp.log 2>&1 ) || true
           tail -3 /tmp/v800/cpp.log
           D=$(find /tmp/v800 -name 'umamusume.dll' | head -1)
           dotnet /tmp/icount/icount.dll "$D" /tmp/v800/issues.json
