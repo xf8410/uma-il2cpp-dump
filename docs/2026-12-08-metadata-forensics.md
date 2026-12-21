@@ -1203,3 +1203,8 @@ GET /debug/wf_report
 ⑤ 用 pc 在 IDA/Ghidra 里定位该函数 → 反编译 → 读算法与盐
 ```
 
+---
+
+## 2026-12-21 重要更正：`.data` 解密结论
+
+本文 6.2/6.3 及后续基于“每页独立随机密钥流、排除 XOR”的判断已被后续实验推翻。实际 `.data` 段是按任意字节边界切块的 **每块 4 字节周期 XOR 流**，相位按**绝对文件偏移 mod 4** 对齐。据此可离线还原 `.data` 与字面量；`stringLiteral`（0x838288，49,963 条/399,704B）与 `stringLiteralData`（0x899be0，2,141,672B）已解出并注入合成 metadata。当前有效结论以 `docs/2026-12-21-skill-il2cpp-recovery-round2.md` 为准。
