@@ -942,7 +942,7 @@ index 0000000..74f02c0
 +    }
 +}
 diff --git a/Cpp2IL.Core/Analysis/InterfaceDispatchRecovery.cs b/Cpp2IL.Core/Analysis/InterfaceDispatchRecovery.cs
-index 32285bb..6c0d8bf 100644
+index 32285bb..43246ee 100644
 --- a/Cpp2IL.Core/Analysis/InterfaceDispatchRecovery.cs
 +++ b/Cpp2IL.Core/Analysis/InterfaceDispatchRecovery.cs
 @@ -1,3 +1,4 @@
@@ -950,126 +950,358 @@ index 32285bb..6c0d8bf 100644
  using System.Collections.Generic;
  using System.Linq;
  using Cpp2IL.Core.Graphs;
-@@ -33,7 +34,7 @@ public static class InterfaceDispatchRecovery
+@@ -33,7 +34,8 @@ public static class InterfaceDispatchRecovery
              }
          }
  
 -        var changed = false;
 +        var matches = new List<(Block Block, Instruction Dispatch, Match Match)>();
++        var splits = new List<(Block TailBlock, Instruction Dispatch, List<Lookup> Lookups)>();
  
          foreach (var block in cfg.Blocks.ToList())
          {
-@@ -45,14 +46,83 @@ public static class InterfaceDispatchRecovery
-                 if (MatchDispatch(method, instruction, definitions, homeBlock) is not { } match)
+@@ -42,44 +44,334 @@ public static class InterfaceDispatchRecovery
+                 if (instruction.OpCode is not (OpCode.IndirectCall or OpCode.IndirectJump))
                      continue;
  
--                RewriteDispatch(method, instruction, block, match, definitions);
--                TryExciseLookup(cfg, match, definitions, homeBlock);
--                changed = true;
-+                matches.Add((block, instruction, match));
-             }
-         }
- 
--        if (changed)
--            DeadCodeEliminator.Run(method);
-+        if (matches.Count == 0)
+-                if (MatchDispatch(method, instruction, definitions, homeBlock) is not { } match)
++                var result = MatchDispatch(method, instruction, definitions, homeBlock);
++                if (result.Single is { } match)
++                    matches.Add((block, instruction, match));
++                else if (result.SplitLookups is { } splitLookups && result.TailBlock is { } tailBlock)
++                    splits.Add((tailBlock, instruction, splitLookups));
++            }
++        }
++
++        if (matches.Count == 0 && splits.Count == 0)
 +            return;
++
++        // LLVM can tail-merge two compatible interface tail calls (same signature, different methods)
++        // into one shared epilogue IndirectJump whose target is a phi of both lookups. Split each
++        // incoming edge back into its own direct call before rewriting.
++        foreach (var (tailBlock, dispatch, lookups) in splits)
++        {
++            if (dispatch.OpCode != OpCode.IndirectJump
++                || tailBlock.Predecessors.Count != lookups.Count
++                || dispatch.Operands[0] is not LocalVariable target
++                || Definition(definitions, target) is not { OpCode: OpCode.Phi } targetPhi
++                || targetPhi.Operands.Count != tailBlock.Predecessors.Count + 1)
++                continue;
++
++            // validate all incoming edges before touching anything
++            var canSplit = tailBlock.Predecessors.All(pred =>
++                pred.Instructions.Count > 0
++                && pred.Successors.Contains(tailBlock)
++                && (pred.Instructions[^1] is { OpCode: OpCode.Jump, Operands: [Block jumpTarget] }
++                    && ReferenceEquals(jumpTarget, tailBlock)
++                    || pred.BlockType == BlockType.Fall && pred.Successors.Count == 1));
++            if (canSplit)
++            {
++                foreach (var operand in dispatch.Operands)
++                {
++                    if (operand is LocalVariable local
++                        && Definition(definitions, local) is { OpCode: OpCode.Phi } phi
++                        && homeBlock.TryGetValue(phi, out var phiBlock)
++                        && ReferenceEquals(phiBlock, tailBlock)
++                        && phi.Operands.Count != tailBlock.Predecessors.Count + 1)
++                    {
++                        canSplit = false;
++                        break;
++                    }
++                }
++            }
++
++            if (!canSplit)
++            {
++                Trace($"{method.FullName}: cannot split merged tail dispatch over {lookups.Count} methods");
++                continue;
++            }
++
++            var predecessors = tailBlock.Predecessors.ToList();
++            for (var predIndex = 0; predIndex < predecessors.Count; predIndex++)
++            {
++                var pred = predecessors[predIndex];
++                var lookup = lookups[predIndex];
++                var substitutedOperands = new List<IOperand>(dispatch.Operands.Count);
++                foreach (var operand in dispatch.Operands)
++                {
++                    if (operand is LocalVariable local
++                        && Definition(definitions, local) is { OpCode: OpCode.Phi } phi
++                        && homeBlock.TryGetValue(phi, out var phiBlock)
++                        && ReferenceEquals(phiBlock, tailBlock))
++                    {
++                        substitutedOperands.Add(phi.Operands[1 + predIndex]);
++                    }
++                    else
++                    {
++                        substitutedOperands.Add(operand);
++                    }
++                }
++
++                if (pred.Instructions[^1].OpCode == OpCode.Jump)
++                    pred.Instructions.RemoveAt(pred.Instructions.Count - 1); // Jump tailBlock; Fall blocks flow through implicitly
++                pred.Successors.Remove(tailBlock);
++                tailBlock.Predecessors.Remove(pred);
++
++                var cloned = new Instruction(-1, OpCode.IndirectJump, substitutedOperands);
++                pred.AddInstruction(cloned);
++                matches.Add((pred, cloned, new Match(lookup.Resolved, [lookup])));
++                Trace($"{method.FullName}: split merged tail {lookup.Resolved.FullName} onto {pred} (pred {predIndex})");
++            }
++
++            tailBlock.Predecessors.Clear();
++            tailBlock.Successors.Clear();
++            cfg.Blocks.Remove(tailBlock);
++        }
 +
 +        // Rewrite every call first: a method often contains several interface calls in sequence, where
 +        // the previous call's hidden MethodInfo register flows through SSA phis into stale extra
 +        // argument slots of the next call. Rewriting all dispatches drops those stale operands before
 +        // we check whether the lookup region and its phis are dead.
 +        foreach (var (block, instruction, match) in matches)
++        {
 +            RewriteDispatch(method, instruction, block, match, definitions);
 +
-+        PruneDeadPhiChains(cfg);
++            // The slow-path runtime helper only takes (obj, interfaceType, slot); trailing raw
++            // register operands are stale caller-saved values that would otherwise keep prior
++            // VirtualInvokeData pointers artificially live across lookup regions.
++            foreach (var lookup in match.Lookups)
++            {
++                if (lookup.SlowCall.Operands.Count > 5)
++                    lookup.SlowCall.SetOperands(lookup.SlowCall.Operands.Take(5).ToList());
++            }
++        }
++
++        for (var iteration = 0; iteration < 8; iteration++)
++        {
++            var phiChanged = PruneDeadPhiChains(cfg);
++            var nonNopBefore = CountNonNop(cfg);
++            DeadCodeEliminator.Run(cfg);
++            if (!phiChanged && CountNonNop(cfg) == nonNopBefore)
++                break;
++        }
 +
 +        foreach (var (_, _, match) in matches)
 +        {
-+            if (cfg.Blocks.Contains(match.Merge))
-+                TryExciseLookup(cfg, match, definitions, homeBlock);
++            foreach (var lookup in match.Lookups)
++            {
++                if (cfg.Blocks.Contains(lookup.Merge))
++                    TryExciseLookup(cfg, lookup, definitions, homeBlock);
++            }
 +        }
 +
 +        DeadCodeEliminator.Run(method);
 +    }
 +
 +    // A dead SSA merge (e.g. a stale caller-saved register no longer passed to any call) can still
-+    // reference the loaded VirtualInvokeData::methodInfo. Remove zero-use phis to a fixed point so the
-+    // methodInfo load is recognized as dead and the inline lookup region can be excised.
-+    private static void PruneDeadPhiChains(ISILControlFlowGraph cfg)
++    // reference the loaded VirtualInvokeData::methodInfo. Remove all dead phis, including cycles
++    // formed by loop-carried raw registers whose only uses are other dead phis, so the inline
++    // lookup region can be recognized as dead and excised.
++    private static bool PruneDeadPhiChains(ISILControlFlowGraph cfg)
 +    {
-+        var changed = true;
-+        while (changed)
++        var phis = new List<(Instruction Instruction, LocalVariable Destination)>();
++        var phiDestinations = new HashSet<LocalVariable>();
++        foreach (var block in cfg.Blocks)
 +        {
-+            changed = false;
-+            var uses = new Dictionary<LocalVariable, int>();
-+            foreach (var block in cfg.Blocks)
++            foreach (var instruction in block.Instructions)
 +            {
-+                foreach (var instruction in block.Instructions)
++                if (instruction.OpCode == OpCode.Phi && instruction.Operands.Count > 0 && instruction.Operands[0] is LocalVariable dest)
 +                {
-+                    if (instruction.OpCode == OpCode.Nop || instruction.OpCode == OpCode.Phi)
-+                    {
-+                        // Phi operands count as uses; Nops do not.
-+                        if (instruction.OpCode == OpCode.Nop)
-+                            continue;
-+                    }
-+
-+                    for (var i = 0; i < instruction.Operands.Count; i++)
-+                    {
-+                        if (ReferenceEquals(instruction.Operands[i], instruction.Destination))
-+                            continue;
-+                        if (instruction.Operands[i] is LocalVariable local)
-+                        {
-+                            uses[local] = (uses.TryGetValue(local, out var lc) ? lc : 0) + 1;
-+                        }
-+                        else if (instruction.Operands[i] is MemoryOperand { Base: LocalVariable baseLocal })
-+                        {
-+                            uses[baseLocal] = (uses.TryGetValue(baseLocal, out var bc) ? bc : 0) + 1;
-+                        }
-+                    }
-+                }
-+            }
-+
-+            foreach (var block in cfg.Blocks)
-+            {
-+                foreach (var instruction in block.Instructions)
-+                {
-+                    if (instruction.OpCode != OpCode.Phi || instruction.Destination is not LocalVariable dest)
-+                        continue;
-+                    if ((uses.TryGetValue(dest, out var dc) ? dc : 0) == 0)
-+                    {
-+                        instruction.OpCode = OpCode.Nop;
-+                        instruction.SetOperands();
-+                        changed = true;
-+                    }
++                    phis.Add((instruction, dest));
++                    phiDestinations.Add(dest);
 +                }
 +            }
 +        }
++
++        if (phis.Count == 0)
++            return false;
++
++        // A phi is live only if it reaches a non-phi instruction, directly or through other live phis.
++        // A closed cycle of phis used only by each other is dead and can be removed wholesale.
++        var live = new HashSet<LocalVariable>();
++        var queue = new Queue<LocalVariable>();
++        var phiUses = new Dictionary<LocalVariable, List<LocalVariable>>();
++
++        foreach (var block in cfg.Blocks)
++        {
++            foreach (var instruction in block.Instructions)
++            {
++                if (instruction.OpCode == OpCode.Nop)
+                     continue;
+ 
+-                RewriteDispatch(method, instruction, block, match, definitions);
+-                TryExciseLookup(cfg, match, definitions, homeBlock);
+-                changed = true;
++                var usedPhis = UsedLocals(instruction).Where(phiDestinations.Contains).Distinct().ToList();
++                if (usedPhis.Count == 0)
++                    continue;
++
++                if (instruction.OpCode == OpCode.Phi && instruction.Operands[0] is LocalVariable phiDest)
++                {
++                    if (!phiUses.TryGetValue(phiDest, out var list))
++                        phiUses[phiDest] = list = [];
++                    list.AddRange(usedPhis);
++                    continue;
++                }
++
++                foreach (var used in usedPhis)
++                {
++                    if (live.Add(used))
++                        queue.Enqueue(used);
++                }
++            }
++        }
++
++        while (queue.Count > 0)
++        {
++            var current = queue.Dequeue();
++            if (!phiUses.TryGetValue(current, out var sources))
++                continue;
++            foreach (var source in sources)
++            {
++                if (live.Add(source))
++                    queue.Enqueue(source);
+             }
+         }
+ 
+-        if (changed)
+-            DeadCodeEliminator.Run(method);
++        var changed = false;
++        foreach (var (instruction, destination) in phis)
++        {
++            if (live.Contains(destination))
++                continue;
++            instruction.OpCode = OpCode.Nop;
++            instruction.SetOperands();
++            changed = true;
++        }
++
++        return changed;
++    }
++
++    private static int CountNonNop(ISILControlFlowGraph cfg)
++    {
++        var count = 0;
++        foreach (var block in cfg.Blocks)
++            foreach (var instruction in block.Instructions)
++                if (instruction.OpCode != OpCode.Nop)
++                    count++;
++        return count;
      }
  
      private const long VTableOffset = 0x138;
-@@ -65,6 +135,12 @@ public static class InterfaceDispatchRecovery
+     private const int InvokeDataShift = 4; // sizeof(VirtualInvokeData) == 16
+ 
+     private record struct Match(
++        MethodAnalysisContext Resolved,
++        List<Lookup> Lookups);
++
++    private record struct Lookup(
+         MethodAnalysisContext Resolved,
+         Instruction InvokeDataPhi,
+         Block Merge,
          Instruction SlowCall,
          LocalVariable KlassLocal);
  
+-    private static Match? MatchDispatch(MethodAnalysisContext method, Instruction dispatch, Dictionary<LocalVariable, Instruction> definitions, Dictionary<Instruction, Block> homeBlock)
++    private record struct DispatchMatch(
++        Match? Single,
++        List<Lookup>? SplitLookups,
++        Block? TailBlock);
++
 +    private static readonly bool TraceEnabled = Environment.GetEnvironmentVariable("CPP2IL_TRACE_IDISP") == "1";
 +    private static void Trace(string message)
-+    {
+     {
+-        // the call target loads VirtualInvokeData::methodPtr, separately or folded in
+-        var targetLoad = dispatch.Operands[0] switch
 +        if (TraceEnabled) Console.Error.WriteLine("[idisp] " + message);
 +    }
 +
-     private static Match? MatchDispatch(MethodAnalysisContext method, Instruction dispatch, Dictionary<LocalVariable, Instruction> definitions, Dictionary<Instruction, Block> homeBlock)
-     {
-         // the call target loads VirtualInvokeData::methodPtr, separately or folded in
-@@ -76,10 +152,16 @@ public static class InterfaceDispatchRecovery
-         };
- 
-         if (targetLoad is not { Index: null, Scale: 0, Addend: 0, Base: LocalVariable invokeData })
-+        {
-+            Trace($"{method.FullName}: targetLoad mismatch ({targetLoad})");
-             return null;
++    private static DispatchMatch MatchDispatch(MethodAnalysisContext method, Instruction dispatch, Dictionary<LocalVariable, Instruction> definitions, Dictionary<Instruction, Block> homeBlock)
++    {
++        // the call target loads VirtualInvokeData::methodPtr, separately or folded in. LLVM can tail-merge
++        // several identical interface tail calls into one IndirectJump whose target is a phi of loads from
++        // several independent lookup phis; collect every leaf load and resolve each lookup.
++        var targetLoads = new List<MemoryOperand>();
++        Block? tailBlock = null;
++        switch (dispatch.Operands[0])
+         {
+-            MemoryOperand folded => folded,
+-            LocalVariable target when Definition(definitions, target) is { OpCode: OpCode.Move, Operands: [_, MemoryOperand loaded] } => loaded,
+-            _ => default(MemoryOperand?)
+-        };
++            case MemoryOperand folded:
++                targetLoads.Add(folded);
++                break;
++            case LocalVariable target when Definition(definitions, target) is { OpCode: OpCode.Move, Operands: [_, MemoryOperand loaded] }:
++                targetLoads.Add(loaded);
++                break;
++            case LocalVariable target when Definition(definitions, target) is { OpCode: OpCode.Phi } targetPhi:
++                if (homeBlock.TryGetValue(targetPhi, out var phiHome))
++                    tailBlock = phiHome;
++
++                foreach (var operand in targetPhi.Operands.Skip(1))
++                {
++                    if (operand is LocalVariable source
++                        && Definition(definitions, source) is { OpCode: OpCode.Move, Operands: [_, MemoryOperand phiLoaded] })
++                    {
++                        targetLoads.Add(phiLoaded);
++                    }
++                    else
++                    {
++                        Trace($"{method.FullName}: merged target phi leaf mismatch ({operand})");
++                        return default;
++                    }
++                }
++                break;
 +        }
  
+-        if (targetLoad is not { Index: null, Scale: 0, Addend: 0, Base: LocalVariable invokeData })
+-            return null;
++        if (targetLoads.Count == 0)
++        {
++            Trace($"{method.FullName}: targetLoad mismatch");
++            return default;
++        }
++
++        var lookups = new List<Lookup>();
++        foreach (var targetLoad in targetLoads)
++        {
++            if (targetLoad is not { Index: null, Scale: 0, Addend: 0, Base: LocalVariable invokeData })
++            {
++                Trace($"{method.FullName}: targetLoad mismatch ({targetLoad})");
++                return default;
++            }
++
++            if (MatchLookup(method, invokeData, definitions, homeBlock) is not { } lookup)
++                return default;
+ 
++            lookups.Add(lookup);
++        }
++
++        var sameMethod = lookups.All(l => l.Resolved.FullName == lookups[0].Resolved.FullName
++            && l.Resolved.DeclaringType?.FullName == lookups[0].Resolved.DeclaringType?.FullName
++            && l.Resolved.Parameters.Count == lookups[0].Resolved.Parameters.Count);
++
++        if (sameMethod)
++        {
++            if (lookups.Count > 1)
++                Trace($"{method.FullName}: merged {lookups.Count} lookups for {lookups[0].Resolved.FullName}");
++            return new DispatchMatch(new Match(lookups[0].Resolved, lookups), null, null);
++        }
++
++        if (tailBlock == null || dispatch.OpCode != OpCode.IndirectJump)
++        {
++            Trace($"{method.FullName}: merged lookups disagree ({string.Join(", ", lookups.Select(l => l.Resolved.FullName))})");
++            return default;
++        }
++
++        Trace($"{method.FullName}: merged tail dispatch has {lookups.Count} different methods ({string.Join(", ", lookups.Select(l => l.Resolved.FullName))})");
++        return new DispatchMatch(null, lookups, tailBlock);
++    }
++
++    private static Lookup? MatchLookup(MethodAnalysisContext method, LocalVariable invokeData, Dictionary<LocalVariable, Instruction> definitions, Dictionary<Instruction, Block> homeBlock)
++    {
          if (Definition(definitions, invokeData) is not { OpCode: OpCode.Phi, Operands: [_, LocalVariable first, LocalVariable second] } phi)
 +        {
 +            Trace($"{method.FullName}: phi mismatch for {invokeData}: {Definition(definitions, invokeData)?.OpCode}");
@@ -1078,7 +1310,7 @@ index 32285bb..6c0d8bf 100644
  
          var firstDefinition = Definition(definitions, first);
          var secondDefinition = Definition(definitions, second);
-@@ -89,70 +171,211 @@ public static class InterfaceDispatchRecovery
+@@ -89,70 +381,209 @@ public static class InterfaceDispatchRecovery
              : secondDefinition is { OpCode: OpCode.Call } ? secondDefinition : null;
          var vtableEntry = ReferenceEquals(slowCall, firstDefinition) ? secondDefinition : firstDefinition;
  
@@ -1136,9 +1368,8 @@ index 32285bb..6c0d8bf 100644
          if (!homeBlock.TryGetValue(phi, out var merge))
              return null;
  
-+        Trace($"{method.FullName}: matched {resolved.FullName} slot {slot} on {declaringInterface.FullName}, klass {klassLocal}");
-+
-         return new Match(resolved, phi, merge, slowCall, klassLocal);
+-        return new Match(resolved, phi, merge, slowCall, klassLocal);
++        return new Lookup(resolved, phi, merge, slowCall, klassLocal);
      }
  
 -    private static LocalVariable? MatchVTableEntryChain(Dictionary<LocalVariable, Instruction> definitions, Instruction? vtableEntry, int slot)
@@ -1181,16 +1412,16 @@ index 32285bb..6c0d8bf 100644
 +    {
 +        if (operand is Immediate immediate)
 +            return immediate.Value;
-+
+ 
+-        var entryOffset = ChaseCopies(definitions, index);
 +        if (operand is LocalVariable local
 +            && ChaseCopies(definitions, local) is { OpCode: OpCode.Move, Operands: [_, Immediate localImmediate] })
 +            return localImmediate.Value;
  
--        var entryOffset = ChaseCopies(definitions, index);
+-        if (entryOffset is { OpCode: OpCode.Add, Operands: [_, LocalVariable beforeSlot, Immediate slotAddend] })
 +        return null;
 +    }
- 
--        if (entryOffset is { OpCode: OpCode.Add, Operands: [_, LocalVariable beforeSlot, Immediate slotAddend] })
++
 +    private static bool IsKlassLoad(Dictionary<LocalVariable, Instruction> definitions, LocalVariable local)
 +    {
 +        var visited = new HashSet<LocalVariable>();
@@ -1315,7 +1546,7 @@ index 32285bb..6c0d8bf 100644
      }
  
      private static Instruction? Definition(Dictionary<LocalVariable, Instruction> definitions, LocalVariable local)
-@@ -187,7 +410,17 @@ public static class InterfaceDispatchRecovery
+@@ -187,7 +618,17 @@ public static class InterfaceDispatchRecovery
              return baseMethod == null ? null : new ConcreteGenericMethodAnalysisContext(baseMethod, genericInstance.GenericArguments, []);
          }
  
@@ -1334,7 +1565,81 @@ index 32285bb..6c0d8bf 100644
      }
  
      private static void RewriteDispatch(MethodAnalysisContext method, Instruction dispatch, Block block, Match match, Dictionary<LocalVariable, Instruction> definitions)
-@@ -252,20 +485,36 @@ public static class InterfaceDispatchRecovery
+@@ -224,15 +665,21 @@ public static class InterfaceDispatchRecovery
+         var assembly = resolved.DeclaringType?.DeclaringAssembly ?? method.DeclaringType?.DeclaringAssembly;
+         for (var i = 1; i < dispatch.Operands.Count; i++)
+         {
+-            if (dispatch.Operands[i] is not LocalVariable argument
+-                || Definition(definitions, argument) is not { OpCode: OpCode.Move, Operands: [_, MemoryOperand { Index: null, Scale: 0, Base: LocalVariable loadBase } load] }
+-                || !ReferenceEquals(Definition(definitions, loadBase), match.InvokeDataPhi))
++            if (dispatch.Operands[i] is not LocalVariable argument)
+                 continue;
+ 
+-            if (load.Addend == 8 && assembly != null)
+-                dispatch.SetOperand(i, new RuntimeMethodInfoAnalysisContext(resolved, assembly));
+-            else if (load.Addend == 0)
+-                dispatch.SetOperand(i, new Immediate(0));
++            if (IsMethodInfoLoadFromLookups(argument, match.Lookups, definitions))
++            {
++                if (assembly != null)
++                    dispatch.SetOperand(i, new RuntimeMethodInfoAnalysisContext(resolved, assembly));
++                continue;
++            }
++
++            if (Definition(definitions, argument) is not { OpCode: OpCode.Move, Operands: [_, MemoryOperand { Index: null, Scale: 0, Base: LocalVariable loadBase, Addend: 0 }] }
++                || !match.Lookups.Any(l => ReferenceEquals(Definition(definitions, loadBase), l.InvokeDataPhi)))
++                continue;
++
++            dispatch.SetOperand(i, new Immediate(0));
+         }
+ 
+         if (isTailCall)
+@@ -246,26 +693,80 @@ public static class InterfaceDispatchRecovery
+         }
+     }
+ 
++    // A tail-merged dispatch's hidden MethodInfo argument can be a phi merging the [+8] methodInfo loads
++    // from every lookup's VirtualInvokeData phi, not a single load.
++    private static bool IsMethodInfoLoadFromLookups(LocalVariable argument, List<Lookup> lookups, Dictionary<LocalVariable, Instruction> definitions)
++    {
++        var visited = new HashSet<LocalVariable>();
++        var pending = new Stack<LocalVariable>();
++        pending.Push(argument);
++        var sawLoad = false;
++
++        while (pending.Count > 0)
++        {
++            var current = pending.Pop();
++            if (!visited.Add(current))
++                continue;
++
++            switch (Definition(definitions, current))
++            {
++                case { OpCode: OpCode.Move, Operands: [_, MemoryOperand { Index: null, Scale: 0, Addend: 8, Base: LocalVariable loadBase }] }:
++                    if (!lookups.Any(l => ReferenceEquals(Definition(definitions, loadBase), l.InvokeDataPhi)))
++                        return false;
++                    sawLoad = true;
++                    break;
++                case { OpCode: OpCode.Phi } phi:
++                    foreach (var operand in phi.Operands.Skip(1))
++                    {
++                        if (operand is not LocalVariable source)
++                            return false;
++                        pending.Push(source);
++                    }
++                    break;
++                default:
++                    return false;
++            }
++        }
++
++        return sawLoad;
++    }
++
+     // Bailing here is fine, it just leaves the (already resolved) call with dead lookup around it
+-    private static void TryExciseLookup(ISILControlFlowGraph cfg, Match match, Dictionary<LocalVariable, Instruction> definitions, Dictionary<Instruction, Block> homeBlock)
++    private static void TryExciseLookup(ISILControlFlowGraph cfg, Lookup match, Dictionary<LocalVariable, Instruction> definitions, Dictionary<Instruction, Block> homeBlock)
+     {
          var merge = match.Merge;
  
          if (!homeBlock.TryGetValue(match.SlowCall, out var slowBlock))
@@ -1371,7 +1676,7 @@ index 32285bb..6c0d8bf 100644
  
          foreach (var instruction in removable)
          {
-@@ -429,9 +678,17 @@ public static class InterfaceDispatchRecovery
+@@ -429,9 +930,17 @@ public static class InterfaceDispatchRecovery
  
              foreach (var use in useSites.TryGetValue(phiDest, out var phiUses) ? phiUses : [])
              {
@@ -1380,13 +1685,13 @@ index 32285bb..6c0d8bf 100644
 +                if (use is not { OpCode: OpCode.Move, Operands: [LocalVariable loaded, MemoryOperand] })
 +                {
 +                    Trace($"mergePhis: phi {phiDest} used by {use.OpCode}: {use}");
-+                    return false;
+                     return false;
 +                }
 +
 +                if (useSites.TryGetValue(loaded, out var loadUses) && loadUses.Count > 0)
 +                {
 +                    Trace($"mergePhis: loaded {loaded} used by {string.Join(" | ", loadUses.Select(u => u.OpCode + ": " + u))}");
-                     return false;
++                    return false;
 +                }
  
                  removable.Add(use);
@@ -3387,6 +3692,49 @@ index 2274624..24295c1 100644
          }
          catch (Exception e)
          {
+diff --git a/Cpp2IL.Plugin.StrippedCodeRegSupport/StrippedCodeRegSupportPlugin.cs b/Cpp2IL.Plugin.StrippedCodeRegSupport/StrippedCodeRegSupportPlugin.cs
+index 58c53f8..998a0c8 100644
+--- a/Cpp2IL.Plugin.StrippedCodeRegSupport/StrippedCodeRegSupportPlugin.cs
++++ b/Cpp2IL.Plugin.StrippedCodeRegSupport/StrippedCodeRegSupportPlugin.cs
+@@ -23,9 +23,36 @@ public class StrippedCodeRegSupportPlugin : Cpp2IlPlugin
+ 
+     private void OnReadFail(Il2CppBinary binary, Il2CppMetadata metadata, ref Il2CppCodeRegistration? codereg, ref Il2CppMetadataRegistration? metareg)
+     {
+-        if (codereg != null)
+-            //We already have a CodeRegistration, so we don't need to do anything.
++        var raw = binary.GetRawBinaryContent();
++        bool isElf = raw.Length > 4 && raw[0] == 0x7f && raw[1] == (byte)'E' && raw[2] == (byte)'L' && raw[3] == (byte)'F';
++        Logger.InfoNewline($"OnReadFail: isElf={isElf}, metadata typeDefs={metadata.TypeDefinitionCount}, methodDefs={metadata.MethodDefinitionCount}, images={metadata.imageDefinitions.Length}, assemblies={metadata.AssemblyDefinitions.Length}");
++        if (isElf)
++        {
++            // Patched for Umamusume Android 719 build (libil2cpp.so, metadata v31.1)
++            if (codereg == null)
++            {
++                Logger.InfoNewline("Using manual CodeRegistration 0xAC2D080 for Umamusume Android 719 ELF");
++                codereg = binary.ReadReadableAtVirtualAddress<Il2CppCodeRegistration>(0xAC2D080);
++            }
++            if (metareg == null)
++            {
++                Logger.InfoNewline("Using manual MetadataRegistration 0xAF87C10 for Umamusume Android 719 ELF");
++                metareg = binary.ReadReadableAtVirtualAddress<Il2CppMetadataRegistration>(0xAF87C10);
++            }
+             return;
++        }
++        // Patched for Umamusume PC Steam build (metadata v31.1): registrations located manually.
++        if (codereg == null)
++        {
++            Logger.InfoNewline("Using manual CodeRegistration 0x186AAD7E0 for Umamusume PC build");
++            codereg = binary.ReadReadableAtVirtualAddress<Il2CppCodeRegistration>(0x186AAD7E0);
++        }
++        if (metareg == null)
++        {
++            Logger.InfoNewline("Using manual MetadataRegistration 0x187484A00 for Umamusume PC build");
++            metareg = binary.ReadReadableAtVirtualAddress<Il2CppMetadataRegistration>(0x187484A00);
++        }
++        return;
+ 
+         //We don't have a CodeRegistration, so we need to try and find one.
+         Logger.InfoNewline("Received read failure for CodeRegistration, implying it may have been stripped. Attempting to work around...");
 diff --git a/LibCpp2IL/LibCpp2IlContext.cs b/LibCpp2IL/LibCpp2IlContext.cs
 index c4acc61..d1801d6 100644
 --- a/LibCpp2IL/LibCpp2IlContext.cs

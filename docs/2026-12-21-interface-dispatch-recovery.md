@@ -24,5 +24,5 @@
 
 ## 仍待处理
 
-- `SetupDetail` 中 `ProcessDetail1/2/3` 传入的编译器生成 lambda（`<>c.<SetupDetail>b__16_0..2`）方法体位于嵌套闭包类型、当前切片未包含其方法体，反编译输出为空 lambda。
+- ~~`SetupDetail` 中 `ProcessDetail1/2/3` 传入的编译器生成 lambda（`<>c.<SetupDetail>b__16_0..2`）方法体位于嵌套闭包类型、当前切片未包含其方法体，反编译输出为空 lambda。~~ 后续已通过原始 SO 反汇编确认这三个 lambda 原生就是 `ret` 空函数，不是缺失方法体。
 - 回填原始 metadata 的 methodDef.slot 可移除接口槽回退逻辑并提高其他虚调用解析准确度。
