@@ -10,6 +10,7 @@ a7fdff9315baba22734ea8d1f9b805e009c07d604d1e7b9d15eab934cb278a9f  ./ci_issue_cou
 9fc4d66f75882e6e708c79ca4d63b6b02a360b1024db2729a4b2a6168ed637ee  ./out/sel6.txt
 c936d3b59034e41ec80642447fb7efabe5c50ac33b201d739fb1f15e5c64475d  ./out/sel_all_ss.txt
 9b5f7a5af1ab306384a5b72c106516e017a312f850842b02a6b3abd3e68538c8  ./out/sel_rt_skill.txt
+54d877ff3495fec848e36c45e8cfffebbe64dcd707faf925bec439bc66ca9a41  ./out/umamusume.cryptographer719.partial.cs
 352126842d089bf9d92369219aad624057d82c6c75386b4192d2a7528cec8d12  ./out/umamusume.runtime_skill_slice.rt45.cs
 c3b6a06146a01f6b1cf6903367722b785dd2789f1c8227e8e4ceadf7cc32a5e4  ./out/umamusume.runtime_skill_slice.rt46.cs
 31b194bb3609c04c856678b50ec4bd0f48d9043fab34b71eed96ba77c02b4329  ./out/umamusume.runtime_skill_slice.rt48.cs
