@@ -10,6 +10,7 @@
 4. `inject_fields_defaults.py`：注入字段/常量默认值。
 5. `patch_typedef_layout.py`：修复值类型布局标志。
 6. `restore_vtable_and_slots.py`：恢复 vtable、interfaceOffsets、method slot。
+7. `patch_719_race_metadata.py`：对 Race/RaceInstance 同名 helper 类型误指、RaceInfo 方法/参数类型、以及 `RaceReplayCheckInfoDaily::.ctor` 的嵌套 `DailyRaceReplayCheckResponse.CommonResponse` 参数进行精确行修补；输出 sha256 `27301d3f31d1db03d95b95e52629300c135f524a6e5a35b3fe3ab6edd7926e0e`。
 
 ## 文件角色
 

@@ -26,7 +26,7 @@
 | `uma719_original_metadata.dat.gz` | 原始 metadata（45,447,584 B，v31，335,901 methods），解压后供重跑 metadata 合成流水线 |
 | `data_seg_719_disk.bin.gz` | `.data` 解密池（53 MB） |
 | `meta_intermediates.tgz` | 重建 metadata 用中间表（`old_gpnames.pkl` 已更新为全类型匹配版，332,620 条 method_gp）：`runtime_classes_full.pkl`、`runtime_to_gtd.pkl`、`dump_types.pkl`、`type_order_v2.json`、`type_blocks_simple.pkl`、`method_blocks.pkl`、`generics_state.pkl`、`rt_sig_results.pkl`、`old_gpnames.pkl`、`type_token_known.pkl`、`page_string_keys.json`、`strlit_719_dec.bin`、`literal_719_dec.bin` |
-| `../artifacts/uma719_global-metadata.dat` | 已合成最终 v31 metadata（38,362,508 B，sha256 `71186d416e405ef0b8fc77a6792446124e47cd49581cda5356baa5a12631bbec`；含 190 个命名空间基类 parentIndex、412 returns / 632 params 类型补丁） |
+| `../artifacts/uma719_global-metadata.dat` | 已合成并修补的 v31 metadata（38,362,508 B，sha256 `27301d3f31d1db03d95b95e52629300c135f524a6e5a35b3fe3ab6edd7926e0e`；含 190 个命名空间基类 parentIndex、412 returns / 632 params 类型补丁，以及 `patch_719_race_metadata.py` 的 Race/RaceInstance 字段/方法/参数与 `DailyRaceReplayCheckResponse.CommonResponse` 参数修补） |
 | `../artifacts/libil2cpp_original_719.so.gz` | 719 原始 `libil2cpp.so` 压缩包（解压后 243,506,672 B，sha256 `e6ca38d10a89c425650537db9bbda252c24bd57c488277f5935e11e45f1c645b8`） |
 | `../out/umamusume.runtime_skill_slice.rt60.cs` | 上一版 rt60 技能切片源码（15 issues，详见 `docs/2026-12-21-metadata-nested-field-rt60.md`） |
 | `../out/umamusume.runtime_skill_slice.rt60.dll` | rt60 切片生成的 .NET DLL（可用 ILSpy/csdecomp 直接反编译） |

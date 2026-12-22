@@ -1,0 +1,4 @@
+umamusume	16704	RaceReplayCheckInfoDaily
+umamusume	16717	RaceInfo
+umamusume	16719	BuildParam
+umamusume	16720	LoadRaceInfo
