@@ -41,17 +41,18 @@ jobs:
           cd src
           dotnet build Il2CppDumper/Il2CppDumper.csproj -c Release -f net7.0 -o ../dumper
 
-      - name: run dumper
-        continue-on-error: true
+      # 非门禁探针（B类整改）：dumper 处理不了 protected so 时负结果显式标注，绿不代表 dump 成功
+      - name: run dumper (probe, non-gating)
         env:
           DOTNET_ROLL_FORWARD: LatestMajor
         run: |
           set -e
-          dotnet dumper/Il2CppDumper.dll lib/arm64-v8a/libil2cpp.so global-metadata.dat out > dump.log 2>&1 || true
+          python3 -c "import json,pathlib; p=pathlib.Path('dumper/config.json'); c=json.loads(p.read_text()) if p.exists() else {}; c['RequireAnyKey']=False; p.write_text(json.dumps(c))"
+          dotnet dumper/Il2CppDumper.dll lib/arm64-v8a/libil2cpp.so global-metadata.dat out > dump.log 2>&1 || echo "::warning::PROBE NEGATIVE: Il2CppDumper 非零退出（非门禁探针，见 dump.log）"
           echo "---- dump.log ----"
           tail -40 dump.log
           echo "---- out ----"
-          ls -la out || true
+          if [ -s out/dump.cs ]; then ls -la out; echo "### dump: PROBE POSITIVE dump.cs 已生成" >> "$GITHUB_STEP_SUMMARY"; else echo "::warning::PROBE NEGATIVE: 无 out/dump.cs（非门禁探针，绿不代表 dump 成功）"; echo "### dump: PROBE NEGATIVE（非门禁探针，无 dump.cs）" >> "$GITHUB_STEP_SUMMARY"; fi
 
       - name: metadata sanity
         run: |

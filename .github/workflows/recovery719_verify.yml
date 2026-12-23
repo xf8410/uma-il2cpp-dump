@@ -47,7 +47,7 @@ jobs:
           n=$(find /tmp/src_rt54 -name '*.cs' | wc -l); echo "cs files: $n"
           if [ "$n" -eq 0 ]; then
             echo "--- 回退：不带选择清单 ---"
-            dotnet "$CS" "$DLL" /tmp/src_rt54 2>&1 | tail -8 || true
+            dotnet "$CS" "$DLL" /tmp/src_rt54 2>&1 | tail -8 || echo "::warning::csdecomp fallback 失败（下方 cs 文件数=0 将红）"
             n=$(find /tmp/src_rt54 -name '*.cs' | wc -l); echo "cs files after fallback: $n"
           fi
           if [ "$n" -eq 0 ]; then

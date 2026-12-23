@@ -8,26 +8,26 @@ Version 2022.1.0+e57e5d5f1ccf7e59ee8e6ef90c4d267a2ab84d5b
 [0m[38;2;255;255;0m[Warn] [Program] [0m[38;2;255;255;0mUsing force options, I sure hope you know what you're doing!
 [0m[38;2;173;216;230m[Info] [Library] [0m[38;2;173;216;230mInitializing Metadata...
 [0m[38;2;173;216;230m[Info] [Library] [0m[38;2;173;216;230m	Using actual IL2CPP Metadata version 31.1
-[0m[38;2;173;216;230m[Info] [Library] [0m[38;2;173;216;230mInitialized Metadata in 979ms
+[0m[38;2;173;216;230m[Info] [Library] [0m[38;2;173;216;230mInitialized Metadata in 809ms
 [0m[38;2;173;216;230m[Info] [Library] [0m[38;2;173;216;230mUsing binary type ELF (from LibCpp2IL)
 [0m[38;2;173;216;230m[Info] [Library] [0m[38;2;173;216;230mSearching Binary for Required Data...
-[0m[38;2;173;216;230m[Info] [Library] [0m[38;2;173;216;230mGot Binary codereg: 0xAC2D080, metareg: 0xAF87C10 in 352ms.
+[0m[38;2;173;216;230m[Info] [Library] [0m[38;2;173;216;230mGot Binary codereg: 0xAC2D080, metareg: 0xAF87C10 in 454ms.
 [0m[38;2;173;216;230m[Info] [Library] [0m[38;2;173;216;230mInitializing Binary...
-[0m[38;2;173;216;230m[Info] [Library] [0m[38;2;173;216;230mInitialized Binary in 318ms
-[0m[38;2;173;216;230m[Info] [Library] [0m[38;2;173;216;230mMapping pointers to Il2CppMethodDefinitions...[0m[38;2;173;216;230mProcessed 342270 OK (396ms)
+[0m[38;2;173;216;230m[Info] [Library] [0m[38;2;173;216;230mInitialized Binary in 247ms
+[0m[38;2;173;216;230m[Info] [Library] [0m[38;2;173;216;230mMapping pointers to Il2CppMethodDefinitions...[0m[38;2;173;216;230mProcessed 342270 OK (496ms)
 [0m[38;2;173;216;230m[Info] [Program] [0m[38;2;173;216;230mCreating application model...
 [0m[38;2;255;255;0m[Warn] [Library] [0m[38;2;255;255;0m[GetDefaultValue] String length is really large: 199203
-[0m[38;2;173;216;230m[Info] [Program] [0m[38;2;173;216;230mApplication model created in 5968.093ms
+[0m[38;2;173;216;230m[Info] [Program] [0m[38;2;173;216;230mApplication model created in 4865.4368ms
 [0m[38;2;173;216;230m[Info] [Program] [0m[38;2;173;216;230mPre-processing processing layers...
 [0m[38;2;173;216;230m[Info] [Program] [0m[38;2;173;216;230mInvoking processing layers...
 [0m[38;2;173;216;230m[Info] [Program] [0m[38;2;173;216;230mOutputting as DLL files with IL Recovery to ....
 [0m[38;2;173;216;230m[Info] [Program] [0m[38;2;173;216;230mFinding key function addresses...
-[0m[38;2;173;216;230m[Info] [Program] [0m[38;2;173;216;230mKey function addresses found in 1132.3692ms
+[0m[38;2;173;216;230m[Info] [Program] [0m[38;2;173;216;230mKey function addresses found in 996.5251ms
 [0m[38;2;255;255;0m[Warn] [Library] [0m[38;2;255;255;0m[GetDefaultValue] String length is really large: 199203
 [0m[Progress] starting 800 methods (slice of 208096, only=umamusume)
 [Progress] filling 800 methods (only=umamusume)
 [M] 0 Gallop.RaceViewReplay.<UpdateView>b__74_0
-[Progress] 1/800 methods, elapsed=0.1s, rate=7.0 methods/s, successful=1
+[Progress] 1/800 methods, elapsed=0.1s, rate=9.5 methods/s, successful=1
 [M] 1 Gallop.RaceViewReplay.<UpdateView>b__74_2
 [M] 2 Gallop.RaceViewReplay.<UpdateView>b__74_1
 [M] 3 Gallop.RaceViewReplay.<SkipGateIn>g__SkipGateInInternal|90_0

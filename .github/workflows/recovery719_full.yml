@@ -88,11 +88,11 @@ jobs:
           gunzip -c recovery719/artifacts/libil2cpp_original_719.so.gz > /tmp/r719/libil2cpp.so
           META="$GITHUB_WORKSPACE/recovery719/artifacts/uma719_global-metadata.dat"
           echo "=== UnCompress single ==="
-          ( cd /tmp/v1 && env DOTNET_gcServer=0 CPP2IL_FILL_THREADS=1 CPP2IL_MAX_METHOD_BYTES=8000 CPP2IL_ONLY_ASSEMBLIES=umamusume CPP2IL_START_INDEX=112728 CPP2IL_COUNT=1 CPP2IL_TRACE_IDISP=1 CPP2IL_DUMP_ISIL=UnCompress dotnet /tmp/c2bin/Cpp2IL.dll --force-binary-path /tmp/r719/libil2cpp.so --force-metadata-path "$META" --force-unity-version 2022.3.40 --output-as dll_il_recovery --output-to . --low-memory-mode > cpp.log 2>&1 ) || true
+          ( cd /tmp/v1 && env DOTNET_gcServer=0 CPP2IL_FILL_THREADS=1 CPP2IL_MAX_METHOD_BYTES=8000 CPP2IL_ONLY_ASSEMBLIES=umamusume CPP2IL_START_INDEX=112728 CPP2IL_COUNT=1 CPP2IL_TRACE_IDISP=1 CPP2IL_DUMP_ISIL=UnCompress dotnet /tmp/c2bin/Cpp2IL.dll --force-binary-path /tmp/r719/libil2cpp.so --force-metadata-path "$META" --force-unity-version 2022.3.40 --output-as dll_il_recovery --output-to . --low-memory-mode > cpp.log 2>&1 ) || { echo "::error::Cpp2IL validate slice 失败"; exit 1; }
           grep -a '\[idisp\]' /tmp/v1/cpp.log | tee /tmp/v1/idisp.log || true
           tail -3 /tmp/v1/cpp.log
           echo "=== 800-method slice ==="
-          ( cd /tmp/v800 && env DOTNET_gcServer=0 CPP2IL_FILL_THREADS=4 CPP2IL_MAX_METHOD_BYTES=8000 CPP2IL_ONLY_ASSEMBLIES=umamusume CPP2IL_START_INDEX=112450 CPP2IL_COUNT=800 dotnet /tmp/c2bin/Cpp2IL.dll --force-binary-path /tmp/r719/libil2cpp.so --force-metadata-path "$META" --force-unity-version 2022.3.40 --output-as dll_il_recovery --output-to . --low-memory-mode > cpp.log 2>&1 ) || true
+          ( cd /tmp/v800 && env DOTNET_gcServer=0 CPP2IL_FILL_THREADS=4 CPP2IL_MAX_METHOD_BYTES=8000 CPP2IL_ONLY_ASSEMBLIES=umamusume CPP2IL_START_INDEX=112450 CPP2IL_COUNT=800 dotnet /tmp/c2bin/Cpp2IL.dll --force-binary-path /tmp/r719/libil2cpp.so --force-metadata-path "$META" --force-unity-version 2022.3.40 --output-as dll_il_recovery --output-to . --low-memory-mode > cpp.log 2>&1 ) || { echo "::error::Cpp2IL validate slice 失败"; exit 1; }
           tail -3 /tmp/v800/cpp.log
           D=$(find /tmp/v800 -name 'umamusume.dll' | head -1)
           dotnet /tmp/icount/icount.dll "$D" /tmp/v800/issues.json
@@ -141,11 +141,11 @@ jobs:
             CPP2IL_SELECTED_TYPES_FILE=/tmp/chunk/sel.txt \
             dotnet /tmp/c2bin/Cpp2IL.dll --force-binary-path /tmp/r719/libil2cpp.so \
             --force-metadata-path "$META" --force-unity-version 2022.3.40 \
-            --output-as dll_il_recovery --output-to /tmp/chunk --low-memory-mode > cpp.log 2>&1 || true
+            --output-as dll_il_recovery --output-to /tmp/chunk --low-memory-mode > cpp.log 2>&1 || { tail -50 cpp.log; echo "::error::recovery 工具失败"; exit 1; }
           D=$(find /tmp/chunk -name 'umamusume.dll' | head -1)
           test -n "$D"
           dotnet /tmp/icount/icount.dll "$D" /tmp/chunk/issues.json
-          dotnet "$CS" "$D" /tmp/cs /tmp/chunk/sel.txt "chunk$I" > csdecomp.log 2>&1 || true
+          dotnet "$CS" "$D" /tmp/cs /tmp/chunk/sel.txt "chunk$I" > csdecomp.log 2>&1 || { tail -50 csdecomp.log; echo "::error::recovery 工具失败"; exit 1; }
           find /tmp/cs -name '*.cs' | wc -l
           gzip -r /tmp/cs
           python3 - "$I" <<'PY'
@@ -181,6 +181,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
+      - name: completeness gate (needs result)
+        run: |
+          if [ "${{ needs.full.result }}" != "success" ]; then echo "::error::full 矩阵未全绿（${{ needs.full.result }}），聚合不得假绿"; exit 1; fi
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:

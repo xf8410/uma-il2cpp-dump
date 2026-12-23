@@ -5,9 +5,9 @@
 [idisp] <_InitCharaModels>d__36::MoveNext: targetLoad mismatch ([v1282 @ X8_v54+7A8])
 [idisp] Gallop.RaceViewStoryReplay::SetVisibleAudienceModelAll: targetLoad mismatch ([v192 @ X8_v7+198])
 [idisp] Gallop.RaceViewStoryReplay::UpdateRenderSettings: targetLoad mismatch ([v655 @ X8_v66+7E8])
-[idisp] Gallop.RaceViewStoryReplay::UpdateRenderSettings: targetLoad mismatch ([v721 @ X8_v52+7E8])
-[idisp] Gallop.RaceViewStoryReplay::UpdateRenderSettings: targetLoad mismatch ([v755 @ X8_v34+678])
-[idisp] Gallop.RaceViewStoryReplay::UpdateRenderSettings: targetLoad mismatch ([v811 @ X8_v25+678])
+[idisp] Gallop.RaceViewStoryReplay::UpdateRenderSettings: targetLoad mismatch ([v722 @ X8_v52+7E8])
+[idisp] Gallop.RaceViewStoryReplay::UpdateRenderSettings: targetLoad mismatch ([v756 @ X8_v34+678])
+[idisp] Gallop.RaceViewStoryReplay::UpdateRenderSettings: targetLoad mismatch ([v812 @ X8_v25+678])
 [idisp] Gallop.RaceViewStoryReplay::GetModelController: targetLoad mismatch ([v18 @ X8_v1+6B8])
 [idisp] Gallop.RaceViewStoryReplay::UpdateHorseModel: targetLoad mismatch ([v432 @ X8_v19+838])
 [idisp] Gallop.RaceViewStoryReplay::UpdateHorseModel: targetLoad mismatch ([v446 @ X8_v23+188])
@@ -86,12 +86,9 @@
 [idisp] Gallop.SkillEffect::VisibleCheck: targetLoad mismatch ([v123 @ X8_v8+188])
 [idisp] excise Borrow: ok region=5
 [idisp] excise Return: ok region=5
-[idisp] mergePhis: phi v315 @ X2_v3 used by Phi: -1 Phi v105 @ X2_v6, v408 @ X2_v12, v315 @ X2_v3
-[idisp] excise GetHorseNumber: merge phis not dead
-[idisp] mergePhis: loaded v527 @ X2_v11 used by Phi: -1 Phi v408 @ X2_v12, v550 @ X2_v15, v104 @ X2_v13, v527 @ X2_v11 | Phi: -1 Phi v104 @ X2_v13, v527 @ X2_v11, v612 @ X2_v16
-[idisp] excise GetHorseInfo: merge phis not dead
-[idisp] mergePhis: phi v104 @ X2_v13 used by Phi: -1 Phi v408 @ X2_v12, v550 @ X2_v15, v104 @ X2_v13, v527 @ X2_v11
-[idisp] excise get_SkillManager: merge phis not dead
+[idisp] excise GetHorseNumber: ok region=5
+[idisp] excise GetHorseInfo: ok region=5
+[idisp] excise get_SkillManager: ok region=5
 [idisp] excise get_ActivateEffectName: ok region=5
 [idisp] excise get_ActivateEffectName: ok region=5
 [idisp] excise GetHorseNumber: ok region=5
@@ -110,28 +107,14 @@
 [idisp] Gallop.CompressUtil::Compress: targetLoad mismatch ([v132 @ X8_v30+378])
 [idisp] Gallop.CompressUtil::Compress: targetLoad mismatch ([v140 @ X8_v31+268])
 [idisp] Gallop.CompressUtil::Compress: targetLoad mismatch ([v172 @ X8_v32+3D8])
-[idisp] mergePhis: loaded v374 @ X1_v10 used by Phi: -1 Phi v288 @ X1_v7, v374 @ X1_v10, v242 @ X1_v11
-[idisp] excise Dispose: merge phis not dead
-[idisp] mergePhis: loaded v554 @ X1_v6 used by Phi: -1 Phi v118 @ X1_v4, v554 @ X1_v6, v506 @ X1_v3
-[idisp] excise Dispose: merge phis not dead
-[idisp] mergePhis: loaded v443 @ X1_v18 used by Phi: -1 Phi v416 @ X1_v12, v443 @ X1_v18, v242 @ X1_v11, v416 @ X1_v12
-[idisp] excise Dispose: merge phis not dead
+[idisp] excise Dispose: ok region=5
 [idisp] excise Dispose: ok region=5
 [idisp] Gallop.CompressUtil::UnCompress: targetLoad mismatch ([v184 @ X8_v48+348])
 [idisp] Gallop.CompressUtil::UnCompress: targetLoad mismatch ([v183 @ X8_v50+378])
 [idisp] Gallop.CompressUtil::UnCompress: targetLoad mismatch ([v279 @ X8_v49+3D8])
-[idisp] mergePhis: loaded v517 @ X1_v16 used by Phi: -1 Phi v358 @ X1_v13, v517 @ X1_v16, v324 @ X1_v17
-[idisp] excise Dispose: merge phis not dead
-[idisp] mergePhis: loaded v771 @ X1_v12 used by Phi: -1 Phi v262 @ X1_v10, v771 @ X1_v12, v735 @ X1_v9
-[idisp] excise Dispose: merge phis not dead
-[idisp] mergePhis: loaded v1065 @ X1_v8 used by Phi: -1 Phi v386 @ X1_v6, v1065 @ X1_v8, v986 @ X1_v5
-[idisp] excise Dispose: merge phis not dead
-[idisp] mergePhis: loaded v601 @ X1_v29 used by Phi: -1 Phi v600 @ X1_v18, v601 @ X1_v29, v324 @ X1_v17, v553 @ X1_v20
-[idisp] excise Dispose: merge phis not dead
-[idisp] mergePhis: loaded v827 @ X1_v26 used by Phi: -1 Phi v711 @ X1_v23, v827 @ X1_v26, v600 @ X1_v18, v711 @ X1_v23
-[idisp] excise Dispose: merge phis not dead
-[idisp] mergePhis: loaded v850 @ X1_v22 used by Phi: -1 Phi v553 @ X1_v20, v850 @ X1_v22, v710 @ X1_v19
-[idisp] excise Dispose: merge phis not dead
+[idisp] excise Dispose: ok region=5
+[idisp] excise Dispose: ok region=5
+[idisp] excise Dispose: ok region=5
 [idisp] Gallop.RaceEnumConverter::Text: targetLoad mismatch
 [idisp] Gallop.RaceEnumConverter::Text: targetLoad mismatch
 [idisp] Gallop.RaceEnumConverter::Text: targetLoad mismatch
@@ -161,8 +144,7 @@
 [idisp] excise get_HorseIndex: ok region=5
 [idisp] excise get_HorseIndex: ok region=5
 [idisp] excise get_SkillId: ok region=5
-[idisp] mergePhis: phi v125 @ X2_v12 used by CallVoid: 254 CallVoid SkillManager.AddUsedSkillId, v223 @ X0_v26, v412 @ X1_v17, v125 @ X2_v12
-[idisp] excise get_SkillManager: merge phis not dead
+[idisp] excise get_SkillManager: ok region=5
 [idisp] excise get_HorseIndex: ok region=5
 [idisp] excise IsPlayerHorse: ok region=5
 [idisp] excise get_CurOrder: ok region=5
@@ -181,7 +163,6 @@
 [idisp] excise get_HorseIndex: ok region=5
 [idisp] excise get_HorseData: ok region=5
 [idisp] excise get_HorseData: ok region=5
-[idisp] mergePhis: phi v93 @ X2_v1 used by Call: 78 Call RaceHorseAccessorSimple.GetTeamMemberHorseInfoArray, returnVal2 @ X0_v7, v161 @ X0_v6, v113 @ X1_v3, v93 @ X2_v1
-[idisp] excise get_TeamId: merge phis not dead
+[idisp] excise get_TeamId: ok region=5
 [idisp] excise get_CurOrder: ok region=5
 [idisp] Gallop.RaceInfo::SetAndDeserializeBase64: targetLoad mismatch ([v72 @ X8_v5+198])
