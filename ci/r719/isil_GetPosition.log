@@ -567,8 +567,8 @@
 [M] 797 BuildParam..ctor
 [M] 798 BuildParam..ctor
 [M] 799 BuildParam..ctor
-[Progress] 800/800 methods, elapsed=3.0s, rate=268.4 methods/s, successful=773
+[Progress] 800/800 methods, elapsed=3.2s, rate=247.2 methods/s, successful=773
 [38;2;173;216;230m[Info] [DllOutput] [0m[38;2;173;216;230m100% of methods successfully decompiled (773 / 773)
-[0m[38;2;173;216;230m[Info] [Program] [0m[38;2;173;216;230mFinished outputting in 11818.0363ms
-[0m[38;2;173;216;230m[Info] [Program] [0m[38;2;173;216;230mDone. Total execution time: 20085.6929ms
+[0m[38;2;173;216;230m[Info] [Program] [0m[38;2;173;216;230mFinished outputting in 13379.3771ms
+[0m[38;2;173;216;230m[Info] [Program] [0m[38;2;173;216;230mDone. Total execution time: 22852.6944ms
 [0
