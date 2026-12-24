@@ -1,0 +1,4 @@
+public class SkillTriggerHorseDistance : SkillTriggerParamBase
+{
+}
+

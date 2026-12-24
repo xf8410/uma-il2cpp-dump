@@ -1,0 +1,4 @@
+public class SkillTriggerCourseCornerCount : SkillTriggerParamBase
+{
+}
+

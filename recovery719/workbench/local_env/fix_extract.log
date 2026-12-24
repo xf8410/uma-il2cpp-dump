@@ -1,0 +1,9 @@
+{"cluster": 0, "start": 528, "issues": 158, "types_extracted": 369, "decomp_line": "Total types decompiled: 32572, failed: 0"}
+{"cluster": 1, "start": 6567, "issues": 352, "types_extracted": 2, "decomp_line": "Total types decompiled: 32572, failed: 0"}
+{"cluster": 2, "start": 13089, "issues": 4, "types_extracted": 1, "decomp_line": "Total types decompiled: 32572, failed: 0"}
+{"cluster": 3, "start": 54083, "issues": 69, "types_extracted": 123, "decomp_line": "Total types decompiled: 32572, failed: 0"}
+{"cluster": 4, "start": 104489, "issues": 51, "types_extracted": 3, "decomp_line": "Total types decompiled: 32572, failed: 0"}
+{"cluster": 5, "start": 112552, "issues": 23, "types_extracted": 48, "decomp_line": "Total types decompiled: 32572, failed: 0"}
+{"cluster": 6, "start": 113329, "issues": 85, "types_extracted": 1, "decomp_line": "Total types decompiled: 32572, failed: 0"}
+{"cluster": 7, "start": 114149, "issues": 241, "types_extracted": 2, "decomp_line": "Total types decompiled: 32572, failed: 0"}
+done. mech_src files: 514

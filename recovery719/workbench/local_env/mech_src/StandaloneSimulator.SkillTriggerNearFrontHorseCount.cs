@@ -1,0 +1,4 @@
+public class SkillTriggerNearFrontHorseCount : SkillTriggerParamBase
+{
+}
+

@@ -1,0 +1,4 @@
+public class SkillTriggerHorseViewerIdRemainDistance : SkillTriggerParamBase
+{
+}
+

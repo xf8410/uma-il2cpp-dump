@@ -1,0 +1,9 @@
+{"cluster": 0, "start": 528, "count": 1104, "successful": 871, "skip_errors": 0, "too_big": 0, "idisp_excise_ok": 61, "idisp_merge_phis_bad": 3, "issues_in_decompiled": 0}
+{"cluster": 1, "start": 6567, "count": 272, "successful": 272, "skip_errors": 0, "too_big": 0, "idisp_excise_ok": 21, "idisp_merge_phis_bad": 3, "issues_in_decompiled": 0}
+{"cluster": 2, "start": 13089, "count": 172, "successful": 172, "skip_errors": 0, "too_big": 0, "idisp_excise_ok": 0, "idisp_merge_phis_bad": 0, "issues_in_decompiled": 0}
+{"cluster": 3, "start": 54083, "count": 129, "successful": 129, "skip_errors": 0, "too_big": 1, "idisp_excise_ok": 0, "idisp_merge_phis_bad": 0, "issues_in_decompiled": 0}
+{"cluster": 4, "start": 104489, "count": 450, "successful": 388, "skip_errors": 0, "too_big": 0, "idisp_excise_ok": 95, "idisp_merge_phis_bad": 4, "issues_in_decompiled": 0}
+{"cluster": 5, "start": 112552, "count": 187, "successful": 162, "skip_errors": 0, "too_big": 0, "idisp_excise_ok": 39, "idisp_merge_phis_bad": 0, "issues_in_decompiled": 0}
+{"cluster": 6, "start": 113329, "count": 231, "successful": 164, "skip_errors": 0, "too_big": 0, "idisp_excise_ok": 84, "idisp_merge_phis_bad": 3, "issues_in_decompiled": 0}
+{"cluster": 7, "start": 114149, "count": 246, "successful": 246, "skip_errors": 0, "too_big": 0, "idisp_excise_ok": 9, "idisp_merge_phis_bad": 4, "issues_in_decompiled": 0}
+TOTAL successful 2404 issues 0 skipErr 0 tooBig 1
