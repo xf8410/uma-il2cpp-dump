@@ -33,7 +33,7 @@ tar -xzf cpp2il_bin.tgz -C c2bin
 tar -xzf csdecomp.tgz   -C csdecomp
 [ -f libil2cpp.so ] || gunzip -c so.gz > libil2cpp.so
 echo "[4/5] 校验 so sha256"
-echo "e6ca38d10a89c425650537db9bbda252c24bd57c488277f5935e11e45f1c645b8  libil2cpp.so" | sha256sum -c -
+echo "e6ca38d10a89c425650537db9bbda252c24bd57c488277f5935e11e45f1c645b  libil2cpp.so" | sha256sum -c -
 C2="$(find c2bin -name Cpp2IL.dll | grep -v '/ref' | head -1)"
 CS="$(find csdecomp/bin -name csdecomp.dll | head -1)"
 [ -n "$C2" ] && [ -n "$CS" ]
